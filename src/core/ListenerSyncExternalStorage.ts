@@ -1,7 +1,7 @@
 /* NOTE типизация конструктора наследника ListenerSyncExternalStorage */
 export type ListenerConstructor<
 	T extends ListenerSyncExternalStorage = ListenerSyncExternalStorage,
-	Args extends unknown[] = any[],
+	Args extends unknown[] = unknown[],
 > = new (...args: Args) => T;
 
 export abstract class ListenerSyncExternalStorage {
