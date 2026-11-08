@@ -17,7 +17,10 @@
 ## Использование в React
 
 ```ts
-const checkboxes = useSyncExternalStore(filter.subscribe, () => filter.checkboxes);
+const checkboxes = useSyncExternalStore(
+	filter.subscribe,
+	() => filter.checkboxes,
+);
 ```
 
 - Первый аргумент — `subscribe`, второй — селектор снапшота.
