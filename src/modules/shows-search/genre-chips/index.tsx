@@ -1,14 +1,7 @@
 import { Chip, Group } from "@mantine/core";
+import type { GenreChipsProps } from "./types";
 
-export function GenreChips({
-	genres,
-	onSelect,
-	onAll,
-}: {
-	genres: Map<string, boolean>;
-	onSelect: (genre: string, state: boolean) => void;
-	onAll: VoidFunction;
-}) {
+export function GenreChips({ genres, onSelect, onAll }: GenreChipsProps) {
 	if (genres.size === 0) {
 		return null;
 	}
