@@ -1,12 +1,9 @@
 import { Alert, Center, Loader, Pagination, Text } from "@mantine/core";
-import type { TvmazeShow } from "~/shared/api/tvmaze";
-import { ShowsGrid } from "./shows-grid/index.tsx";
+import { ShowsGrid } from "./shows-grid";
+import type { ShowsSearchResultProps } from "./types";
 import { usePresenter } from "./usePresenter";
 
-export const ShowsSearchResult = (props: {
-	status: string;
-	requestResult: TvmazeShow[];
-}) => {
+export const ShowsSearchResult = (props: ShowsSearchResultProps) => {
 	const {
 		list,
 		onNextPage,

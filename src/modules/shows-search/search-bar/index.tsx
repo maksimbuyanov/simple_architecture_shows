@@ -1,11 +1,8 @@
 import { CloseButton, TextInput } from "@mantine/core";
-import { usePresenter } from "./usePresenter.ts";
+import type { SearchBarProps } from "./types";
+import { usePresenter } from "./usePresenter";
 
-export function SearchBar(props: {
-	value: string;
-	onChange: (value: string) => void;
-	loading: boolean;
-}) {
+export function SearchBar(props: SearchBarProps) {
 	const { onChange, loading, value, reset } = usePresenter(props);
 
 	return (

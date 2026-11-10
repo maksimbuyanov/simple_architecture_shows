@@ -1,24 +1,22 @@
-import {
-	Alert,
-	Center,
-	Container,
-	Loader,
-	Pagination,
-	Stack,
-	Text,
-	Title,
-} from "@mantine/core";
-import { useSyncExternalStore } from "react";
-import { GenreChips } from "./components/GenreChips";
-import { SearchBar } from "./components/SearchBar";
-import { ShowsGrid } from "./components/ShowsGrid";
-import { showsSearchService } from "./ShowsSearch.service";
+import { Container, Stack, Text, Title } from "@mantine/core";
+import { GenreChips } from "./genre-chips";
+import { SearchBar } from "./search-bar";
+import { ShowsSearchResult } from "./shows-search-result";
+import { usePresenter } from "./usePresenter";
 
 export function ShowsSearchPage() {
-	const snapshot = useSyncExternalStore(
-		showsSearchService.subscribe,
-		showsSearchService.getSnapshot,
-	);
+	const {
+		searchInput,
+		onChangeSearchInput,
+		showsList,
+		requestState,
+		updateGenreMap,
+		genreMap,
+		resetGenreFilter,
+		filteredShowsLength,
+		allShowsLength,
+		hasFilter,
+	} = usePresenter();
 
 	return (
 		<Container size="lg" py="xl">
@@ -26,52 +24,23 @@ export function ShowsSearchPage() {
 				<Title order={1}>TV Shows Explorer</Title>
 
 				<SearchBar
-					onChange={showsSearchService.setQuery}
-					loading={snapshot.status === "loading"}
+					value={searchInput}
+					onChange={onChangeSearchInput}
+					loading={requestState === "loading"}
 				/>
 
 				<GenreChips
-					genres={snapshot.genres}
-					selected={snapshot.selectedGenre}
-					onSelect={showsSearchService.selectGenre}
+					genres={genreMap}
+					onSelect={updateGenreMap}
+					onAll={resetGenreFilter}
 				/>
 
-				{snapshot.status === "loading" && (
-					<Center py="xl">
-						<Loader />
-					</Center>
-				)}
+				<Text size="sm" c="dimmed">
+					Найдено: {filteredShowsLength}
+					{hasFilter && ` (из ${allShowsLength})`}
+				</Text>
 
-				{snapshot.status === "error" && (
-					<Alert color="red" title="Ошибка загрузки">
-						{snapshot.error}
-					</Alert>
-				)}
-
-				{snapshot.status === "success" && snapshot.filteredCount === 0 && (
-					<Text c="dimmed" ta="center" py="xl">
-						Ничего не найдено
-					</Text>
-				)}
-
-				{snapshot.status === "success" && snapshot.filteredCount > 0 && (
-					<>
-						<Text size="sm" c="dimmed">
-							Найдено: {snapshot.filteredCount}
-							{snapshot.selectedGenre && ` (из ${snapshot.totalCount})`}
-						</Text>
-						<ShowsGrid shows={snapshot.pagedShows} />
-						{snapshot.totalPages > 1 && (
-							<Center>
-								<Pagination
-									total={snapshot.totalPages}
-									value={snapshot.page}
-									onChange={showsSearchService.setPage}
-								/>
-							</Center>
-						)}
-					</>
-				)}
+				<ShowsSearchResult status={requestState} requestResult={showsList} />
 			</Stack>
 		</Container>
 	);

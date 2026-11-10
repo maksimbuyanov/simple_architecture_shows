@@ -2,27 +2,29 @@ import { Chip, Group } from "@mantine/core";
 
 export function GenreChips({
 	genres,
-	selected,
 	onSelect,
+	onAll,
 }: {
-	genres: string[];
-	selected: string | null;
-	onSelect: (genre: string | null) => void;
+	genres: Map<string, boolean>;
+	onSelect: (genre: string, state: boolean) => void;
+	onAll: VoidFunction;
 }) {
-	if (genres.length === 0) {
+	if (genres.size === 0) {
 		return null;
 	}
 
+	const isSelectedAll = [...genres.values()].every((value) => value === false);
+
 	return (
 		<Group gap="xs">
-			<Chip checked={selected === null} onChange={() => onSelect(null)}>
+			<Chip checked={isSelectedAll} onChange={onAll}>
 				Все
 			</Chip>
-			{genres.map((genre) => (
+			{[...genres.entries()].map(([genre, state]) => (
 				<Chip
 					key={genre}
-					checked={selected === genre}
-					onChange={() => onSelect(genre)}
+					checked={state}
+					onChange={() => onSelect(genre, !state)}
 				>
 					{genre}
 				</Chip>

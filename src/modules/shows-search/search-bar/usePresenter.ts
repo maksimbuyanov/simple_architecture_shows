@@ -1,14 +1,7 @@
 import type { ChangeEvent } from "react";
+import type { SearchBarProps } from "./types";
 
-export const usePresenter = ({
-	loading,
-	onChange,
-	value,
-}: {
-	value?: string;
-	onChange: (value: string) => void;
-	loading: boolean;
-}) => {
+export const usePresenter = ({ loading, onChange, value }: SearchBarProps) => {
 	return {
 		value: value ?? "",
 		onChange: (e: ChangeEvent<HTMLInputElement>) => {
