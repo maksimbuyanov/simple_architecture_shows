@@ -7,7 +7,7 @@ import {
 	Text,
 	Title,
 } from "@mantine/core";
-import type { TvmazeShow } from "../../../shared/api/tvmaze";
+import type { TvmazeShow } from "~/shared/api/tvmaze";
 
 function stripHtml(html: string | null): string {
 	if (!html) {
