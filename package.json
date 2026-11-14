@@ -6,7 +6,14 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "tsc -b && vite build",
-		"lint": "biome lint .",
+		"lint": "biome lint . && npm run lint:arch",
+		"lint:arch": "node scripts/architecture/check.js",
+		"lint:arch:folders": "node scripts/architecture/rules/folder-names.js",
+		"lint:arch:components": "node scripts/architecture/rules/component-structure.js",
+		"lint:arch:file-length": "node scripts/architecture/rules/file-length.js",
+		"lint:arch:presenter": "node scripts/architecture/rules/presenter.js",
+		"lint:arch:imports": "node scripts/architecture/rules/imports.js",
+		"test": "node --test scripts/architecture/tests/*.test.js",
 		"format": "biome format --write .",
 		"check": "biome check --write .",
 		"preview": "vite preview"
@@ -21,6 +28,7 @@
 		"react-router": "^8.5.1"
 	},
 	"devDependencies": {
+		"@babel/parser": "^8.1.0",
 		"@biomejs/biome": "^2.6.6",
 		"@types/node": "^24.19.2",
 		"@types/react": "^19.3.0",
