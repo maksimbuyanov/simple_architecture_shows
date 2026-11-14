@@ -1,4 +1,5 @@
-const normalize = (query: string) => query.trim().toLowerCase();
+/** Единая нормализация ключа запроса для реестра и дедупликации в дебаунсе */
+export const normalizeQuery = (query: string) => query.trim().toLowerCase();
 
 export const EMPTY_RESULT_ERROR_CODE = "empty";
 
@@ -41,7 +42,7 @@ export class EmptyQueryRegistry {
 
 	/** true — запрос отправлять не нужно, результат гарантированно пуст */
 	shouldSkip = (query: string): boolean => {
-		const key = normalize(query);
+		const key = normalizeQuery(query);
 		if (key.length === 0 || this.lastEmptyQuery === null) {
 			return false;
 		}
@@ -50,7 +51,7 @@ export class EmptyQueryRegistry {
 
 	/** Вызывается, когда запрос вернул пустую выдачу */
 	registerEmpty = (query: string): void => {
-		const key = normalize(query);
+		const key = normalizeQuery(query);
 		if (key.length === 0) {
 			return;
 		}

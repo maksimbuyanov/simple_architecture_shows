@@ -139,6 +139,77 @@ describe("useDebounceSearch — работа с пустыми запросам�
 		expect(emptyQueryRegistry.shouldSkip("4кк")).toBe(true);
 	});
 
+	it("повтор последнего выполненного запроса не уходит в сеть (доп 1)", async () => {
+		const query = vi.fn(async () => ["show"]);
+		const { result } = renderHook(() => useDebounceSearch(query));
+
+		type(result, "дракон");
+		await flush();
+		expect(query).toHaveBeenCalledTimes(1);
+
+		// добавил букву и тут же стёр в рамках дебаунса — один вызов, и тот скипнут
+		type(result, "дракона");
+		type(result, "дракон");
+		await flush();
+
+		expect(query).toHaveBeenCalledTimes(1);
+		expect(result.current.requestState).toBe("success");
+	});
+
+	it("возврат к запросу после выполнения другого идёт в сеть (кэша нет)", async () => {
+		const query = vi.fn(async () => ["show"]);
+		const { result } = renderHook(() => useDebounceSearch(query));
+
+		type(result, "дракон");
+		await flush();
+		type(result, "дракона");
+		await flush();
+		// последний выполненный — "дракона", про "дракон" памяти нет
+		type(result, "дракон");
+		await flush();
+
+		expect(query).toHaveBeenCalledTimes(3);
+	});
+
+	it("ошибка сети не запоминается — повтор того же текста ретраит", async () => {
+		const query = vi.fn(async () => {
+			throw new Error("network");
+		});
+		const consoleError = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+		const { result } = renderHook(() => useDebounceSearch(query));
+
+		type(result, "дракон");
+		await flush();
+		expect(result.current.requestState).toBe("error");
+
+		type(result, "дракона");
+		type(result, "дракон");
+		await flush();
+
+		expect(query).toHaveBeenCalledTimes(2);
+		consoleError.mockRestore();
+	});
+
+	it("пустая выдача запоминается как выполненная — повтор без сети", async () => {
+		const query = vi.fn(async () => {
+			throw new EmptyResultError();
+		});
+		const { result } = renderHook(() => useDebounceSearch(query));
+
+		type(result, "4к");
+		await flush();
+		expect(query).toHaveBeenCalledTimes(1);
+
+		type(result, "4ка");
+		type(result, "4к");
+		await flush();
+
+		expect(query).toHaveBeenCalledTimes(1);
+		expect(result.current.requestState).toBe("success");
+	});
+
 	it("непустая выдача не регистрируется как пустая", async () => {
 		const query = vi.fn(async () => ["show"]);
 		const { result } = renderHook(() => useDebounceSearch(query));
