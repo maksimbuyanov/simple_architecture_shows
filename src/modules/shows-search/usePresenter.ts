@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { EmptyResultError } from "~/core/EmptyQueryRegistry";
 import { searchShows, type TvmazeShow } from "~/shared/api/tvmaze";
 import { useDebounceSearch } from "~/shared/utils/useDebounceSearch";
 
@@ -19,6 +20,10 @@ export const usePresenter = () => {
 			});
 			setGenreMap(actualGenreMap);
 			setFilteredGenre(result);
+			// Сигнал дебаунсу: выдача пустая — запомни этот запрос
+			if (result.length === 0) {
+				throw new EmptyResultError();
+			}
 		},
 		[],
 	);
