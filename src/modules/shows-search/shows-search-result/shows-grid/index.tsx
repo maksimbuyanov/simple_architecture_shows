@@ -8,42 +8,38 @@ import {
 	Title,
 } from "@mantine/core";
 import type { TvmazeShow } from "~/shared/api/tvmaze";
-
-function stripHtml(html: string | null): string {
-	if (!html) {
-		return "";
-	}
-	return html.replace(/<[^>]*>/g, "");
-}
+import { presenter } from "./presenter";
 
 export function ShowsGrid({ shows }: { shows: TvmazeShow[] }) {
+	const { cards } = presenter({ shows });
+
 	return (
 		<SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>
-			{shows.map((show) => (
-				<Card key={show.id} shadow="sm" padding="md" radius="md" withBorder>
+			{cards.map((card) => (
+				<Card key={card.id} shadow="sm" padding="md" radius="md" withBorder>
 					<Card.Section>
 						<Image
-							src={show.image?.medium}
+							src={card.image}
 							height={220}
-							alt={show.name}
+							alt={card.name}
 							fallbackSrc="https://placehold.co/400x220?text=No+image"
 						/>
 					</Card.Section>
 					<Group justify="space-between" mt="sm">
 						<Title order={4} lineClamp={1}>
-							{show.name}
+							{card.name}
 						</Title>
-						{show.rating.average !== null && (
+						{card.rating !== null && (
 							<Badge color="yellow" variant="light">
-								★ {show.rating.average}
+								★ {card.rating}
 							</Badge>
 						)}
 					</Group>
 					<Text size="xs" c="dimmed" mt={4}>
-						{show.premiered?.slice(0, 4) ?? "—"} · {show.status}
+						{card.year} · {card.status}
 					</Text>
 					<Text size="sm" mt="xs" lineClamp={3}>
-						{stripHtml(show.summary) || "Описание отсутствует"}
+						{card.summary}
 					</Text>
 				</Card>
 			))}
