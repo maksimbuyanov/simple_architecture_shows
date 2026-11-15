@@ -5,7 +5,9 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
-		"build": "tsc -b && vite build",
+		"build": "tsc -b && npm run build:sw && vite build",
+		"build:sw": "vite build --config vite.sw.config.ts",
+		"dev:sw": "vite build --watch --config vite.sw.config.ts",
 		"lint": "biome lint . && npm run lint:arch",
 		"lint:arch": "node scripts/architecture/check.js",
 		"lint:arch:folders": "node scripts/architecture/rules/folder-names.js",

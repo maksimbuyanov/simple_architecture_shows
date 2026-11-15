@@ -59,6 +59,57 @@ parent-component/
 - типы,
 - суперабстрактные UI-компоненты (пока таких нет).
 
+## backend — «локальный backend» в Service Worker
+
+В `backend/` живёт псевдо-бэкенд: вся бизнес-логика и доступ к данным.
+UI о нём ничего не знает напрямую — общение только через контракт.
+
+```
+backend/
+  contract/    — контракт данных: сущности, конверт сообщений, интерфейс для UI
+  tvmaze/      — клиент TVmaze API, единственная точка выхода наружу
+  repository/  — IndexedDB как «база данных» (таблицы cache и favorites)
+  service/     — бизнес-логика: пагинация, фильтрация по жанрам, избранное
+  router/      — роутер команд (какие операции существуют)
+  sw.ts        — точка входа Service Worker
+```
+
+### Правила слоёв
+
+- Направление зависимостей: `sw → router → service → repository / tvmaze → contract`.
+- UI не импортирует ничего из `backend/`, кроме `contract/`.
+- TVmaze API вызывается только из Service Worker (слой `tvmaze/`).
+- IndexedDB трогают только репозитории (слой `repository/`).
+
+### Контракт и транспорт
+
+Обмен со страницей повторяет форму HTTP запрос/ответ: команда + параметры → результат
+(`BackendRequest` / `BackendResponse` в `contract/messages.ts`).
+Переход на настоящий backend — замена транспорта (postMessage → fetch), контракт не меняется.
+
+Операции (`ShowsBackendApi` в `contract/api.ts`):
+
+| Команда | Параметры | Результат |
+|---|---|---|
+| `shows.list` | query, жанры, страница | список шоу + данные пагинации |
+| `favorites.add` | шоу | счётчик избранного |
+| `favorites.delete` | id шоу | счётчик избранного |
+| `favorites.list` | — | массив избранных шоу |
+| `favorites.count` | — | число |
+
+### Хранилище (IndexedDB)
+
+Схема спроектирована как будущие таблицы серверной БД:
+
+- `cache` — ключ запроса → данные + метка времени, TTL 5 минут;
+- `favorites` — id шоу → данные шоу + дата добавления.
+
+### Сборка
+
+- `npm run build:sw` — собрать Service Worker в `public/sw.js` (отдельный бандл, `vite.sw.config.ts`);
+- `npm run dev:sw` — то же в watch-режиме;
+- `npm run build` собирает SW первым, чтобы он попал в `dist`.
+
 ## Импорты
 
 - Алиас `~` → `src`.

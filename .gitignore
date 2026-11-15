@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Service Worker bundle (собирается через npm run build:sw)
+public/sw.js

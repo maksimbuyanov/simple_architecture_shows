@@ -1,0 +1,53 @@
+/**
+ * Сущности и типы операций контракта «серверного слоя».
+ * Слой не зависит от транспорта: сегодня его реализует Service Worker,
+ * завтра — HTTP API на настоящем backend.
+ */
+
+export interface Show {
+	id: number;
+	name: string;
+	genres: string[];
+	summary: string | null;
+	image: { medium: string; original: string } | null;
+	rating: { average: number | null };
+	premiered: string | null;
+	status: string;
+}
+
+export interface PaginatedResult<T> {
+	items: T[];
+	page: number;
+	pageSize: number;
+	/** null — полный размер выдачи неизвестен (режим каталога TVmaze) */
+	totalItems: number | null;
+	totalPages: number | null;
+	hasNext: boolean;
+	hasPrev: boolean;
+}
+
+export interface GetShowsParams {
+	/** Поисковая строка; пустая — режим каталога */
+	query?: string;
+	/** Выбранные жанры; шоу подходит, если содержит хотя бы один */
+	genres?: string[];
+	/** 1-based номер страницы */
+	page?: number;
+	pageSize?: number;
+}
+
+export interface AddFavoriteParams {
+	show: Show;
+}
+
+export interface AddFavoriteResult {
+	favoritesCount: number;
+}
+
+export interface DeleteFavoriteParams {
+	id: number;
+}
+
+export interface DeleteFavoriteResult {
+	favoritesCount: number;
+}
