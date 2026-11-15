@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { checkTasks } from "../rules/tasks.js";
+import { createProject, writeFixture } from "./fixtures.js";
+
+test("tasks: разрешает приватные и публичные tasks с явным результатом", (t) => {
+	const root = createProject(t);
+	writeFixture(
+		root,
+		"src/modules/search/logic/tasks/search-shows.ts",
+		`export async function searchShows(query: string) {
+	try {
+		return { data: await Promise.resolve([query]), error: null };
+	} catch (error) {
+		return { data: null, error };
+	}
+}`,
+	);
+	writeFixture(
+		root,
+		"src/modules/search/tasks/apply-filters/index.ts",
+		"export function applyFilters(value: string) { return { data: value, error: null }; }",
+	);
+	writeFixture(
+		root,
+		"src/modules/search/logic/usePresenter.ts",
+		'import { useState } from "react"; export { useState };',
+	);
+
+	assert.deepEqual(checkTasks(root), []);
+});
+
+test("tasks: запрещает JSX, React, презентер, View и throw", (t) => {
+	const root = createProject(t);
+	writeFixture(root, "src/modules/search/logic/tasks/render-task.tsx");
+	writeFixture(
+		root,
+		"src/modules/search/logic/tasks/with-react.ts",
+		'import { useState } from "react"; export { useState };',
+	);
+	writeFixture(
+		root,
+		"src/modules/search/tasks/with-presenter.ts",
+		'import { presenter } from "../logic/presenter"; export { presenter };',
+	);
+	writeFixture(
+		root,
+		"src/modules/search/tasks/with-view.ts",
+		'import { Search } from "../index"; export { Search };',
+	);
+	writeFixture(
+		root,
+		"src/modules/search/tasks/with-error.ts",
+		'export function saveValue() { throw new Error("failure"); }',
+	);
+
+	const diagnostics = checkTasks(root);
+	assert.equal(diagnostics.length, 5);
+	assert.deepEqual(
+		diagnostics.map((diagnostic) => diagnostic.file),
+		[
+			"src/modules/search/logic/tasks/render-task.tsx",
+			"src/modules/search/logic/tasks/with-react.ts",
+			"src/modules/search/tasks/with-error.ts",
+			"src/modules/search/tasks/with-presenter.ts",
+			"src/modules/search/tasks/with-view.ts",
+		],
+	);
+});

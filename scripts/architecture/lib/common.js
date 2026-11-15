@@ -133,7 +133,7 @@ export function getLine(_sourceFile, node) {
 	return node.loc?.start.line ?? 1;
 }
 
-function walkAst(node, visit) {
+export function walkAst(node, visit) {
 	if (!node || typeof node !== "object") {
 		return;
 	}

@@ -3,13 +3,21 @@ import { checkComponentStructure } from "./rules/component-structure.js";
 import { checkFileLength } from "./rules/file-length.js";
 import { checkFolderNames } from "./rules/folder-names.js";
 import { checkImports } from "./rules/imports.js";
+import { checkLogicStructure } from "./rules/logic-structure.js";
 import { checkPresenter } from "./rules/presenter.js";
+import { checkPresenterHandlers } from "./rules/presenter-handlers.js";
+import { checkTasks } from "./rules/tasks.js";
+import { checkViewTasks } from "./rules/view-tasks.js";
 
 const checks = [
 	["folder-names", checkFolderNames],
 	["component-structure", checkComponentStructure],
+	["logic-structure", checkLogicStructure],
 	["file-length", checkFileLength],
 	["presenter", checkPresenter],
+	["presenter-handlers", checkPresenterHandlers],
+	["tasks", checkTasks],
+	["view-tasks", checkViewTasks],
 	["imports", checkImports],
 ];
 
