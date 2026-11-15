@@ -1,9 +1,9 @@
 import { CloseButton, TextInput } from "@mantine/core";
 import type { SearchBarProps } from "./types";
-import { usePresenter } from "./usePresenter";
+import { usePresenter } from "./logic/usePresenter";
 
 export function SearchBar(props: SearchBarProps) {
-	const { onChange, loading, value, reset } = usePresenter(props);
+	const { onChange, loading, value, onReset } = usePresenter(props);
 
 	return (
 		<TextInput
@@ -12,7 +12,7 @@ export function SearchBar(props: SearchBarProps) {
 			value={value}
 			onChange={onChange}
 			loading={loading}
-			rightSection={value ? <CloseButton onClick={reset} /> : null}
+			rightSection={value ? <CloseButton onClick={onReset} /> : null}
 		/>
 	);
 }

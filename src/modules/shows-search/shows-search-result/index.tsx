@@ -1,7 +1,7 @@
 import { Alert, Center, Loader, Pagination, Text } from "@mantine/core";
 import { ShowsGrid } from "./shows-grid";
 import type { ShowsSearchResultProps } from "./types";
-import { usePresenter } from "./usePresenter";
+import { usePresenter } from "./logic/usePresenter";
 
 export const ShowsSearchResult = (props: ShowsSearchResultProps) => {
 	const {

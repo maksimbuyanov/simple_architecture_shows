@@ -2,7 +2,7 @@ import { Container, Stack, Text, Title } from "@mantine/core";
 import { GenreChips } from "./genre-chips";
 import { SearchBar } from "./search-bar";
 import { ShowsSearchResult } from "./shows-search-result";
-import { usePresenter } from "./usePresenter";
+import { usePresenter } from "./logic/usePresenter";
 
 export function ShowsSearchPage() {
 	const {
@@ -10,9 +10,9 @@ export function ShowsSearchPage() {
 		onChangeSearchInput,
 		showsList,
 		requestState,
-		updateGenreMap,
+		onUpdateGenreMap,
 		genreMap,
-		resetGenreFilter,
+		onResetGenreFilter,
 		filteredShowsLength,
 		allShowsLength,
 		hasFilter,
@@ -31,8 +31,8 @@ export function ShowsSearchPage() {
 
 				<GenreChips
 					genres={genreMap}
-					onSelect={updateGenreMap}
-					onAll={resetGenreFilter}
+					onSelect={onUpdateGenreMap}
+					onAll={onResetGenreFilter}
 				/>
 
 				<Text size="sm" c="dimmed">

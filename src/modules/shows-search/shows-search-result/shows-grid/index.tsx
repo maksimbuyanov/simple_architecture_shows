@@ -8,7 +8,7 @@ import {
 	Title,
 } from "@mantine/core";
 import type { TvmazeShow } from "~/shared/api/tvmaze";
-import { presenter } from "./presenter";
+import { presenter } from "./logic/presenter";
 
 export function ShowsGrid({ shows }: { shows: TvmazeShow[] }) {
 	const { cards } = presenter({ shows });

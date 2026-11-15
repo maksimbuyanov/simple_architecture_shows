@@ -1,5 +1,5 @@
 import { Chip, Group } from "@mantine/core";
-import { presenter } from "./presenter";
+import { presenter } from "./logic/presenter";
 import type { GenreChipsProps } from "./types";
 
 export function GenreChips({ genres, onSelect, onAll }: GenreChipsProps) {

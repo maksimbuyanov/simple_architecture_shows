@@ -31,7 +31,7 @@ export const usePresenter = () => {
 	const { searchInput, onChangeSearchInput, requestState } =
 		useDebounceSearch(fetchShowsList);
 
-	const updateGenreMap = (genre: string, state: boolean) => {
+	const onUpdateGenreMap = (genre: string, state: boolean) => {
 		const updatedGenreMap = new Map<string, boolean>(genreMap.entries());
 		updatedGenreMap.set(genre, state);
 		setGenreMap(updatedGenreMap);
@@ -57,7 +57,7 @@ export const usePresenter = () => {
 		}
 	};
 
-	const resetGenreFilter = () => {
+	const onResetGenreFilter = () => {
 		setGenreMap((map) => {
 			const allFalsyMap = new Map<string, boolean>();
 			for (const key of map.keys()) {
@@ -75,8 +75,8 @@ export const usePresenter = () => {
 		showsList: filteredGenre,
 		onChangeSearchInput,
 		genreMap,
-		updateGenreMap,
-		resetGenreFilter,
+		onUpdateGenreMap,
+		onResetGenreFilter,
 		allShowsLength: showsList.length,
 		filteredShowsLength: filteredGenre.length,
 		hasFilter,

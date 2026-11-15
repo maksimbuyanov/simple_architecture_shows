@@ -1,5 +1,5 @@
 import { useLocalPagination } from "~/shared/utils/useLocalPagination";
-import type { ShowsSearchResultProps } from "./types";
+import type { ShowsSearchResultProps } from "../types";
 
 export const usePresenter = ({
 	requestResult,
