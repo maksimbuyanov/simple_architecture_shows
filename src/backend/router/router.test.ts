@@ -89,4 +89,47 @@ describe("router — диспетчер команд", () => {
 			error: { code: "INTERNAL", message: "IndexedDB is dead" },
 		});
 	});
+
+	it("chaos-режим: роняет каждый N-й запрос при meta.failEvery", async () => {
+		const handlers = makeHandlers();
+		const router = createRouter(handlers);
+		const meta = { failEvery: 3 };
+
+		const first = await router.dispatch({
+			id: "c-1",
+			command: "favorites.count",
+			meta,
+		});
+		const second = await router.dispatch({
+			id: "c-2",
+			command: "favorites.count",
+			meta,
+		});
+		const third = await router.dispatch({
+			id: "c-3",
+			command: "favorites.count",
+			meta,
+		});
+
+		expect(first.ok).toBe(true);
+		expect(second.ok).toBe(true);
+		expect(third).toMatchObject({
+			ok: false,
+			error: { code: "INTERNAL" },
+		});
+		expect(handlers["favorites.count"]).toHaveBeenCalledTimes(2);
+	});
+
+	it("без meta.failEvery запросы не падают", async () => {
+		const handlers = makeHandlers();
+		const router = createRouter(handlers);
+
+		for (let index = 0; index < 5; index += 1) {
+			const response = await router.dispatch({
+				id: `n-${index}`,
+				command: "favorites.count",
+			});
+			expect(response.ok).toBe(true);
+		}
+	});
 });
