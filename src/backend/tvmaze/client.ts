@@ -1,4 +1,4 @@
-import type { Show } from "~/backend/contract/entities";
+import type { Show } from "../contract/entities";
 import type { TvmazeSearchResult, TvmazeShow } from "./types";
 
 /**
@@ -41,4 +41,10 @@ export async function searchShows(query: string): Promise<Show[]> {
 		`/search/shows?q=${encodeURIComponent(query)}`,
 	);
 	return data.map((item) => mapShow(item.show));
+}
+
+/** Одно шоу по id */
+export async function fetchShowById(id: number): Promise<Show> {
+	const data = await request<TvmazeShow>(`/shows/${id}`);
+	return mapShow(data);
 }

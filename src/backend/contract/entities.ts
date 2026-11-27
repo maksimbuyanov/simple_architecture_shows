@@ -36,8 +36,14 @@ export interface GetShowsParams {
 	pageSize?: number;
 }
 
+export interface GetGenresParams {
+	/** Поисковая строка; жанры считаются по полной выдаче запроса */
+	query: string;
+}
+
 export interface AddFavoriteParams {
-	show: Show;
+	/** UI оперирует только id; данные шоу backend берёт из своего кеша */
+	id: number;
 }
 
 export interface AddFavoriteResult {

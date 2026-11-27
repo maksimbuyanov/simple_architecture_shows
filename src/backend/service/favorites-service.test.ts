@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Show } from "~/backend/contract/entities";
+
+import type { Show } from "../contract/entities";
 import {
 	countFavorites,
 	deleteFavorite as deleteFavoriteRecord,
 	getAllFavorites,
 	putFavorite,
-} from "~/backend/repository/favorites-repository";
+} from "../repository/favorites-repository";
 import { addFavorite, deleteFavorite, getFavorites } from "./favorites-service";
+import { resolveShow } from "./shows-service";
 
 vi.mock("~/backend/repository/favorites-repository", () => ({
 	countFavorites: vi.fn(),
@@ -15,10 +17,15 @@ vi.mock("~/backend/repository/favorites-repository", () => ({
 	putFavorite: vi.fn(),
 }));
 
+vi.mock("./shows-service", () => ({
+	resolveShow: vi.fn(),
+}));
+
 const mockedPut = vi.mocked(putFavorite);
 const mockedDelete = vi.mocked(deleteFavoriteRecord);
 const mockedCount = vi.mocked(countFavorites);
 const mockedGetAll = vi.mocked(getAllFavorites);
+const mockedResolve = vi.mocked(resolveShow);
 
 const show: Show = {
 	id: 42,
@@ -38,13 +45,24 @@ beforeEach(() => {
 });
 
 describe("addFavorite", () => {
-	it("сохраняет шоу и возвращает актуальный счётчик", async () => {
+	it("резолвит шоу по id, сохраняет и возвращает счётчик", async () => {
+		mockedResolve.mockResolvedValue(show);
 		mockedCount.mockResolvedValue(3);
 
-		const result = await addFavorite({ show });
+		const result = await addFavorite({ id: 42 });
 
+		expect(mockedResolve).toHaveBeenCalledWith(42);
 		expect(mockedPut).toHaveBeenCalledWith(show);
 		expect(result).toEqual({ favoritesCount: 3 });
+	});
+
+	it("бросает ошибку, если шоу не удалось получить", async () => {
+		mockedResolve.mockResolvedValue(null);
+
+		await expect(addFavorite({ id: 42 })).rejects.toThrow(
+			"Не удалось получить шоу",
+		);
+		expect(mockedPut).not.toHaveBeenCalled();
 	});
 });
 

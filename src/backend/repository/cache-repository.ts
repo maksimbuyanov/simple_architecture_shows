@@ -35,3 +35,11 @@ export async function setPayload<T>(key: string, payload: T): Promise<void> {
 	};
 	await withStore(STORE_CACHE, "readwrite", (store) => store.put(record));
 }
+
+/** Чтение без учёта TTL — для служебных операций вроде записи в избранное */
+export async function getPayload<T>(key: string): Promise<T | null> {
+	const record = (await withStore(STORE_CACHE, "readonly", (store) =>
+		store.get(key),
+	)) as CacheRecord<T> | undefined;
+	return record?.payload ?? null;
+}

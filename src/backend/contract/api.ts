@@ -3,6 +3,7 @@ import type {
 	AddFavoriteResult,
 	DeleteFavoriteParams,
 	DeleteFavoriteResult,
+	GetGenresParams,
 	GetShowsParams,
 	PaginatedResult,
 	Show,
@@ -16,6 +17,8 @@ import type {
 export interface ShowsBackendApi {
 	/** Список шоу с пагинацией, поиском и фильтрацией по жанрам */
 	getShows(params: GetShowsParams): Promise<PaginatedResult<Show>>;
+	/** Уникальные жанры полной выдачи поискового запроса */
+	getGenres(params: GetGenresParams): Promise<string[]>;
 	/** Добавить шоу в избранное */
 	addFavorite(params: AddFavoriteParams): Promise<AddFavoriteResult>;
 	/** Убрать шоу из избранного */

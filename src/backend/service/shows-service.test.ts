@@ -1,11 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { Show } from "~/backend/contract/entities";
-import {
-	getFreshPayload,
-	setPayload,
-} from "~/backend/repository/cache-repository";
-import { fetchShowsPage, searchShows } from "~/backend/tvmaze/client";
-import { getShows } from "./shows-service";
+
+import type { Show } from "../contract/entities";
+import { getFreshPayload, setPayload } from "../repository/cache-repository";
+import { fetchShowsPage, searchShows } from "../tvmaze/client";
+import { getGenres, getShows } from "./shows-service";
 
 vi.mock("~/backend/repository/cache-repository", () => ({
 	getFreshPayload: vi.fn(),
@@ -127,5 +125,25 @@ describe("getShows — режим каталога", () => {
 
 		expect(result.items).toHaveLength(10);
 		expect(result.hasNext).toBe(false);
+	});
+});
+
+describe("getGenres", () => {
+	it("возвращает уникальные жанры в порядке первого появления", async () => {
+		mockedGetFresh.mockResolvedValue([
+			makeShow(1, ["Drama", "Comedy"]),
+			makeShow(2, ["Comedy", "Sci-Fi"]),
+		]);
+
+		const genres = await getGenres({ query: "test" });
+
+		expect(genres).toEqual(["Drama", "Comedy", "Sci-Fi"]);
+	});
+
+	it("для пустого query не ходит ни в кэш, ни в TVmaze", async () => {
+		await expect(getGenres({ query: "   " })).resolves.toEqual([]);
+
+		expect(mockedGetFresh).not.toHaveBeenCalled();
+		expect(mockedSearch).not.toHaveBeenCalled();
 	});
 });
