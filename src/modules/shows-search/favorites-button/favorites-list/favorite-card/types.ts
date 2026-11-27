@@ -3,6 +3,7 @@ export interface FavoriteCardProps {
 	image?: string;
 	rating: number | null;
 	year: string;
+	isFavorite: boolean;
 	isPending: boolean;
 	onToggle: VoidFunction;
 }

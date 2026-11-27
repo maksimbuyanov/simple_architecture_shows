@@ -7,6 +7,7 @@ export function FavoriteCard({
 	image,
 	rating,
 	year,
+	isFavorite,
 	isPending,
 	onToggle,
 }: FavoriteCardProps) {
@@ -20,15 +21,15 @@ export function FavoriteCard({
 					fallbackSrc="https://placehold.co/400x160?text=No+image"
 				/>
 				<ActionIcon
-					variant="filled"
+					variant={isFavorite ? "filled" : "light"}
 					color="yellow"
 					radius="xl"
 					disabled={isPending}
-					aria-label="Убрать из избранного"
+					aria-label={isFavorite ? "Убрать из избранного" : "В избранное"}
 					onClick={onToggle}
 					style={{ position: "absolute", top: 8, right: 8 }}
 				>
-					★
+					{isFavorite ? "★" : "☆"}
 				</ActionIcon>
 			</Card.Section>
 			<Group justify="space-between" mt="sm">

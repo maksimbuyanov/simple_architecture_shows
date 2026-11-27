@@ -7,18 +7,18 @@ export const usePresenter = () => {
 	const favoriteIds = favoriteStorage.useIds();
 	const pendingIds = favoriteStorage.usePendingIds();
 
-	// Оптимистично: удалённые из избранного исчезают сразу, при ошибке вернутся
-	const items = shows
-		.filter((show) => favoriteIds.has(show.id))
-		.map((show) => ({
-			id: show.id,
-			name: show.name,
-			image: show.image?.medium,
-			rating: show.rating.average,
-			year: show.premiered?.slice(0, 4) ?? "—",
-			isPending: pendingIds.has(show.id),
-			onToggle: () => toggleFavorite(show.id),
-		}));
+	// Снимок списка не фильтруем по favoriteIds: удалённая карточка остаётся,
+	// пока список не перезапросят при следующем открытии drawer.
+	const items = shows.map((show) => ({
+		id: show.id,
+		name: show.name,
+		image: show.image?.medium,
+		rating: show.rating.average,
+		year: show.premiered?.slice(0, 4) ?? "—",
+		isFavorite: favoriteIds.has(show.id),
+		isPending: pendingIds.has(show.id),
+		onToggle: () => toggleFavorite(show.id),
+	}));
 
 	return { items, loading };
 };
