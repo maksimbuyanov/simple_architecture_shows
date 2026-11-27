@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type {
-	BackendRequest,
-	CommandPayloadMap,
-} from "~/backend/contract/messages";
+
+import type { BackendRequest, CommandPayloadMap } from "../contract/messages";
 import { createRouter, type RouterHandlers } from "./router";
 
 function makeHandlers(): RouterHandlers {
@@ -16,6 +14,7 @@ function makeHandlers(): RouterHandlers {
 			hasNext: false,
 			hasPrev: false,
 		})),
+		"genres.list": vi.fn(async () => []),
 		"favorites.add": vi.fn(async () => ({ favoritesCount: 1 })),
 		"favorites.delete": vi.fn(async () => ({ favoritesCount: 0 })),
 		"favorites.list": vi.fn(async () => []),

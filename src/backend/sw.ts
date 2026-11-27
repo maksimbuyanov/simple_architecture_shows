@@ -1,13 +1,13 @@
-import type { BackendRequest } from "~/backend/contract/messages";
-import { BackendCommands } from "~/backend/contract/messages";
-import { createRouter } from "~/backend/router/router";
+import type { BackendRequest } from "./contract/messages";
+import { BackendCommands } from "./contract/messages";
+import { createRouter } from "./router/router";
 import {
 	addFavorite,
 	deleteFavorite,
 	getFavorites,
 	getFavoritesCount,
-} from "~/backend/service/favorites-service";
-import { getShows } from "~/backend/service/shows-service";
+} from "./service/favorites-service";
+import { getGenres, getShows } from "./service/shows-service";
 
 /**
  * Точка входа Service Worker — «локальный backend».
@@ -43,6 +43,7 @@ const sw = self as unknown as SwGlobalScope;
 
 const router = createRouter({
 	[BackendCommands.getShows]: getShows,
+	[BackendCommands.getGenres]: getGenres,
 	[BackendCommands.addFavorite]: addFavorite,
 	[BackendCommands.deleteFavorite]: deleteFavorite,
 	[BackendCommands.getFavorites]: getFavorites,

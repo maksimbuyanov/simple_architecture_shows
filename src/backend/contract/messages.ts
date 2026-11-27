@@ -3,6 +3,7 @@ import type {
 	AddFavoriteResult,
 	DeleteFavoriteParams,
 	DeleteFavoriteResult,
+	GetGenresParams,
 	GetShowsParams,
 	PaginatedResult,
 	Show,
@@ -16,6 +17,7 @@ import type {
 
 export const BackendCommands = {
 	getShows: "shows.list",
+	getGenres: "genres.list",
 	addFavorite: "favorites.add",
 	deleteFavorite: "favorites.delete",
 	getFavorites: "favorites.list",
@@ -27,6 +29,7 @@ export type BackendCommand =
 
 export interface CommandPayloadMap {
 	"shows.list": { params: GetShowsParams; result: PaginatedResult<Show> };
+	"genres.list": { params: GetGenresParams; result: string[] };
 	"favorites.add": { params: AddFavoriteParams; result: AddFavoriteResult };
 	"favorites.delete": {
 		params: DeleteFavoriteParams;
@@ -36,11 +39,21 @@ export interface CommandPayloadMap {
 	"favorites.count": { params: undefined; result: number };
 }
 
+export interface BackendRequestMeta {
+	/**
+	 * Chaos-режим: искусственно ронять каждый N-й запрос.
+	 * Источник — localStorage на странице (SW сам localStorage не видит),
+	 * клиент прикладывает значение к каждому запросу.
+	 */
+	failEvery?: number;
+}
+
 export interface BackendRequest<C extends BackendCommand = BackendCommand> {
 	/** Корреляционный id запроса (как у HTTP-запроса) */
 	id: string;
 	command: C;
 	params?: CommandPayloadMap[C]["params"];
+	meta?: BackendRequestMeta;
 }
 
 export interface BackendErrorBody {
@@ -48,6 +61,22 @@ export interface BackendErrorBody {
 	message: string;
 }
 
+export interface ErrorResponse<C extends BackendCommand = BackendCommand> {
+	id: string;
+	command: C;
+	ok: false;
+	error: BackendErrorBody;
+	data?: never;
+}
+
+export interface SuccessResponse<C extends BackendCommand = BackendCommand> {
+	id: string;
+	command: C;
+	ok: true;
+	data: CommandPayloadMap[C]["result"];
+	error?: never;
+}
+
 export type BackendResponse<C extends BackendCommand = BackendCommand> =
-	| { id: string; command: C; ok: true; data: CommandPayloadMap[C]["result"] }
-	| { id: string; command: C; ok: false; error: BackendErrorBody };
+	| SuccessResponse<C>
+	| ErrorResponse<C>;
