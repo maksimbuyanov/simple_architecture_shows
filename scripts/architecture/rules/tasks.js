@@ -15,18 +15,7 @@ const TASK_FILE = /(?:^|\/)(?:logic\/)?tasks\//;
 const PRESENTER_IMPORT = /(?:^|\/)(?:usePresenter|presenter)(?:\/|$)/;
 const VIEW_IMPORT = /(?:^|\/)index(?:\/|$)/;
 
-/**
- * Временное исключение до внедрения инверсии зависимостей:
- * отправка уведомлений — побочный эффект task, а не UI.
- * После появления порта уведомлений импорт снова нужно запретить.
- */
-const ALLOWED_EFFECT_IMPORTS = new Set(["@mantine/notifications"]);
-
-function isReactImport(specifier) {
-	if (ALLOWED_EFFECT_IMPORTS.has(specifier)) {
-		return false;
-	}
-
+function isUiImport(specifier) {
 	return (
 		specifier === "react" ||
 		specifier.startsWith("react/") ||
@@ -56,7 +45,7 @@ export function checkTasks(root, startPath = DEFAULT_START_PATH) {
 		const sourceFile = parseSourceFile(file);
 		for (const reference of getModuleReferences(sourceFile)) {
 			let message;
-			if (isReactImport(reference.specifier)) {
+			if (isUiImport(reference.specifier)) {
 				message = "Task не должен зависеть от React или UI-библиотек.";
 			} else if (PRESENTER_IMPORT.test(reference.specifier)) {
 				message = "Task не должен импортировать презентер.";

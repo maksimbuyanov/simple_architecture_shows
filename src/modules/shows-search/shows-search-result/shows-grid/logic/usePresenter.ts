@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { notifyFavoriteToggle } from "~/modules/shows-search/logic/favorite-toggle-notification";
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
 import { toggleFavorite } from "~/modules/shows-search/tasks/toggle-favorite";
 import { stripHtml } from "~/shared/utils/html";
@@ -26,7 +27,9 @@ export function usePresenter({ shows }: ShowsGridProps) {
 		summary: stripHtml(show.summary) || "Описание отсутствует",
 		isFavorite: favoriteIds.has(show.id),
 		isPending: pendingIds.has(show.id),
-		onToggle: () => toggleFavorite(show.id),
+		onToggle: () => {
+			void toggleFavorite(show.id).then(notifyFavoriteToggle);
+		},
 	}));
 
 	return { cards };

@@ -30,7 +30,7 @@ describe("changeGenreFilter", () => {
 			data: makePage([makeShow(2)]),
 		});
 
-		const result = await changeGenreFilter("Drama", true);
+		const result = await changeGenreFilter("Drama", true, true);
 
 		expect(result).toEqual({ ok: true });
 		expect(mockedSearch).toHaveBeenCalledWith("dark", ["Drama"], 1);
@@ -43,18 +43,18 @@ describe("changeGenreFilter", () => {
 		await changeSearchQuery("dark");
 		mockedSearch.mockResolvedValueOnce({ ok: false, error: "boom" });
 
-		const result = await changeGenreFilter("Drama", true);
+		const result = await changeGenreFilter("Drama", true, true);
 
 		expect(result).toEqual({ ok: false, stage: "shows", error: "boom" });
 		expect(genreStorage.genres.get("Drama")).toBe(false);
-		expect(searchStorage.status).toBe("success");
+		expect(searchStorage.result?.items[0].id).toBe(1);
 	});
 
 	it("сброс «Все» снимает отметки", async () => {
 		await changeSearchQuery("dark");
-		await changeGenreFilter("Drama", true);
+		await changeGenreFilter("Drama", true, true);
 
-		const result = await changeGenreFilter(null, false);
+		const result = await changeGenreFilter(null, false, true);
 
 		expect(result).toEqual({ ok: true });
 		expect(genreStorage.selected).toEqual([]);

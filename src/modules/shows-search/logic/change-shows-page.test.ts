@@ -24,24 +24,24 @@ beforeEach(() => {
 describe("changeShowsPage", () => {
 	it("передаёт текущий фильтр и обновляет снимок", async () => {
 		await changeSearchQuery("dark");
-		await changeGenreFilter("Drama", true);
+		await changeGenreFilter("Drama", true, true);
 		mockedSearch.mockClear();
 		mockedSearch.mockResolvedValueOnce({
 			ok: true,
 			data: makePage([makeShow(3)], 2),
 		});
 
-		const result = await changeShowsPage(2);
+		const result = await changeShowsPage(2, true);
 
 		expect(result).toEqual({ ok: true });
 		expect(mockedSearch).toHaveBeenCalledWith("dark", ["Drama"], 2);
 		expect(searchStorage.result?.page).toBe(2);
-		expect(searchStorage.lastSuccessful?.page).toBe(2);
+		expect(searchStorage.lastSuccessful?.result?.page).toBe(2);
 	});
 
 	it("в каталоге не применяет скрытый жанровый фильтр", async () => {
 		await changeSearchQuery("dark");
-		await changeGenreFilter("Drama", true);
+		await changeGenreFilter("Drama", true, true);
 		await changeSearchQuery("");
 		mockedSearch.mockClear();
 		mockedSearch.mockResolvedValueOnce({
@@ -49,7 +49,7 @@ describe("changeShowsPage", () => {
 			data: makePage([makeShow(4)], 2),
 		});
 
-		await changeShowsPage(2);
+		await changeShowsPage(2, false);
 
 		expect(mockedSearch).toHaveBeenCalledWith("", [], 2);
 	});

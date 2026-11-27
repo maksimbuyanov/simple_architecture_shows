@@ -1,20 +1,18 @@
-import { notifications } from "@mantine/notifications";
-
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
 import { backendClient } from "~/shared/api/backend-client";
 
-/** Загружает список избранного. Возвращает true, если список получен. */
-export const getFavoritesList = async (): Promise<boolean> => {
+export type GetFavoritesListResult =
+	| { ok: true }
+	| { ok: false; error: string };
+
+/** Загружает список избранного и обновляет снимок для drawer */
+export const getFavoritesList = async (): Promise<GetFavoritesListResult> => {
 	const list = await backendClient.getFavorites();
 
 	if (!list.ok) {
-		notifications.show({
-			color: "red",
-			title: "Не удалось загрузить список «Избранное»",
-			message: list.error,
-		});
-		return false;
+		return { ok: false, error: list.error };
 	}
+
 	favoriteStorage.shows = list.data;
-	return true;
+	return { ok: true };
 };

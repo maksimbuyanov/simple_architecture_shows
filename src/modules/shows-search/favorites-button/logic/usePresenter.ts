@@ -1,3 +1,4 @@
+import { notifications } from "@mantine/notifications";
 import { useState, useSyncExternalStore } from "react";
 
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
@@ -19,7 +20,18 @@ export const usePresenter = () => {
 		onOpen: () => {
 			setOpened(true);
 			setLoading(true);
-			void getFavoritesList().finally(() => setLoading(false));
+			void getFavoritesList()
+				.then((result) => {
+					if (result.ok) {
+						return;
+					}
+					notifications.show({
+						color: "red",
+						title: "Не удалось загрузить список «Избранное»",
+						message: result.error,
+					});
+				})
+				.finally(() => setLoading(false));
 		},
 		onClose: () => setOpened(false),
 	};

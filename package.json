@@ -21,6 +21,7 @@
 		"lint:arch:imports": "node scripts/architecture/rules/imports.js",
 		"lint:arch:import-paths": "node scripts/architecture/rules/import-paths.js",
 		"lint:arch:import-groups": "node scripts/architecture/rules/import-groups.js",
+		"parse:transcript": "node scripts/lessons/parse-transcript.js",
 		"test": "node --test scripts/architecture/tests/*.test.js",
 		"test:unit": "vitest run",
 		"format": "biome format --write .",

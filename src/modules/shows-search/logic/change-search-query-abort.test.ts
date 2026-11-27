@@ -38,7 +38,5 @@ describe("changeSearchQuery — отмена", () => {
 		expect(mockedGenres).not.toHaveBeenCalled();
 		expect(searchStorage.query).toBe("");
 		expect(searchStorage.result).toBeNull();
-		expect(searchStorage.status).toBe("idle");
-		expect(searchStorage.genresStatus).toBe("idle");
 	});
 });

@@ -3,6 +3,7 @@ import { genreStorage } from "~/modules/shows-search/storages/genres";
 import { searchStorage } from "~/modules/shows-search/storages/shows";
 
 import { rememberSuccessfulSearch } from "./remember-successful-search";
+import { searchRequestGuard } from "./request-guard";
 import { searchShows } from "./search-shows";
 import type { ShowsActionResult } from "./types";
 
@@ -12,33 +13,25 @@ import type { ShowsActionResult } from "./types";
  */
 export const changeShowsPage = async (
 	page: number,
+	hasGenres: boolean,
 ): Promise<ShowsActionResult> => {
 	const query = searchStorage.query;
-	const hasGenres =
-		query.trim().length > 0 && searchStorage.genresStatus === "ready";
 	const selected = hasGenres ? genreStorage.selected : [];
 
-	const requestId = searchStorage.beginRequest();
-	searchStorage.status = "loading";
-
+	const requestId = searchRequestGuard.begin();
 	const shows = await searchShows(query, selected, page);
-	if (!searchStorage.isCurrentRequest(requestId)) {
+	if (!searchRequestGuard.isCurrent(requestId)) {
 		return { ok: true, stale: true };
 	}
 	if (!shows.ok) {
-		searchStorage.status = searchStorage.result ? "success" : "error";
 		return { ok: false, stage: "shows", error: shows.error };
 	}
 
 	searchStorage.result = shows.data;
-	searchStorage.page = shows.data.page;
-	searchStorage.status = "success";
-
 	if (hasGenres) {
 		rememberSuccessfulSearch({
 			query,
 			queryKey: normalizeQuery(query),
-			page: shows.data.page,
 			result: shows.data,
 		});
 	}

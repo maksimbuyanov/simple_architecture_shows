@@ -1,5 +1,4 @@
 import { normalizeQuery } from "~/core/EmptyQueryRegistry";
-import { genreStorage } from "~/modules/shows-search/storages/genres";
 import { searchStorage } from "~/modules/shows-search/storages/shows";
 
 /**
@@ -14,8 +13,5 @@ export const restoreSuccessfulSearch = (query: string): boolean => {
 
 	searchStorage.query = snapshot.query;
 	searchStorage.result = snapshot.result;
-	searchStorage.page = snapshot.page;
-	searchStorage.status = "success";
-	searchStorage.genresStatus = genreStorage.genres.size > 0 ? "ready" : "idle";
 	return true;
 };

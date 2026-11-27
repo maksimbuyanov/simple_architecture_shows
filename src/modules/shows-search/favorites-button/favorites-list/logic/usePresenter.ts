@@ -1,3 +1,4 @@
+import { notifyFavoriteToggle } from "~/modules/shows-search/logic/favorite-toggle-notification";
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
 import { toggleFavorite } from "~/modules/shows-search/tasks/toggle-favorite";
 
@@ -16,7 +17,9 @@ export const usePresenter = () => {
 		year: show.premiered?.slice(0, 4) ?? "—",
 		isFavorite: favoriteIds.has(show.id),
 		isPending: pendingIds.has(show.id),
-		onToggle: () => toggleFavorite(show.id),
+		onToggle: () => {
+			void toggleFavorite(show.id).then(notifyFavoriteToggle);
+		},
 	}));
 
 	return { items };

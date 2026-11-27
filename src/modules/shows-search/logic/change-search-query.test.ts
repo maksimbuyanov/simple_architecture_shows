@@ -31,8 +31,7 @@ describe("changeSearchQuery", () => {
 			["Drama", false],
 			["Comedy", false],
 		]);
-		expect(searchStorage.status).toBe("success");
-		expect(searchStorage.genresStatus).toBe("ready");
+		expect(searchStorage.result?.items.map((show) => show.id)).toEqual([1]);
 		expect(searchStorage.lastSuccessful?.queryKey).toBe("dark");
 	});
 
@@ -45,7 +44,7 @@ describe("changeSearchQuery", () => {
 		expect(result).toEqual({ ok: true, empty: true });
 		expect(mockedGenres).not.toHaveBeenCalled();
 		expect(genreStorage.genres.get("Drama")).toBe(true);
-		expect(searchStorage.genresStatus).toBe("idle");
+		expect(searchStorage.result?.items).toEqual([]);
 		expect(searchStorage.lastSuccessful).toBeNull();
 	});
 
@@ -63,8 +62,6 @@ describe("changeSearchQuery", () => {
 		expect(result).toEqual({ ok: true });
 		expect(mockedSearch).not.toHaveBeenCalled();
 		expect(mockedGenres).not.toHaveBeenCalled();
-		expect(searchStorage.status).toBe("success");
-		expect(searchStorage.genresStatus).toBe("ready");
 		expect(genreStorage.selected).toEqual(["Drama"]);
 		expect(searchStorage.result?.items.map((show) => show.id)).toEqual([1]);
 	});
@@ -75,8 +72,7 @@ describe("changeSearchQuery", () => {
 		const result = await changeSearchQuery("dark");
 
 		expect(result).toEqual({ ok: false, stage: "genres", error: "boom" });
-		expect(searchStorage.status).toBe("success");
-		expect(searchStorage.genresStatus).toBe("error");
+		expect(searchStorage.result?.items.map((show) => show.id)).toEqual([1]);
 		expect(searchStorage.lastSuccessful).toBeNull();
 	});
 
@@ -92,8 +88,7 @@ describe("changeSearchQuery", () => {
 		expect(result).toEqual({ ok: true });
 		expect(mockedSearch).not.toHaveBeenCalled();
 		expect(mockedGenres).not.toHaveBeenCalled();
-		expect(searchStorage.status).toBe("success");
-		expect(searchStorage.genresStatus).toBe("ready");
+		expect(searchStorage.result?.items.map((show) => show.id)).toEqual([1]);
 	});
 
 	it("пустая строка загружает каталог без жанров", async () => {
@@ -106,7 +101,6 @@ describe("changeSearchQuery", () => {
 		expect(mockedSearch).toHaveBeenCalledWith("", [], 1);
 		expect(mockedGenres).not.toHaveBeenCalled();
 		expect(searchStorage.query).toBe("");
-		expect(searchStorage.genresStatus).toBe("idle");
 		expect(searchStorage.lastSuccessful?.queryKey).toBe("dark");
 	});
 });

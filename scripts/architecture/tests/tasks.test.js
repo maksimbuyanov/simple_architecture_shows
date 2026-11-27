@@ -24,11 +24,6 @@ test("tasks: разрешает приватные и публичные tasks �
 	);
 	writeFixture(
 		root,
-		"src/modules/search/tasks/notify-user.ts",
-		'import { notifications } from "@mantine/notifications"; export const notifyUser = () => notifications.show({ title: "ok" });',
-	);
-	writeFixture(
-		root,
 		"src/modules/search/logic/usePresenter.ts",
 		'import { useState } from "react"; export { useState };',
 	);
@@ -61,12 +56,17 @@ test("tasks: запрещает JSX, React, Mantine UI, презентер, View
 	);
 	writeFixture(
 		root,
+		"src/modules/search/tasks/with-notifications.ts",
+		'import { notifications } from "@mantine/notifications"; export const notify = () => notifications.show({ title: "ok" });',
+	);
+	writeFixture(
+		root,
 		"src/modules/search/tasks/with-error.ts",
 		'export function saveValue() { throw new Error("failure"); }',
 	);
 
 	const diagnostics = checkTasks(root);
-	assert.equal(diagnostics.length, 6);
+	assert.equal(diagnostics.length, 7);
 	assert.deepEqual(
 		diagnostics.map((diagnostic) => diagnostic.file),
 		[
@@ -74,6 +74,7 @@ test("tasks: запрещает JSX, React, Mantine UI, презентер, View
 			"src/modules/search/logic/tasks/with-react.ts",
 			"src/modules/search/tasks/with-error.ts",
 			"src/modules/search/tasks/with-mantine-ui.ts",
+			"src/modules/search/tasks/with-notifications.ts",
 			"src/modules/search/tasks/with-presenter.ts",
 			"src/modules/search/tasks/with-view.ts",
 		],
