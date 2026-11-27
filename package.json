@@ -19,6 +19,8 @@
 		"lint:arch:tasks": "node scripts/architecture/rules/tasks.js",
 		"lint:arch:view-tasks": "node scripts/architecture/rules/view-tasks.js",
 		"lint:arch:imports": "node scripts/architecture/rules/imports.js",
+		"lint:arch:import-paths": "node scripts/architecture/rules/import-paths.js",
+		"lint:arch:import-groups": "node scripts/architecture/rules/import-groups.js",
 		"test": "node --test scripts/architecture/tests/*.test.js",
 		"test:unit": "vitest run",
 		"format": "biome format --write .",

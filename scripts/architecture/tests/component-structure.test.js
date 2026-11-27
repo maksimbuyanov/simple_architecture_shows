@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+
 import { checkComponentStructure } from "../rules/component-structure.js";
 import { createProject, writeFixture } from "./fixtures.js";
 

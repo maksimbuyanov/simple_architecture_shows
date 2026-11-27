@@ -143,7 +143,8 @@ backend/
 | Команда | Параметры | Результат |
 |---|---|---|
 | `shows.list` | query, жанры, страница | список шоу + данные пагинации |
-| `favorites.add` | шоу | счётчик избранного |
+| `genres.list` | query | уникальные жанры полной выдачи, в порядке первого появления |
+| `favorites.add` | id шоу (данные backend берёт из своего кеша) | счётчик избранного |
 | `favorites.delete` | id шоу | счётчик избранного |
 | `favorites.list` | — | массив избранных шоу |
 | `favorites.count` | — | число |
@@ -166,3 +167,42 @@ backend/
 - Алиас `~` → `src`.
 - Без расширений файлов (запрещено на уровне tsconfig).
 - Импорт компонента — по папке: `import { SearchBar } from "./search-bar"`.
+- Если файл лежит в текущей или соседней папке либо ниже по дереву (путь с нулём или одним `../`), импорт оформляется относительным путём:
+  ```ts
+  import { usePresenter } from "./logic/usePresenter";
+  import { types } from "../types";
+  ```
+- Если файл находится выше соседней папки (путь с двумя и более `../`), импорт оформляется через алиас `~`:
+  ```ts
+  import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
+  import { Show } from "~/backend/contract/entities";
+  ```
+- Проверка: `npm run lint:arch:import-paths`. Скрипт принимает конкретные файлы, список файлов или папку и рекурсивно проверяет всё внутри:
+  ```bash
+  node scripts/architecture/rules/import-paths.js src/main.tsx
+  node scripts/architecture/rules/import-paths.js src/modules src/backend
+  node scripts/architecture/rules/import-paths.js --path src
+  ```
+
+### Группировка импортов
+
+Импорты идут тремя группами в таком порядке:
+
+1. внешние библиотеки (`react`, `@mantine/*`, другие пакеты);
+2. алиасы `~/...`;
+3. относительные пути (`./...`, `../...`).
+
+Между группами — ровно одна пустая строка, внутри группы пустых строк нет:
+
+```ts
+import { useEffect } from "react";
+import { Button } from "@mantine/core";
+
+import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
+
+import { localHelper } from "./local-helper";
+```
+
+Проверка: `npm run lint:arch:import-groups`. Скрипт принимает файл, список файлов или папку, как и остальные архитектурные проверки.
+
+`organizeImports` в `biome.json` настроен на те же три группы, поэтому `npm run check` не ломает правило, а сам расставляет пустые строки и порядок групп.

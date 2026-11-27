@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+
 import { checkPresenter } from "../rules/presenter.js";
 import { createProject, writeFixture } from "./fixtures.js";
 

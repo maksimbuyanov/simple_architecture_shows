@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+
 import {
 	DEFAULT_START_PATH,
 	getSourceFiles,

@@ -1,4 +1,5 @@
 import path from "node:path";
+
 import {
 	DEFAULT_START_PATH,
 	getSourceFiles,
