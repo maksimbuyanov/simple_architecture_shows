@@ -24,7 +24,6 @@ beforeEach(() => {
 	favoriteStorage.shows = [];
 	favoriteStorage.setIds([]);
 	favoriteStorage.count = 0;
-	favoriteStorage.isLoadingShows = false;
 });
 
 describe("favorites list presenter", () => {

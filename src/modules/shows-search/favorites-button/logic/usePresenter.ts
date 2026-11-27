@@ -6,6 +6,7 @@ import { getFavoritesList } from "./tasks/get-favorites-list";
 
 export const usePresenter = () => {
 	const [opened, setOpened] = useState(false);
+	const [loading, setLoading] = useState(false);
 	const count = useSyncExternalStore(
 		favoriteStorage.subscribe,
 		() => favoriteStorage.count,
@@ -14,9 +15,11 @@ export const usePresenter = () => {
 	return {
 		label: `Избранное · ${count}`,
 		opened,
+		loading,
 		onOpen: () => {
 			setOpened(true);
-			void getFavoritesList();
+			setLoading(true);
+			void getFavoritesList().finally(() => setLoading(false));
 		},
 		onClose: () => setOpened(false),
 	};

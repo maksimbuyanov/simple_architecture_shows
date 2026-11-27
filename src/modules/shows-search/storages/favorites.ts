@@ -10,10 +10,6 @@ export class Favorites extends ListenerSyncExternalStorage {
 	accessor count = 0;
 
 	@observable
-	accessor isLoadingShows = false;
-	useIsLoading = this.createHook(() => this.isLoadingShows);
-
-	@observable
 	accessor shows: Show[] = [];
 	useShows = this.createHook(() => this.shows);
 

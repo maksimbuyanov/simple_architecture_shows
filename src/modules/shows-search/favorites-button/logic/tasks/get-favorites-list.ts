@@ -3,10 +3,9 @@ import { notifications } from "@mantine/notifications";
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
 import { backendClient } from "~/shared/api/backend-client";
 
-export const getFavoritesList = async () => {
-	favoriteStorage.isLoadingShows = true;
+/** Загружает список избранного. Возвращает true, если список получен. */
+export const getFavoritesList = async (): Promise<boolean> => {
 	const list = await backendClient.getFavorites();
-	favoriteStorage.isLoadingShows = false;
 
 	if (!list.ok) {
 		notifications.show({
@@ -14,7 +13,8 @@ export const getFavoritesList = async () => {
 			title: "Не удалось загрузить список «Избранное»",
 			message: list.error,
 		});
-		return;
+		return false;
 	}
 	favoriteStorage.shows = list.data;
+	return true;
 };

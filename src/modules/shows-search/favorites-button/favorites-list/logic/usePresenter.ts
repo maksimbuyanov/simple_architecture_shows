@@ -3,7 +3,6 @@ import { toggleFavorite } from "~/modules/shows-search/tasks/toggle-favorite";
 
 export const usePresenter = () => {
 	const shows = favoriteStorage.useShows();
-	const loading = favoriteStorage.useIsLoading();
 	const favoriteIds = favoriteStorage.useIds();
 	const pendingIds = favoriteStorage.usePendingIds();
 
@@ -20,5 +19,5 @@ export const usePresenter = () => {
 		onToggle: () => toggleFavorite(show.id),
 	}));
 
-	return { items, loading };
+	return { items };
 };

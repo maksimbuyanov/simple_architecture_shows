@@ -35,7 +35,6 @@ beforeEach(() => {
 	favoriteStorage.shows = [];
 	favoriteStorage.setIds([]);
 	favoriteStorage.count = 0;
-	favoriteStorage.isLoadingShows = false;
 	favoriteStorage.deletePending(1);
 	favoriteStorage.deletePending(2);
 	vi.clearAllMocks();
