@@ -1,7 +1,8 @@
-import type { TvmazeShow } from "~/shared/api/tvmaze";
 import { stripHtml } from "~/shared/utils/html";
 
-export function presenter({ shows }: { shows: TvmazeShow[] }) {
+import type { ShowsGridProps } from "../types";
+
+export function usePresenter({ shows }: ShowsGridProps) {
 	const cards = shows.map((show) => ({
 		id: show.id,
 		name: show.name,

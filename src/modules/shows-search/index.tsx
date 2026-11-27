@@ -1,21 +1,20 @@
 import { Container, Stack, Text, Title } from "@mantine/core";
+
 import { GenreChips } from "./genre-chips";
+import { usePresenter } from "./logic/usePresenter";
 import { SearchBar } from "./search-bar";
 import { ShowsSearchResult } from "./shows-search-result";
-import { usePresenter } from "./logic/usePresenter";
 
 export function ShowsSearchPage() {
 	const {
 		searchInput,
 		onChangeSearchInput,
-		showsList,
-		requestState,
-		onUpdateGenreMap,
+		status,
+		pageResult,
 		genreMap,
+		onUpdateGenreMap,
 		onResetGenreFilter,
-		filteredShowsLength,
-		allShowsLength,
-		hasFilter,
+		onPageChange,
 	} = usePresenter();
 
 	return (
@@ -26,7 +25,7 @@ export function ShowsSearchPage() {
 				<SearchBar
 					value={searchInput}
 					onChange={onChangeSearchInput}
-					loading={requestState === "loading"}
+					loading={status === "loading"}
 				/>
 
 				<GenreChips
@@ -35,12 +34,17 @@ export function ShowsSearchPage() {
 					onAll={onResetGenreFilter}
 				/>
 
-				<Text size="sm" c="dimmed">
-					Найдено: {filteredShowsLength}
-					{hasFilter && ` (из ${allShowsLength})`}
-				</Text>
+				{pageResult?.totalItems != null && (
+					<Text size="sm" c="dimmed">
+						Найдено: {pageResult.totalItems}
+					</Text>
+				)}
 
-				<ShowsSearchResult status={requestState} requestResult={showsList} />
+				<ShowsSearchResult
+					status={status}
+					pageResult={pageResult}
+					onPageChange={onPageChange}
+				/>
 			</Stack>
 		</Container>
 	);

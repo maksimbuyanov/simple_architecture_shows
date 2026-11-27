@@ -1,84 +1,82 @@
-import { useCallback, useState } from "react";
+import { notifications } from "@mantine/notifications";
+import { useCallback } from "react";
+
 import { EmptyResultError } from "~/core/EmptyQueryRegistry";
-import { searchShows, type TvmazeShow } from "~/shared/api/tvmaze";
 import { useDebounceSearch } from "~/shared/utils/useDebounceSearch";
 
+import { genreStorage } from "../storages/genres";
+import { searchStorage } from "../storages/shows";
+import { changeGenreFilter } from "./tasks/change-genre-filter";
+import { changeSearchQuery } from "./tasks/change-search-query";
+import { changeShowsPage } from "./tasks/change-shows-page";
+
 export const usePresenter = () => {
-	const [showsList, setShowsList] = useState<TvmazeShow[]>([]);
-	const [genreMap, setGenreMap] = useState<Map<string, boolean>>(new Map());
-	const [filteredGenre, setFilteredGenre] = useState<TvmazeShow[]>([]);
+	const result = searchStorage.useResult();
+	const status = searchStorage.useStatus();
+	const genresStatus = searchStorage.useGenresStatus();
+	const genres = genreStorage.useGenres();
 
-	const fetchShowsList = useCallback(
-		async (value: string, signal?: AbortSignal) => {
-			const result = await searchShows(value, signal);
-			setShowsList(result);
-			const actualGenreMap = new Map<string, boolean>();
-			result.forEach((show) => {
-				show.genres.forEach((genre) => {
-					actualGenreMap.set(genre, false);
-				});
+	const runSearch = useCallback(async (query: string, signal?: AbortSignal) => {
+		const actionResult = await changeSearchQuery(query, signal);
+		if (!actionResult.ok) {
+			notifications.show({
+				color: "red",
+				title:
+					actionResult.stage === "genres"
+						? "Не удалось загрузить жанры"
+						: "Не удалось загрузить фильмы",
+				message: actionResult.error,
 			});
-			setGenreMap(actualGenreMap);
-			setFilteredGenre(result);
-			// Сигнал дебаунсу: выдача пустая — запомни этот запрос
-			if (result.length === 0) {
-				throw new EmptyResultError();
-			}
-		},
-		[],
-	);
-
-	const { searchInput, onChangeSearchInput, requestState } =
-		useDebounceSearch(fetchShowsList);
-
-	const onUpdateGenreMap = (genre: string, state: boolean) => {
-		const updatedGenreMap = new Map<string, boolean>(genreMap.entries());
-		updatedGenreMap.set(genre, state);
-		setGenreMap(updatedGenreMap);
-
-		let hasFilter = false;
-		for (const value of updatedGenreMap.values()) {
-			if (value) {
-				hasFilter = true;
-				break;
-			}
+			throw new Error(actionResult.error);
 		}
+		if (actionResult.empty) {
+			throw new EmptyResultError();
+		}
+	}, []);
 
-		if (hasFilter) {
-			setFilteredGenre(
-				showsList.filter((show) => {
-					return show.genres.some(
-						(genre) => updatedGenreMap.get(genre) === true,
-					);
-				}),
-			);
-		} else {
-			setFilteredGenre(showsList);
+	const { searchInput, onChangeSearchInput } = useDebounceSearch(runSearch);
+
+	const onUpdateGenreMap = async (genre: string, state: boolean) => {
+		const actionResult = await changeGenreFilter(genre, state);
+		if (!actionResult.ok) {
+			notifications.show({
+				color: "red",
+				title: "Не удалось загрузить фильмы",
+				message: actionResult.error,
+			});
 		}
 	};
 
-	const onResetGenreFilter = () => {
-		setGenreMap((map) => {
-			const allFalsyMap = new Map<string, boolean>();
-			for (const key of map.keys()) {
-				allFalsyMap.set(key, false);
-			}
-			return allFalsyMap;
-		});
-		setFilteredGenre(showsList);
+	const onResetGenreFilter = async () => {
+		const actionResult = await changeGenreFilter(null, false);
+		if (!actionResult.ok) {
+			notifications.show({
+				color: "red",
+				title: "Не удалось загрузить фильмы",
+				message: actionResult.error,
+			});
+		}
 	};
-	const hasFilter = new Set([...genreMap.values()].filter(Boolean)).size > 0;
+
+	const onPageChange = async (page: number) => {
+		const actionResult = await changeShowsPage(page);
+		if (!actionResult.ok) {
+			notifications.show({
+				color: "red",
+				title: "Не удалось загрузить фильмы",
+				message: actionResult.error,
+			});
+		}
+	};
 
 	return {
 		searchInput,
-		requestState,
-		showsList: filteredGenre,
+		status,
+		pageResult: result,
+		genreMap: genresStatus === "ready" ? genres : new Map<string, boolean>(),
 		onChangeSearchInput,
-		genreMap,
 		onUpdateGenreMap,
 		onResetGenreFilter,
-		allShowsLength: showsList.length,
-		filteredShowsLength: filteredGenre.length,
-		hasFilter,
+		onPageChange,
 	};
 };

@@ -1,6 +1,7 @@
-import type { TvmazeShow } from "~/shared/api/tvmaze";
+import type { PaginatedResult, Show } from "~/backend/contract/entities";
 
 export interface ShowsSearchResultProps {
 	status: string;
-	requestResult: TvmazeShow[];
+	pageResult: PaginatedResult<Show> | null;
+	onPageChange: (page: number) => void;
 }

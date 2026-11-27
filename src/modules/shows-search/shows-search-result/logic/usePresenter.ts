@@ -1,13 +1,21 @@
-import { useLocalPagination } from "~/shared/utils/useLocalPagination";
 import type { ShowsSearchResultProps } from "../types";
 
 export const usePresenter = ({
-	requestResult,
 	status,
+	pageResult,
+	onPageChange,
 }: ShowsSearchResultProps) => {
-	const pagination = useLocalPagination(requestResult);
+	const list = pageResult?.items ?? [];
+	const pageNumber = pageResult?.page ?? 1;
+	// В каталоге полный размер выдачи неизвестен — разрешаем шаг вперёд по hasNext
+	const totalPages =
+		pageResult?.totalPages ?? pageNumber + (pageResult?.hasNext ? 1 : 0);
+
 	return {
 		status,
-		...pagination,
+		list,
+		pageNumber,
+		totalPages,
+		onPageChange,
 	};
 };

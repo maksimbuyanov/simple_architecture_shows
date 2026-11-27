@@ -7,11 +7,12 @@ import {
 	Text,
 	Title,
 } from "@mantine/core";
-import type { TvmazeShow } from "~/shared/api/tvmaze";
-import { presenter } from "./logic/presenter";
 
-export function ShowsGrid({ shows }: { shows: TvmazeShow[] }) {
-	const { cards } = presenter({ shows });
+import { usePresenter } from "./logic/usePresenter";
+import type { ShowsGridProps } from "./types";
+
+export function ShowsGrid(props: ShowsGridProps) {
+	const { cards } = usePresenter(props);
 
 	return (
 		<SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>

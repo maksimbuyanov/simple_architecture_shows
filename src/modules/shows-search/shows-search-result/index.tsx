@@ -1,18 +1,12 @@
 import { Alert, Center, Loader, Pagination, Text } from "@mantine/core";
+
+import { usePresenter } from "./logic/usePresenter";
 import { ShowsGrid } from "./shows-grid";
 import type { ShowsSearchResultProps } from "./types";
-import { usePresenter } from "./logic/usePresenter";
 
 export const ShowsSearchResult = (props: ShowsSearchResultProps) => {
-	const {
-		list,
-		onNextPage,
-		onPrevPage,
-		pageNumber,
-		status,
-		totalPages,
-		onPageChange,
-	} = usePresenter(props);
+	const { list, pageNumber, status, totalPages, onPageChange } =
+		usePresenter(props);
 
 	if (status === "loading") {
 		return (
@@ -46,8 +40,6 @@ export const ShowsSearchResult = (props: ShowsSearchResultProps) => {
 					<Pagination
 						total={totalPages}
 						value={pageNumber}
-						onNextPage={onNextPage}
-						onPreviousPage={onPrevPage}
 						onChange={onPageChange}
 					/>
 				</Center>
