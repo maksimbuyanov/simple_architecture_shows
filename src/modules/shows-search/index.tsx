@@ -1,5 +1,6 @@
-import { Container, Stack, Text, Title } from "@mantine/core";
+import { Container, Group, Stack, Text, Title } from "@mantine/core";
 
+import { FavoritesButton } from "./favorites-button";
 import { GenreChips } from "./genre-chips";
 import { usePresenter } from "./logic/usePresenter";
 import { SearchBar } from "./search-bar";
@@ -20,7 +21,10 @@ export function ShowsSearchPage() {
 	return (
 		<Container size="lg" py="xl">
 			<Stack gap="lg">
-				<Title order={1}>TV Shows Explorer</Title>
+				<Group justify="space-between">
+					<Title order={1}>TV Shows Explorer</Title>
+					<FavoritesButton />
+				</Group>
 
 				<SearchBar
 					value={searchInput}

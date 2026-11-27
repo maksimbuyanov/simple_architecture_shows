@@ -1,4 +1,5 @@
 import {
+	ActionIcon,
 	Badge,
 	Card,
 	Group,
@@ -18,13 +19,27 @@ export function ShowsGrid(props: ShowsGridProps) {
 		<SimpleGrid cols={{ base: 1, sm: 2, lg: 3 }}>
 			{cards.map((card) => (
 				<Card key={card.id} shadow="sm" padding="md" radius="md" withBorder>
-					<Card.Section>
+					<Card.Section style={{ position: "relative" }}>
 						<Image
 							src={card.image}
 							height={220}
 							alt={card.name}
 							fallbackSrc="https://placehold.co/400x220?text=No+image"
 						/>
+						<ActionIcon
+							variant={card.isFavorite ? "filled" : "light"}
+							color="yellow"
+							size="lg"
+							radius="xl"
+							disabled={card.isPending}
+							aria-label={
+								card.isFavorite ? "Убрать из избранного" : "В избранное"
+							}
+							onClick={card.onToggle}
+							style={{ position: "absolute", top: 8, right: 8 }}
+						>
+							{card.isFavorite ? "★" : "☆"}
+						</ActionIcon>
 					</Card.Section>
 					<Group justify="space-between" mt="sm">
 						<Title order={4} lineClamp={1}>
