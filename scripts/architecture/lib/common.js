@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "@babel/parser";
@@ -22,7 +22,7 @@ export function relativePath(root, target) {
 }
 
 export function walkDirectories(startRoot) {
-	if (!existsSync(startRoot)) {
+	if (!existsSync(startRoot) || !statSync(startRoot).isDirectory()) {
 		return [];
 	}
 
@@ -41,6 +41,9 @@ export function walkFiles(startRoot) {
 	if (!existsSync(startRoot)) {
 		return [];
 	}
+	if (statSync(startRoot).isFile()) {
+		return [startRoot];
+	}
 
 	const files = [];
 	for (const entry of readdirSync(startRoot, { withFileTypes: true })) {
@@ -55,7 +58,11 @@ export function walkFiles(startRoot) {
 }
 
 export function getSourceFiles(root, startPath = DEFAULT_START_PATH) {
-	return walkFiles(path.resolve(root, startPath)).filter((file) =>
+	const paths = Array.isArray(startPath) ? startPath : [startPath];
+	const files = paths.flatMap((target) =>
+		walkFiles(path.resolve(root, target)),
+	);
+	return [...new Set(files)].filter((file) =>
 		SOURCE_EXTENSIONS.has(path.extname(file)),
 	);
 }
@@ -82,39 +89,70 @@ export function printDiagnostics(_root, name, diagnostics) {
 }
 
 export function parseCheckArguments(argv = process.argv.slice(2)) {
-	let startPath = DEFAULT_START_PATH;
+	const targets = [];
 
 	for (let index = 0; index < argv.length; index += 1) {
 		const argument = argv[index];
 		if (argument === "--path") {
 			const value = argv[index + 1];
 			if (!value || value.startsWith("--")) {
-				throw new Error("Для --path нужно указать папку.");
+				throw new Error("Для --path нужно указать папку или файл.");
 			}
-			startPath = value;
+			targets.push(value);
 			index += 1;
 		} else if (argument.startsWith("--path=")) {
-			startPath = argument.slice("--path=".length);
-			if (!startPath) {
-				throw new Error("Для --path нужно указать папку.");
+			const value = argument.slice("--path=".length);
+			if (!value) {
+				throw new Error("Для --path нужно указать папку или файл.");
 			}
-		} else {
+			targets.push(value);
+		} else if (argument.startsWith("--")) {
 			throw new Error(
-				`Неизвестный аргумент: ${argument}. Используйте --path <папка>.`,
+				`Неизвестный аргумент: ${argument}. Используйте --path <папка|файл> или путь к файлу.`,
 			);
+		} else {
+			targets.push(argument);
 		}
 	}
 
-	return { root: process.cwd(), startPath };
+	return {
+		root: process.cwd(),
+		startPath: targets[0] ?? DEFAULT_START_PATH,
+		targets,
+	};
 }
 
-export function runCheck(moduleUrl, name, check) {
+export function uniqueDiagnostics(diagnostics) {
+	const seen = new Set();
+	return diagnostics.filter((diagnostic) => {
+		const key = [
+			diagnostic.file,
+			diagnostic.line ?? "",
+			diagnostic.message,
+		].join("\n");
+		if (seen.has(key)) {
+			return false;
+		}
+		seen.add(key);
+		return true;
+	});
+}
+
+export function runCheck(
+	moduleUrl,
+	name,
+	check,
+	defaultStartPath = DEFAULT_START_PATH,
+) {
 	if (!isMainModule(moduleUrl)) {
 		return;
 	}
 
-	const { root, startPath } = parseCheckArguments();
-	const diagnostics = check(root, startPath);
+	const { root, targets } = parseCheckArguments();
+	const paths = targets.length > 0 ? targets : [defaultStartPath];
+	const diagnostics = uniqueDiagnostics(
+		paths.flatMap((target) => check(root, target)),
+	);
 	printDiagnostics(root, name, diagnostics);
 	if (diagnostics.length > 0) {
 		process.exitCode = 1;
@@ -125,7 +163,12 @@ export function parseSourceFile(file) {
 	const text = readFileSync(file, "utf8");
 	return parse(text, {
 		sourceType: "module",
-		plugins: ["typescript", ...(file.endsWith(".tsx") ? ["jsx"] : [])],
+		plugins: [
+			"typescript",
+			...(file.endsWith(".tsx") ? ["jsx"] : []),
+			["decorators", { version: "2023-11" }],
+			"decoratorAutoAccessors",
+		],
 	});
 }
 
@@ -167,7 +210,11 @@ export function getModuleReferences(sourceFile) {
 			].includes(node.type) &&
 			node.source?.type === "StringLiteral"
 		) {
-			references.push({ specifier: node.source.value, node });
+			references.push({
+				specifier: node.source.value,
+				node,
+				literal: node.source,
+			});
 		} else if (
 			node.type === "TSImportEqualsDeclaration" &&
 			node.moduleReference?.type === "TSExternalModuleReference" &&
@@ -176,6 +223,7 @@ export function getModuleReferences(sourceFile) {
 			references.push({
 				specifier: node.moduleReference.expression.value,
 				node,
+				literal: node.moduleReference.expression,
 			});
 		} else if (
 			node.type === "CallExpression" &&
@@ -184,12 +232,20 @@ export function getModuleReferences(sourceFile) {
 					node.callee.name === "require")) &&
 			node.arguments[0]?.type === "StringLiteral"
 		) {
-			references.push({ specifier: node.arguments[0].value, node });
+			references.push({
+				specifier: node.arguments[0].value,
+				node,
+				literal: node.arguments[0],
+			});
 		} else if (
 			node.type === "ImportExpression" &&
 			node.source?.type === "StringLiteral"
 		) {
-			references.push({ specifier: node.source.value, node });
+			references.push({
+				specifier: node.source.value,
+				node,
+				literal: node.source,
+			});
 		}
 	});
 

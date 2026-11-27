@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from "react";
+
 /* NOTE типизация конструктора наследника ListenerSyncExternalStorage */
 export type ListenerConstructor<
 	T extends ListenerSyncExternalStorage = ListenerSyncExternalStorage,
@@ -31,4 +33,8 @@ export abstract class ListenerSyncExternalStorage {
 	onDeleteLastSubscriber() {}
 
 	onAddFirstSubscriber() {}
+
+	protected createHook<T>(getSnapshot: () => T) {
+		return () => useSyncExternalStore(this.subscribe, getSnapshot);
+	}
 }
