@@ -1,10 +1,12 @@
 import debounce from "debounce";
 import { useEffect, useMemo, useRef, useState } from "react";
+
 import {
 	emptyQueryRegistry,
 	isEmptyResultError,
 	normalizeQuery,
 } from "~/core/EmptyQueryRegistry";
+
 import { fakeWaiter } from "./api";
 
 export const useDebounceSearch = <T>(

@@ -1,4 +1,4 @@
-import type { PaginatedResult } from "~/backend/contract/entities";
+import type { PaginatedResult } from "../contract/entities";
 
 export const DEFAULT_PAGE = 1;
 export const DEFAULT_PAGE_SIZE = 20;

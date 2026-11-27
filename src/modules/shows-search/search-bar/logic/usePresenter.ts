@@ -1,4 +1,5 @@
 import type { ChangeEvent } from "react";
+
 import type { SearchBarProps } from "../types";
 
 export const usePresenter = ({ loading, onChange, value }: SearchBarProps) => {

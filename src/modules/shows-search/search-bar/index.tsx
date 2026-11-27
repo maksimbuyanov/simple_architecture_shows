@@ -1,6 +1,7 @@
 import { CloseButton, TextInput } from "@mantine/core";
-import type { SearchBarProps } from "./types";
+
 import { usePresenter } from "./logic/usePresenter";
+import type { SearchBarProps } from "./types";
 
 export function SearchBar(props: SearchBarProps) {
 	const { onChange, loading, value, onReset } = usePresenter(props);

@@ -1,4 +1,4 @@
-import type { Show } from "~/backend/contract/entities";
+import type { Show } from "../contract/entities";
 import { STORE_FAVORITES, withStore } from "./database";
 
 /**

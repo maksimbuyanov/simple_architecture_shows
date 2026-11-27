@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
 import {
 	EmptyResultError,
 	emptyQueryRegistry,
 } from "~/core/EmptyQueryRegistry";
+
 import { useDebounceSearch } from "./useDebounceSearch";
 
 // debounce(300) + fakeWaiter(500)
