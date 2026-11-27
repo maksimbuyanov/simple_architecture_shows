@@ -194,6 +194,33 @@ describe("useDebounceSearch — работа с пустыми запросам�
 		consoleError.mockRestore();
 	});
 
+	it("после ошибки возврат к прошлому успешному запросу снова вызывает query", async () => {
+		const query = vi.fn(async (value: string) => {
+			if (value === "bad") {
+				throw new Error("network");
+			}
+			return ["show"];
+		});
+		const consoleError = vi
+			.spyOn(console, "error")
+			.mockImplementation(() => {});
+		const { result } = renderHook(() => useDebounceSearch(query));
+
+		type(result, "good");
+		await flush();
+		expect(query).toHaveBeenCalledTimes(1);
+
+		type(result, "bad");
+		await flush();
+		expect(result.current.requestState).toBe("error");
+
+		type(result, "good");
+		await flush();
+
+		expect(query).toHaveBeenCalledTimes(3);
+		consoleError.mockRestore();
+	});
+
 	it("пустая выдача запоминается как выполненная — повтор без сети", async () => {
 		const query = vi.fn(async () => {
 			throw new EmptyResultError();

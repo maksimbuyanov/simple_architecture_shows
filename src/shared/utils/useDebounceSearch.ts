@@ -33,6 +33,7 @@ export const useDebounceSearch = <T>(
 		return debounce(async (value: string) => {
 			abortControllerRef.current.abort();
 			abortControllerRef.current = new AbortController();
+			const controller = abortControllerRef.current;
 
 			const key = normalizeQuery(value);
 
@@ -54,11 +55,29 @@ export const useDebounceSearch = <T>(
 
 			setRequestState("loading");
 			try {
-				await fakeWaiter(query(value, abortControllerRef.current.signal));
+				// Искусственная задержка идёт параллельно запросу, итоговое время — max из двух
+				const waiter = fakeWaiter(Promise.resolve());
+				await query(value, controller.signal);
 
+				// Пока запрос летел, дебаунс успел запустить следующий — этот ответ устарел
+				if (controller.signal.aborted) {
+					return;
+				}
+
+				// Запрос уже применил состояние: повтор этого текста можно скипать
 				lastExecutedQueryRef.current = key;
+				await waiter;
+
+				if (controller.signal.aborted) {
+					return;
+				}
+
 				setRequestState("success");
 			} catch (err) {
+				if (controller.signal.aborted) {
+					return;
+				}
+
 				// Пустая выдача — не ошибка: запоминаем запрос, статус success
 				if (isEmptyResultError(err)) {
 					emptyQueryRegistry.registerEmpty(value);
@@ -67,6 +86,8 @@ export const useDebounceSearch = <T>(
 					return;
 				}
 				console.error(err);
+				// Ошибка не запоминается: следующая попытка должна честно повторить запрос
+				lastExecutedQueryRef.current = null;
 				setRequestState("error");
 			}
 		}, 300);
