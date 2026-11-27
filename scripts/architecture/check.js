@@ -1,7 +1,13 @@
-import { parseCheckArguments, printDiagnostics } from "./lib/common.js";
+import {
+	parseCheckArguments,
+	printDiagnostics,
+	uniqueDiagnostics,
+} from "./lib/common.js";
 import { checkComponentStructure } from "./rules/component-structure.js";
 import { checkFileLength } from "./rules/file-length.js";
 import { checkFolderNames } from "./rules/folder-names.js";
+import { checkImportGroups } from "./rules/import-groups.js";
+import { checkImportPaths } from "./rules/import-paths.js";
 import { checkImports } from "./rules/imports.js";
 import { checkLogicStructure } from "./rules/logic-structure.js";
 import { checkPresenter } from "./rules/presenter.js";
@@ -19,13 +25,19 @@ const checks = [
 	["tasks", checkTasks],
 	["view-tasks", checkViewTasks],
 	["imports", checkImports],
+	["import-paths", checkImportPaths],
+	["import-groups", checkImportGroups],
 ];
 
-const { root, startPath } = parseCheckArguments();
+const { root, targets } = parseCheckArguments();
 let errorCount = 0;
 
 for (const [name, check] of checks) {
-	const diagnostics = check(root, startPath);
+	const diagnostics = uniqueDiagnostics(
+		targets.length > 0
+			? targets.flatMap((target) => check(root, target))
+			: check(root),
+	);
 	printDiagnostics(root, name, diagnostics);
 	errorCount += diagnostics.length;
 }
