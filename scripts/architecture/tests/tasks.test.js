@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+
 import { checkTasks } from "../rules/tasks.js";
 import { createProject, writeFixture } from "./fixtures.js";
 
@@ -23,6 +24,11 @@ test("tasks: разрешает приватные и публичные tasks �
 	);
 	writeFixture(
 		root,
+		"src/modules/search/tasks/notify-user.ts",
+		'import { notifications } from "@mantine/notifications"; export const notifyUser = () => notifications.show({ title: "ok" });',
+	);
+	writeFixture(
+		root,
 		"src/modules/search/logic/usePresenter.ts",
 		'import { useState } from "react"; export { useState };',
 	);
@@ -30,7 +36,7 @@ test("tasks: разрешает приватные и публичные tasks �
 	assert.deepEqual(checkTasks(root), []);
 });
 
-test("tasks: запрещает JSX, React, презентер, View и throw", (t) => {
+test("tasks: запрещает JSX, React, Mantine UI, презентер, View и throw", (t) => {
 	const root = createProject(t);
 	writeFixture(root, "src/modules/search/logic/tasks/render-task.tsx");
 	writeFixture(
@@ -50,18 +56,24 @@ test("tasks: запрещает JSX, React, презентер, View и throw", 
 	);
 	writeFixture(
 		root,
+		"src/modules/search/tasks/with-mantine-ui.ts",
+		'import { Button } from "@mantine/core"; export { Button };',
+	);
+	writeFixture(
+		root,
 		"src/modules/search/tasks/with-error.ts",
 		'export function saveValue() { throw new Error("failure"); }',
 	);
 
 	const diagnostics = checkTasks(root);
-	assert.equal(diagnostics.length, 5);
+	assert.equal(diagnostics.length, 6);
 	assert.deepEqual(
 		diagnostics.map((diagnostic) => diagnostic.file),
 		[
 			"src/modules/search/logic/tasks/render-task.tsx",
 			"src/modules/search/logic/tasks/with-react.ts",
 			"src/modules/search/tasks/with-error.ts",
+			"src/modules/search/tasks/with-mantine-ui.ts",
 			"src/modules/search/tasks/with-presenter.ts",
 			"src/modules/search/tasks/with-view.ts",
 		],

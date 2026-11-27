@@ -1,4 +1,5 @@
 import path from "node:path";
+
 import {
 	DEFAULT_START_PATH,
 	getLine,
@@ -14,7 +15,18 @@ const TASK_FILE = /(?:^|\/)(?:logic\/)?tasks\//;
 const PRESENTER_IMPORT = /(?:^|\/)(?:usePresenter|presenter)(?:\/|$)/;
 const VIEW_IMPORT = /(?:^|\/)index(?:\/|$)/;
 
+/**
+ * Временное исключение до внедрения инверсии зависимостей:
+ * отправка уведомлений — побочный эффект task, а не UI.
+ * После появления порта уведомлений импорт снова нужно запретить.
+ */
+const ALLOWED_EFFECT_IMPORTS = new Set(["@mantine/notifications"]);
+
 function isReactImport(specifier) {
+	if (ALLOWED_EFFECT_IMPORTS.has(specifier)) {
+		return false;
+	}
+
 	return (
 		specifier === "react" ||
 		specifier.startsWith("react/") ||
