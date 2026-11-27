@@ -1,9 +1,9 @@
+import "@mantine/core/styles.css";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { RouterProvider } from "react-router";
-import "@mantine/core/styles.css";
-import { RootProvider } from "~/app/providers/RootProvider";
-import { router } from "~/app/router";
+
+import { App } from "./app/App";
+import { RootProvider } from "./app/providers/RootProvider";
 
 // Регистрируем «локальный backend» — Service Worker из public/sw.js
 if ("serviceWorker" in navigator) {
@@ -18,7 +18,7 @@ if (!rootElement) {
 createRoot(rootElement).render(
 	<StrictMode>
 		<RootProvider>
-			<RouterProvider router={router} />
+			<App />
 		</RootProvider>
 	</StrictMode>,
 );
