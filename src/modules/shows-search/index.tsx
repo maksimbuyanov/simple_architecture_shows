@@ -1,5 +1,6 @@
 import { Container, Group, Stack, Text, Title } from "@mantine/core";
 
+import { UserMenu } from "../auth/user-menu";
 import { FavoritesButton } from "./favorites-button";
 import { GenreChips } from "./genre-chips";
 import { usePresenter } from "./logic/usePresenter";
@@ -23,7 +24,10 @@ export function ShowsSearchPage() {
 			<Stack gap="lg">
 				<Group justify="space-between">
 					<Title order={1}>TV Shows Explorer</Title>
-					<FavoritesButton />
+					<Group gap="sm">
+						<UserMenu />
+						<FavoritesButton />
+					</Group>
 				</Group>
 
 				<SearchBar

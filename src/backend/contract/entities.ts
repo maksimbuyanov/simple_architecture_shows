@@ -57,3 +57,26 @@ export interface DeleteFavoriteParams {
 export interface DeleteFavoriteResult {
 	favoritesCount: number;
 }
+
+export interface User {
+	/** Нормализованный email: trim + lowercase */
+	email: string;
+}
+
+export interface LoginParams {
+	email: string;
+}
+
+export interface LoginResult {
+	user: User;
+	/** Id серверной сессии; клиент прикладывает его к restore/logout */
+	sessionId: string;
+}
+
+export interface RestoreParams {
+	sessionId: string;
+}
+
+export interface LogoutParams {
+	sessionId: string;
+}

@@ -1,8 +1,13 @@
 import type {
 	GetGenresParams,
 	GetShowsParams,
+	LoginParams,
+	LoginResult,
+	LogoutParams,
 	PaginatedResult,
+	RestoreParams,
 	Show,
+	User,
 } from "~/backend/contract/entities";
 import type {
 	BackendCommand,
@@ -11,6 +16,8 @@ import type {
 	CommandPayloadMap,
 } from "~/backend/contract/messages";
 import { BackendCommands } from "~/backend/contract/messages";
+
+import { ApiError, AuthError } from "./errors";
 
 /**
  * Адаптер транспорта: реализует контракт «серверного слоя» для UI.
@@ -21,7 +28,7 @@ import { BackendCommands } from "~/backend/contract/messages";
 /** Результат вызова: данные или явная ошибка — без исключений наружу */
 export type BackendResult<T> =
 	| { ok: true; data: T }
-	| { ok: false; error: string };
+	| { ok: false; error: ApiError };
 
 /**
  * Ключ chaos-настройки в localStorage: если там целое число N ≥ 1,
@@ -64,6 +71,20 @@ async function getWorker(): Promise<ServiceWorker> {
 	});
 }
 
+type UnauthorizedHandler = () => void;
+
+let unauthorizedHandler: UnauthorizedHandler | null = null;
+
+/**
+ * Один обработчик 401 на всё приложение. Регистрируется на уровне App:
+ * транспорт только сообщает об отказе, решение (чистка сессии, тост) — снаружи.
+ */
+export const setUnauthorizedHandler = (
+	handler: UnauthorizedHandler | null,
+): void => {
+	unauthorizedHandler = handler;
+};
+
 async function call<C extends BackendCommand>(
 	command: C,
 	params: CommandPayloadMap[C]["params"],
@@ -83,13 +104,29 @@ async function call<C extends BackendCommand>(
 			worker.postMessage(request, [channel.port2]);
 		});
 
-		return response.ok
-			? { ok: true, data: response.data }
-			: { ok: false, error: response.error.message };
+		if (response.ok) {
+			return { ok: true, data: response.data };
+		}
+
+		const error =
+			response.error.code === "UNAUTHORIZED"
+				? new AuthError(response.error.message)
+				: new ApiError(response.error.message, response.error.code);
+
+		if (
+			response.error.code === "UNAUTHORIZED" &&
+			!command.startsWith("auth.")
+		) {
+			unauthorizedHandler?.();
+		}
+
+		return { ok: false, error };
 	} catch (error) {
 		return {
 			ok: false,
-			error: error instanceof Error ? error.message : String(error),
+			error: new ApiError(
+				error instanceof Error ? error.message : String(error),
+			),
 		};
 	}
 }
@@ -107,4 +144,10 @@ export const backendClient = {
 		call(BackendCommands.getFavorites, undefined),
 	getFavoritesCount: (): Promise<BackendResult<number>> =>
 		call(BackendCommands.getFavoritesCount, undefined),
+	login: (params: LoginParams): Promise<BackendResult<LoginResult>> =>
+		call(BackendCommands.login, params),
+	restore: (params: RestoreParams): Promise<BackendResult<User>> =>
+		call(BackendCommands.restore, params),
+	logout: (params: LogoutParams): Promise<BackendResult<null>> =>
+		call(BackendCommands.logout, params),
 };

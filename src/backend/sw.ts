@@ -1,6 +1,7 @@
 import type { BackendRequest } from "./contract/messages";
 import { BackendCommands } from "./contract/messages";
 import { createRouter } from "./router/router";
+import { login, logout, restore } from "./service/auth-service";
 import {
 	addFavorite,
 	deleteFavorite,
@@ -48,6 +49,9 @@ const router = createRouter({
 	[BackendCommands.deleteFavorite]: deleteFavorite,
 	[BackendCommands.getFavorites]: getFavorites,
 	[BackendCommands.getFavoritesCount]: getFavoritesCount,
+	[BackendCommands.login]: login,
+	[BackendCommands.logout]: logout,
+	[BackendCommands.restore]: restore,
 });
 
 sw.addEventListener("install", (event) => {

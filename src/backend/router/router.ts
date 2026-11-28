@@ -1,3 +1,4 @@
+import { BackendError } from "../contract/errors";
 import type {
 	BackendCommand,
 	BackendRequest,
@@ -73,7 +74,7 @@ export function createRouter(handlers: RouterHandlers) {
 				command: request.command,
 				ok: false,
 				error: {
-					code: "INTERNAL",
+					code: error instanceof BackendError ? error.code : "INTERNAL",
 					message: error instanceof Error ? error.message : String(error),
 				},
 			};

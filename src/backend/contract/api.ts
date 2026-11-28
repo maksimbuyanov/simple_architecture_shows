@@ -5,8 +5,13 @@ import type {
 	DeleteFavoriteResult,
 	GetGenresParams,
 	GetShowsParams,
+	LoginParams,
+	LoginResult,
+	LogoutParams,
 	PaginatedResult,
+	RestoreParams,
 	Show,
+	User,
 } from "./entities";
 
 /**
@@ -28,3 +33,18 @@ export interface ShowsBackendApi {
 	/** Количество избранных шоу */
 	getFavoritesCount(): Promise<number>;
 }
+
+/**
+ * Контракт авторизации. Сессия живёт на backend:
+ * UI только просит войти/выйти и получает текущего пользователя.
+ */
+export interface AuthBackendApi {
+	/** Вход по email; backend открывает сессию и возвращает её id */
+	login(params: LoginParams): Promise<LoginResult>;
+	/** Проверить сессию по id; при отказе — UNAUTHORIZED */
+	restore(params: RestoreParams): Promise<User>;
+	/** Выход: backend закрывает указанную сессию */
+	logout(params: LogoutParams): Promise<void>;
+}
+
+export type BackendApi = ShowsBackendApi & AuthBackendApi;

@@ -7,7 +7,13 @@ import {
 	getAllFavorites,
 	putFavorite,
 } from "../repository/favorites-repository";
-import { addFavorite, deleteFavorite, getFavorites } from "./favorites-service";
+import { login, resetSession } from "./auth-service";
+import {
+	addFavorite,
+	deleteFavorite,
+	getFavorites,
+	getFavoritesCount,
+} from "./favorites-service";
 import { resolveShow } from "./shows-service";
 
 vi.mock("~/backend/repository/favorites-repository", () => ({
@@ -20,6 +26,8 @@ vi.mock("~/backend/repository/favorites-repository", () => ({
 vi.mock("./shows-service", () => ({
 	resolveShow: vi.fn(),
 }));
+
+const EMAIL = "user@example.com";
 
 const mockedPut = vi.mocked(putFavorite);
 const mockedDelete = vi.mocked(deleteFavoriteRecord);
@@ -38,8 +46,10 @@ const show: Show = {
 	status: "Ended",
 };
 
-beforeEach(() => {
+beforeEach(async () => {
 	vi.clearAllMocks();
+	resetSession();
+	await login({ email: "  User@Example.com " });
 	mockedPut.mockResolvedValue(undefined);
 	mockedDelete.mockResolvedValue(undefined);
 });
@@ -52,7 +62,8 @@ describe("addFavorite", () => {
 		const result = await addFavorite({ id: 42 });
 
 		expect(mockedResolve).toHaveBeenCalledWith(42);
-		expect(mockedPut).toHaveBeenCalledWith(show);
+		expect(mockedPut).toHaveBeenCalledWith(EMAIL, show);
+		expect(mockedCount).toHaveBeenCalledWith(EMAIL);
 		expect(result).toEqual({ favoritesCount: 3 });
 	});
 
@@ -72,20 +83,54 @@ describe("deleteFavorite", () => {
 
 		const result = await deleteFavorite({ id: 42 });
 
-		expect(mockedDelete).toHaveBeenCalledWith(42);
+		expect(mockedDelete).toHaveBeenCalledWith(EMAIL, 42);
+		expect(mockedCount).toHaveBeenCalledWith(EMAIL);
 		expect(result).toEqual({ favoritesCount: 2 });
 	});
 });
 
 describe("getFavorites", () => {
-	it("возвращает шоу из записей репозитория", async () => {
+	it("возвращает шоу текущего пользователя", async () => {
 		mockedGetAll.mockResolvedValue([
-			{ id: 42, show, addedAt: 1000 },
-			{ id: 7, show: { ...show, id: 7 }, addedAt: 900 },
+			{ email: EMAIL, id: 42, show, addedAt: 1000 },
+			{ email: EMAIL, id: 7, show: { ...show, id: 7 }, addedAt: 900 },
 		]);
 
 		const result = await getFavorites();
 
+		expect(mockedGetAll).toHaveBeenCalledWith(EMAIL);
 		expect(result.map((item) => item.id)).toEqual([42, 7]);
+	});
+
+	it("возвращает счётчик текущего пользователя", async () => {
+		mockedCount.mockResolvedValue(4);
+
+		await expect(getFavoritesCount()).resolves.toBe(4);
+		expect(mockedCount).toHaveBeenCalledWith(EMAIL);
+	});
+});
+
+describe("гость", () => {
+	beforeEach(() => {
+		resetSession();
+	});
+
+	it("не может добавить шоу в избранное", async () => {
+		await expect(addFavorite({ id: 42 })).rejects.toMatchObject({
+			code: "UNAUTHORIZED",
+		});
+		expect(mockedPut).not.toHaveBeenCalled();
+	});
+
+	it("не может удалить шоу или прочитать список", async () => {
+		await expect(deleteFavorite({ id: 42 })).rejects.toMatchObject({
+			code: "UNAUTHORIZED",
+		});
+		await expect(getFavorites()).rejects.toMatchObject({
+			code: "UNAUTHORIZED",
+		});
+		await expect(getFavoritesCount()).rejects.toMatchObject({
+			code: "UNAUTHORIZED",
+		});
 	});
 });

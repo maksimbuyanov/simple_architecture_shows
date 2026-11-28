@@ -5,9 +5,15 @@ import type {
 	DeleteFavoriteResult,
 	GetGenresParams,
 	GetShowsParams,
+	LoginParams,
+	LoginResult,
+	LogoutParams,
 	PaginatedResult,
+	RestoreParams,
 	Show,
+	User,
 } from "./entities";
+import type { BackendErrorCode } from "./errors";
 
 /**
  * Конверт обмена страницы с Service Worker.
@@ -22,6 +28,9 @@ export const BackendCommands = {
 	deleteFavorite: "favorites.delete",
 	getFavorites: "favorites.list",
 	getFavoritesCount: "favorites.count",
+	login: "auth.login",
+	logout: "auth.logout",
+	restore: "auth.restore",
 } as const;
 
 export type BackendCommand =
@@ -37,6 +46,9 @@ export interface CommandPayloadMap {
 	};
 	"favorites.list": { params: undefined; result: Show[] };
 	"favorites.count": { params: undefined; result: number };
+	"auth.login": { params: LoginParams; result: LoginResult };
+	"auth.logout": { params: LogoutParams; result: null };
+	"auth.restore": { params: RestoreParams; result: User };
 }
 
 export interface BackendRequestMeta {
@@ -57,7 +69,7 @@ export interface BackendRequest<C extends BackendCommand = BackendCommand> {
 }
 
 export interface BackendErrorBody {
-	code: "UNKNOWN_COMMAND" | "BAD_REQUEST" | "INTERNAL";
+	code: BackendErrorCode;
 	message: string;
 }
 

@@ -1,7 +1,8 @@
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
 import { backendClient } from "~/shared/api/backend-client";
+import type { ApiError } from "~/shared/api/errors";
 
-export type LoadFavoritesResult = { ok: true } | { ok: false; error: string };
+export type LoadFavoritesResult = { ok: true } | { ok: false; error: ApiError };
 
 /** Первичная загрузка избранного — один запрос при старте приложения */
 export const getAllFavorite = async (): Promise<LoadFavoritesResult> => {
@@ -11,7 +12,6 @@ export const getAllFavorite = async (): Promise<LoadFavoritesResult> => {
 		return { ok: false, error: result.error };
 	}
 
-	favoriteStorage.setIds(result.data.map((show) => show.id));
-	favoriteStorage.count = result.data.length;
+	favoriteStorage.ids = new Set(result.data.map((show) => show.id));
 	return { ok: true };
 };

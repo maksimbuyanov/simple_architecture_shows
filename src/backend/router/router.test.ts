@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { BackendError } from "../contract/errors";
 import type { BackendRequest, CommandPayloadMap } from "../contract/messages";
 import { createRouter, type RouterHandlers } from "./router";
 
@@ -19,6 +20,12 @@ function makeHandlers(): RouterHandlers {
 		"favorites.delete": vi.fn(async () => ({ favoritesCount: 0 })),
 		"favorites.list": vi.fn(async () => []),
 		"favorites.count": vi.fn(async () => 5),
+		"auth.login": vi.fn(async () => ({
+			user: { email: "user@example.com" },
+			sessionId: "session-1",
+		})),
+		"auth.restore": vi.fn(async () => ({ email: "user@example.com" })),
+		"auth.logout": vi.fn(async () => null),
 	};
 }
 
@@ -67,6 +74,29 @@ describe("router — диспетчер команд", () => {
 			id: "req-3",
 			ok: false,
 			error: { code: "UNKNOWN_COMMAND" },
+		});
+	});
+
+	it("сохраняет код BackendError вместо INTERNAL", async () => {
+		const handlers = makeHandlers();
+		vi.mocked(handlers["favorites.list"]).mockRejectedValue(
+			new BackendError("UNAUTHORIZED", "Требуется авторизация"),
+		);
+		const router = createRouter(handlers);
+
+		const response = await router.dispatch({
+			id: "req-auth",
+			command: "favorites.list",
+		});
+
+		expect(response).toEqual({
+			id: "req-auth",
+			command: "favorites.list",
+			ok: false,
+			error: {
+				code: "UNAUTHORIZED",
+				message: "Требуется авторизация",
+			},
 		});
 	});
 
