@@ -32,5 +32,5 @@ export function resetStores() {
 	searchStorage.query = "";
 	searchStorage.result = null;
 	searchStorage.lastSuccessful = null;
-	genreStorage.setGenres(new Map());
+	genreStorage.genres = new Map();
 }

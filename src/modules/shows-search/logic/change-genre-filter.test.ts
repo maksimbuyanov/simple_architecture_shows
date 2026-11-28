@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ApiError } from "~/shared/api/errors";
+
 import { genreStorage } from "../storages/genres";
 import { searchStorage } from "../storages/shows";
 import { changeGenreFilter } from "./tasks/change-genre-filter";
@@ -41,11 +43,18 @@ describe("changeGenreFilter", () => {
 
 	it("при ошибке откатывает выбор и оставляет прежнюю выдачу", async () => {
 		await changeSearchQuery("dark");
-		mockedSearch.mockResolvedValueOnce({ ok: false, error: "boom" });
+		mockedSearch.mockResolvedValueOnce({
+			ok: false,
+			error: new ApiError("boom"),
+		});
 
 		const result = await changeGenreFilter("Drama", true, true);
 
-		expect(result).toEqual({ ok: false, stage: "shows", error: "boom" });
+		expect(result).toEqual({
+			ok: false,
+			stage: "shows",
+			error: new ApiError("boom"),
+		});
 		expect(genreStorage.genres.get("Drama")).toBe(false);
 		expect(searchStorage.result?.items[0].id).toBe(1);
 	});

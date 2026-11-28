@@ -22,35 +22,39 @@ function makeShow(id: number): Show {
 
 beforeEach(() => {
 	favoriteStorage.shows = [];
-	favoriteStorage.setIds([]);
-	favoriteStorage.count = 0;
+	favoriteStorage.ids = new Set([]);
 });
 
 describe("favorites list presenter", () => {
 	it("оставляет карточку после удаления и снимает заливку звезды", () => {
 		favoriteStorage.shows = [makeShow(1), makeShow(2)];
-		favoriteStorage.setIds([1, 2]);
-		favoriteStorage.count = 2;
+		favoriteStorage.ids = new Set([1, 2]);
 
 		const { result } = renderHook(() => usePresenter());
 
 		expect(result.current.items).toHaveLength(2);
 		expect(result.current.items.every((item) => item.isFavorite)).toBe(true);
 
-		act(() => favoriteStorage.deleteId(1));
+		act(() => {
+			favoriteStorage.ids = new Set(
+				[...favoriteStorage.ids].filter((id) => id !== 1),
+			);
+		});
 
 		expect(result.current.items).toHaveLength(2);
 		expect(result.current.items[0].isFavorite).toBe(false);
 		expect(result.current.items[1].isFavorite).toBe(true);
 
-		act(() => favoriteStorage.addId(1));
+		act(() => {
+			favoriteStorage.ids = new Set([...favoriteStorage.ids, 1]);
+		});
 
 		expect(result.current.items[0].isFavorite).toBe(true);
 	});
 
 	it("убирает карточку только после замены снимка списка", () => {
 		favoriteStorage.shows = [makeShow(1), makeShow(2)];
-		favoriteStorage.setIds([2]);
+		favoriteStorage.ids = new Set([2]);
 
 		const { result } = renderHook(() => usePresenter());
 

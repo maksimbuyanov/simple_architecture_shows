@@ -36,7 +36,7 @@ export const changeGenreFilter = async (
 		return { ok: true, stale: true };
 	}
 	if (!shows.ok) {
-		genreStorage.setGenres(previousGenres);
+		genreStorage.genres = previousGenres;
 		return { ok: false, stage: "shows", error: shows.error };
 	}
 

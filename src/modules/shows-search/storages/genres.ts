@@ -11,9 +11,5 @@ export class Genres extends ListenerSyncExternalStorage {
 			.filter(([, selected]) => selected)
 			.map(([genre]) => genre);
 	}
-
-	setGenres(genres: Map<string, boolean>) {
-		this.genres = genres;
-	}
 }
 export const genreStorage = new Genres();

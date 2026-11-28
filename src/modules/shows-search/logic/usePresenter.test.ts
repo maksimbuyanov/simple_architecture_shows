@@ -2,6 +2,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ApiError } from "~/shared/api/errors";
+
 import { searchStorage } from "../storages/shows";
 import { changeGenreFilter } from "./tasks/change-genre-filter";
 import { changeSearchQuery } from "./tasks/change-search-query";
@@ -42,7 +44,7 @@ describe("shows search presenter — статусы", () => {
 		mockedPage.mockResolvedValue({
 			ok: false,
 			stage: "shows",
-			error: "boom",
+			error: new ApiError("boom"),
 		});
 		const { result } = renderHook(() => usePresenter());
 		await waitFor(() => expect(result.current.status).toBe("success"));
@@ -60,7 +62,7 @@ describe("shows search presenter — статусы", () => {
 		mockedPage.mockResolvedValue({
 			ok: false,
 			stage: "shows",
-			error: "boom",
+			error: new ApiError("boom"),
 		});
 		const { result } = renderHook(() => usePresenter());
 		await waitFor(() => expect(result.current.status).toBe("success"));
@@ -76,7 +78,7 @@ describe("shows search presenter — статусы", () => {
 		mockedGenres.mockResolvedValue({
 			ok: false,
 			stage: "shows",
-			error: "boom",
+			error: new ApiError("boom"),
 		});
 		const { result } = renderHook(() => usePresenter());
 		await waitFor(() => expect(result.current.status).toBe("success"));

@@ -1,6 +1,8 @@
 import { notifications } from "@mantine/notifications";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ApiError } from "~/shared/api/errors";
+
 import { notifyFavoriteToggle } from "./favorite-toggle-notification";
 
 vi.mock("@mantine/notifications", () => ({
@@ -22,7 +24,11 @@ describe("notifyFavoriteToggle", () => {
 	});
 
 	it("показывает ошибку удаления", () => {
-		notifyFavoriteToggle({ ok: false, action: "remove", error: "boom" });
+		notifyFavoriteToggle({
+			ok: false,
+			action: "remove",
+			error: new ApiError("boom"),
+		});
 
 		expect(notifications.show).toHaveBeenCalledWith({
 			color: "red",

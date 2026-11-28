@@ -1,12 +1,14 @@
 import {
 	ActionIcon,
 	Badge,
+	Box,
 	Card,
 	Group,
 	Image,
 	SimpleGrid,
 	Text,
 	Title,
+	Tooltip,
 } from "@mantine/core";
 
 import { usePresenter } from "./logic/usePresenter";
@@ -26,20 +28,27 @@ export function ShowsGrid(props: ShowsGridProps) {
 							alt={card.name}
 							fallbackSrc="https://placehold.co/400x220?text=No+image"
 						/>
-						<ActionIcon
-							variant={card.isFavorite ? "filled" : "light"}
-							color="yellow"
-							size="lg"
-							radius="xl"
-							disabled={card.isPending}
-							aria-label={
-								card.isFavorite ? "Убрать из избранного" : "В избранное"
-							}
-							onClick={card.onToggle}
-							style={{ position: "absolute", top: 8, right: 8 }}
+						<Tooltip
+							label="Войдите, чтобы управлять избранным"
+							disabled={card.canToggleFavorite}
+							withArrow
 						>
-							{card.isFavorite ? "★" : "☆"}
-						</ActionIcon>
+							<Box style={{ position: "absolute", top: 8, right: 8 }}>
+								<ActionIcon
+									variant={card.isFavorite ? "filled" : "light"}
+									color="yellow"
+									size="lg"
+									radius="xl"
+									disabled={card.isPending || !card.canToggleFavorite}
+									aria-label={
+										card.isFavorite ? "Убрать из избранного" : "В избранное"
+									}
+									onClick={card.onToggle}
+								>
+									{card.isFavorite ? "★" : "☆"}
+								</ActionIcon>
+							</Box>
+						</Tooltip>
 					</Card.Section>
 					<Group justify="space-between" mt="sm">
 						<Title order={4} lineClamp={1}>

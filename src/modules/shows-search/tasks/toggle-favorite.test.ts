@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { BackendResult } from "~/shared/api/backend-client";
 import { backendClient } from "~/shared/api/backend-client";
+import { ApiError } from "~/shared/api/errors";
 
 import { favoriteStorage } from "../storages/favorites";
 import { toggleFavorite } from "./toggle-favorite";
@@ -29,79 +30,71 @@ function pendingResult<T>() {
 
 beforeEach(() => {
 	favoriteStorage.shows = [];
-	favoriteStorage.setIds([]);
-	favoriteStorage.count = 0;
-	favoriteStorage.deletePending(1);
-	favoriteStorage.deletePending(2);
+	favoriteStorage.ids = new Set();
+	favoriteStorage.pendingIds = new Set();
 	vi.clearAllMocks();
 });
 
 describe("toggleFavorite", () => {
-	it("сразу уменьшает счётчик при удалении", async () => {
-		favoriteStorage.setIds([1, 2]);
-		favoriteStorage.count = 2;
-		const deletion = pendingResult<FavoriteCountResult>();
-		vi.mocked(backendClient.deleteFavorite).mockReturnValue(deletion.promise);
-
-		const pending = toggleFavorite(1);
-
-		expect(favoriteStorage.ids.has(1)).toBe(false);
-		expect(favoriteStorage.count).toBe(1);
-
-		deletion.resolve({ ok: true, data: { favoritesCount: 1 } });
-		await expect(pending).resolves.toEqual({ ok: true, action: "remove" });
-
-		expect(favoriteStorage.count).toBe(1);
-	});
-
-	it("сразу увеличивает счётчик при добавлении", async () => {
+	it("добавляет шоу оптимистично и снимает pending после ответа", async () => {
 		const addition = pendingResult<FavoriteCountResult>();
 		vi.mocked(backendClient.addFavorite).mockReturnValue(addition.promise);
 
 		const pending = toggleFavorite(1);
 
 		expect(favoriteStorage.ids.has(1)).toBe(true);
-		expect(favoriteStorage.count).toBe(1);
+		expect(favoriteStorage.pendingIds.has(1)).toBe(true);
 
 		addition.resolve({ ok: true, data: { favoritesCount: 1 } });
 		await expect(pending).resolves.toEqual({ ok: true, action: "add" });
+
+		expect(favoriteStorage.pendingIds.has(1)).toBe(false);
 	});
 
-	it("откатывает счётчик и id при ошибке удаления", async () => {
-		favoriteStorage.setIds([1]);
-		favoriteStorage.count = 1;
+	it("удаляет шоу оптимистично и снимает pending после ответа", async () => {
+		favoriteStorage.ids = new Set([1]);
 		const deletion = pendingResult<FavoriteCountResult>();
 		vi.mocked(backendClient.deleteFavorite).mockReturnValue(deletion.promise);
 
 		const pending = toggleFavorite(1);
 
-		expect(favoriteStorage.count).toBe(0);
+		expect(favoriteStorage.ids.has(1)).toBe(false);
+		expect(favoriteStorage.pendingIds.has(1)).toBe(true);
 
-		deletion.resolve({ ok: false, error: "boom" });
-		await expect(pending).resolves.toEqual({
-			ok: false,
-			action: "remove",
-			error: "boom",
-		});
+		deletion.resolve({ ok: true, data: { favoritesCount: 0 } });
+		await expect(pending).resolves.toEqual({ ok: true, action: "remove" });
 
-		expect(favoriteStorage.ids.has(1)).toBe(true);
-		expect(favoriteStorage.count).toBe(1);
+		expect(favoriteStorage.pendingIds.has(1)).toBe(false);
 	});
 
-	it("откатывает id при ошибке добавления", async () => {
-		favoriteStorage.count = 0;
+	it("откатывает добавление при ошибке", async () => {
 		const addition = pendingResult<FavoriteCountResult>();
 		vi.mocked(backendClient.addFavorite).mockReturnValue(addition.promise);
 
 		const pending = toggleFavorite(1);
-		addition.resolve({ ok: false, error: "boom" });
+		addition.resolve({ ok: false, error: new ApiError("boom") });
+
 		await expect(pending).resolves.toEqual({
 			ok: false,
 			action: "add",
-			error: "boom",
+			error: new ApiError("boom"),
 		});
-
 		expect(favoriteStorage.ids.has(1)).toBe(false);
-		expect(favoriteStorage.count).toBe(0);
+	});
+
+	it("откатывает удаление при ошибке", async () => {
+		favoriteStorage.ids = new Set([1]);
+		const deletion = pendingResult<FavoriteCountResult>();
+		vi.mocked(backendClient.deleteFavorite).mockReturnValue(deletion.promise);
+
+		const pending = toggleFavorite(1);
+		deletion.resolve({ ok: false, error: new ApiError("boom") });
+
+		await expect(pending).resolves.toEqual({
+			ok: false,
+			action: "remove",
+			error: new ApiError("boom"),
+		});
+		expect(favoriteStorage.ids.has(1)).toBe(true);
 	});
 });

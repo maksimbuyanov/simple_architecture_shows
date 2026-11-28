@@ -4,5 +4,5 @@ import { genreStorage } from "~/modules/shows-search/storages/genres";
 export const applyGenre = (genre: string, checked: boolean) => {
 	const next = new Map(genreStorage.genres);
 	next.set(genre, checked);
-	genreStorage.setGenres(next);
+	genreStorage.genres = next;
 };

@@ -26,6 +26,6 @@ export const notifyFavoriteToggle = (result: ToggleFavoriteResult) => {
 	notifications.show({
 		color: "red",
 		title: MESSAGES[result.action].failure,
-		message: result.error,
+		message: result.error.message,
 	});
 };

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ApiError } from "~/shared/api/errors";
+
 import { genreStorage } from "../storages/genres";
 import { searchStorage } from "../storages/shows";
 import { changeSearchQuery } from "./tasks/change-search-query";
@@ -36,7 +38,7 @@ describe("changeSearchQuery", () => {
 	});
 
 	it("пустая выдача не сбрасывает жанры и не обновляет успешный поиск", async () => {
-		genreStorage.setGenres(new Map([["Drama", true]]));
+		genreStorage.genres = new Map([["Drama", true]]);
 		mockedSearch.mockResolvedValue({ ok: true, data: makePage([]) });
 
 		const result = await changeSearchQuery("qqqq");
@@ -50,7 +52,7 @@ describe("changeSearchQuery", () => {
 
 	it("возврат к успешному поиску не идёт в бекенд и сохраняет фильтр", async () => {
 		await changeSearchQuery("dark");
-		genreStorage.setGenres(new Map([["Drama", true]]));
+		genreStorage.genres = new Map([["Drama", true]]);
 		mockedSearch.mockResolvedValueOnce({ ok: true, data: makePage([]) });
 		await changeSearchQuery("qqqq");
 
@@ -67,18 +69,25 @@ describe("changeSearchQuery", () => {
 	});
 
 	it("ошибка жанров скрывает строку и не обновляет успешный поиск", async () => {
-		mockedGenres.mockResolvedValue({ ok: false, error: "boom" });
+		mockedGenres.mockResolvedValue({ ok: false, error: new ApiError("boom") });
 
 		const result = await changeSearchQuery("dark");
 
-		expect(result).toEqual({ ok: false, stage: "genres", error: "boom" });
+		expect(result).toEqual({
+			ok: false,
+			stage: "genres",
+			error: new ApiError("boom"),
+		});
 		expect(searchStorage.result?.items.map((show) => show.id)).toEqual([1]);
 		expect(searchStorage.lastSuccessful).toBeNull();
 	});
 
 	it("ошибка другого запроса не мешает вернуться к успешному поиску", async () => {
 		await changeSearchQuery("dark");
-		mockedSearch.mockResolvedValueOnce({ ok: false, error: "boom" });
+		mockedSearch.mockResolvedValueOnce({
+			ok: false,
+			error: new ApiError("boom"),
+		});
 		await changeSearchQuery("bad");
 		mockedSearch.mockClear();
 		mockedGenres.mockClear();

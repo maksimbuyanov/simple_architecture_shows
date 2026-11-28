@@ -32,9 +32,9 @@ export const usePresenter = () => {
 				actionResult.stage === "genres"
 					? "Не удалось загрузить жанры"
 					: "Не удалось загрузить фильмы",
-				actionResult.error,
+				actionResult.error.message,
 			);
-			throw new Error(actionResult.error);
+			throw actionResult.error;
 		}
 
 		if (actionResult.stale) {
@@ -60,7 +60,10 @@ export const usePresenter = () => {
 		const actionResult = await changeShowsPage(page, genresReady);
 		if (!actionResult.ok) {
 			setStatus(result ? "success" : "error");
-			notifySearchError("Не удалось загрузить фильмы", actionResult.error);
+			notifySearchError(
+				"Не удалось загрузить фильмы",
+				actionResult.error.message,
+			);
 			return;
 		}
 		if (actionResult.stale) {
@@ -74,7 +77,10 @@ export const usePresenter = () => {
 		const actionResult = await changeGenreFilter(genre, checked, genresReady);
 		if (!actionResult.ok) {
 			setStatus("success");
-			notifySearchError("Не удалось загрузить фильмы", actionResult.error);
+			notifySearchError(
+				"Не удалось загрузить фильмы",
+				actionResult.error.message,
+			);
 			return;
 		}
 		if (actionResult.stale) {

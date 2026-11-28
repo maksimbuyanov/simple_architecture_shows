@@ -6,5 +6,5 @@ export const clearGenres = () => {
 	for (const genre of genreStorage.genres.keys()) {
 		next.set(genre, false);
 	}
-	genreStorage.setGenres(next);
+	genreStorage.genres = next;
 };
