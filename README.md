@@ -24,8 +24,11 @@ src/
   app/          — провайдеры, роутер, загрузки уровня приложения
   backend/      — «локальный backend» в Service Worker
   core/         — инфраструктурные примитивы
+  logic/        — общие кросс-фичевые хуки
   modules/      — страницы и фичи (shows-search, auth)
   shared/       — общие утилиты и типы
+  storages/     — супер-общие сторы (user)
+  tasks/        — общие кросс-фичевые tasks
 docs/
   architecture/ — переиспользуемые архитектурные правила
   project/      — документация домена, backend, авторизации
