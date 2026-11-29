@@ -1,10 +1,6 @@
-import {
-	AUTH_SESSION_STORAGE_KEY,
-	authStorage,
-} from "~/modules/auth/storages/session";
-import { backendClient } from "~/shared/api/backend-client";
-
-import { cleanStorages } from "./clean-storages";
+import { backendClient } from "../shared/api/backend-client";
+import { AUTH_SESSION_STORAGE_KEY, userStorage } from "../storages/user";
+import { invalidateSession } from "./invalidate-session";
 
 /**
  * Восстановление сессии после перезагрузки: отдаём backend id сессии.
@@ -18,9 +14,9 @@ export const restoreSession = async (): Promise<void> => {
 
 	const result = await backendClient.restore({ sessionId });
 	if (!result.ok) {
-		cleanStorages();
+		invalidateSession();
 		return;
 	}
 
-	authStorage.user = result.data;
+	userStorage.user = result.data;
 };

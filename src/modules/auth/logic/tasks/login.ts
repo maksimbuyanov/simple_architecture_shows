@@ -1,8 +1,8 @@
 import type { User } from "~/backend/contract/entities";
 import {
 	AUTH_SESSION_STORAGE_KEY,
-	authStorage,
-} from "~/modules/auth/storages/session";
+	userStorage,
+} from "~/storages/user";
 import { type BackendResult, backendClient } from "~/shared/api/backend-client";
 import { ApiError } from "~/shared/api/errors";
 
@@ -25,6 +25,6 @@ export const login = async (input: string): Promise<BackendResult<User>> => {
 	}
 
 	localStorage.setItem(AUTH_SESSION_STORAGE_KEY, result.data.sessionId);
-	authStorage.user = result.data.user;
+	userStorage.user = result.data.user;
 	return { ok: true, data: result.data.user };
 };

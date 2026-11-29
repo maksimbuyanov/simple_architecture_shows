@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
 	AUTH_SESSION_STORAGE_KEY,
-	authStorage,
-} from "~/modules/auth/storages/session";
+	userStorage,
+} from "~/storages/user";
 import { backendClient } from "~/shared/api/backend-client";
 import { ApiError } from "~/shared/api/errors";
 
@@ -19,7 +19,7 @@ const mockedLogin = vi.mocked(backendClient.login);
 beforeEach(() => {
 	vi.clearAllMocks();
 	localStorage.clear();
-	authStorage.user = null;
+	userStorage.user = null;
 });
 
 describe("login task", () => {
@@ -37,7 +37,7 @@ describe("login task", () => {
 			data: { email: "user@example.com" },
 		});
 		expect(localStorage.getItem(AUTH_SESSION_STORAGE_KEY)).toBe("session-1");
-		expect(authStorage.user).toEqual({ email: "user@example.com" });
+		expect(userStorage.user).toEqual({ email: "user@example.com" });
 	});
 
 	it("не идёт в backend с пустым email", async () => {
@@ -45,7 +45,7 @@ describe("login task", () => {
 
 		expect(result.ok).toBe(false);
 		expect(mockedLogin).not.toHaveBeenCalled();
-		expect(authStorage.user).toBeNull();
+		expect(userStorage.user).toBeNull();
 	});
 
 	it("при ошибке backend не запоминает сессию", async () => {
@@ -58,6 +58,6 @@ describe("login task", () => {
 
 		expect(result.ok).toBe(false);
 		expect(localStorage.getItem(AUTH_SESSION_STORAGE_KEY)).toBeNull();
-		expect(authStorage.user).toBeNull();
+		expect(userStorage.user).toBeNull();
 	});
 });

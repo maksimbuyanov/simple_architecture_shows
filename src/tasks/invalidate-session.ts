@@ -1,7 +1,4 @@
-import {
-	AUTH_SESSION_STORAGE_KEY,
-	authStorage,
-} from "~/modules/auth/storages/session";
+import { AUTH_SESSION_STORAGE_KEY, userStorage } from "../storages/user";
 
 /**
  * Сессия недействительна: забываем только её.
@@ -9,5 +6,5 @@ import {
  */
 export const invalidateSession = (): void => {
 	localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
-	authStorage.user = null;
+	userStorage.user = null;
 };

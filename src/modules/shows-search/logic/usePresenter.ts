@@ -9,6 +9,7 @@ import { searchStorage } from "../storages/shows";
 import { changeGenreFilter } from "./tasks/change-genre-filter";
 import { changeSearchQuery } from "./tasks/change-search-query";
 import { changeShowsPage } from "./tasks/change-shows-page";
+import { useFavoritesData } from "./useFavoritesData";
 
 export type SearchStatus = "idle" | "loading" | "success" | "error";
 
@@ -17,6 +18,8 @@ const notifySearchError = (title: string, message: string) => {
 };
 
 export const usePresenter = () => {
+	useFavoritesData();
+
 	const result = searchStorage.useResult();
 	const genres = genreStorage.useGenres();
 	const [status, setStatus] = useState<SearchStatus>("idle");

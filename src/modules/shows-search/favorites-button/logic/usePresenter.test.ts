@@ -4,9 +4,9 @@ import { notifications } from "@mantine/notifications";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { authStorage } from "~/modules/auth/storages/session";
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
 import { ApiError } from "~/shared/api/errors";
+import { userStorage } from "~/storages/user";
 
 import type { GetFavoritesListResult } from "./tasks/get-favorites-list";
 import { getFavoritesList } from "./tasks/get-favorites-list";
@@ -24,7 +24,7 @@ const mockedGetFavoritesList = vi.mocked(getFavoritesList);
 beforeEach(() => {
 	vi.clearAllMocks();
 	favoriteStorage.ids = new Set([]);
-	authStorage.user = { email: "user@example.com" };
+	userStorage.user = { email: "user@example.com" };
 });
 
 describe("favorites button presenter", () => {
@@ -74,7 +74,7 @@ describe("favorites button presenter", () => {
 	});
 
 	it("гость не открывает drawer, а видит ссылку на вход", () => {
-		authStorage.user = null;
+		userStorage.user = null;
 
 		const { result } = renderHook(() => usePresenter());
 

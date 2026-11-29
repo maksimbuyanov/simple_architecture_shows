@@ -1,13 +1,13 @@
 import { notifications } from "@mantine/notifications";
 import { useState } from "react";
 
-import { authStorage } from "~/modules/auth/storages/session";
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
+import { userStorage } from "~/storages/user";
 
 import { getFavoritesList } from "./tasks/get-favorites-list";
 
 export const usePresenter = () => {
-	const user = authStorage.useUser();
+	const user = userStorage.useUser();
 	const canManageFavorites = Boolean(user);
 	const [opened, setOpened] = useState(false);
 	const [loading, setLoading] = useState(false);
