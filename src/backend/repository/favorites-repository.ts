@@ -1,5 +1,5 @@
 import type { Show } from "../contract/entities";
-import { STORE_FAVORITES, withStore } from "./database";
+import { INDEX_FAVORITES_EMAIL, STORE_FAVORITES, withStore } from "./database";
 
 /**
  * Репозиторий персонального избранного — аналог таблицы favorites
@@ -34,10 +34,8 @@ export async function getAllFavorites(
 	email: string,
 ): Promise<FavoriteRecord[]> {
 	const records = (await withStore(STORE_FAVORITES, "readonly", (store) =>
-		store.getAll(),
+		store.index(INDEX_FAVORITES_EMAIL).getAll(IDBKeyRange.only(email)),
 	)) as FavoriteRecord[];
 
-	return records
-		.filter((record) => record.email === email)
-		.sort((a, b) => b.addedAt - a.addedAt);
+	return records.sort((a, b) => b.addedAt - a.addedAt);
 }

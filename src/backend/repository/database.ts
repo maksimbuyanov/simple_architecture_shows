@@ -11,6 +11,7 @@ export const DB_VERSION = 2;
 
 export const STORE_CACHE = "cache";
 export const STORE_FAVORITES = "favorites";
+export const INDEX_FAVORITES_EMAIL = "email";
 
 let databasePromise: Promise<IDBDatabase> | null = null;
 
@@ -21,24 +22,42 @@ export function getDatabase(): Promise<IDBDatabase> {
 	return databasePromise;
 }
 
+/**
+ * Миграция схемы. Favorites пересоздаётся только при переходе v1 → v2:
+ * в v1 избранное было глобальным (ключ — id шоу), в v2 стало персональным
+ * (email + id). На более поздних версиях существующее избранное сохраняется.
+ */
+export function migrateSchema(db: IDBDatabase, oldVersion: number): void {
+	if (!db.objectStoreNames.contains(STORE_CACHE)) {
+		db.createObjectStore(STORE_CACHE, { keyPath: "key" });
+	}
+
+	if (oldVersion < 2) {
+		if (db.objectStoreNames.contains(STORE_FAVORITES)) {
+			db.deleteObjectStore(STORE_FAVORITES);
+		}
+		const store = db.createObjectStore(STORE_FAVORITES, {
+			keyPath: ["email", "id"],
+		});
+		store.createIndex(INDEX_FAVORITES_EMAIL, "email");
+	}
+}
+
 function openDatabase(): Promise<IDBDatabase> {
 	return new Promise((resolve, reject) => {
 		const request = indexedDB.open(DB_NAME, DB_VERSION);
 
-		request.onupgradeneeded = () => {
-			const db = request.result;
-			if (!db.objectStoreNames.contains(STORE_CACHE)) {
-				db.createObjectStore(STORE_CACHE, { keyPath: "key" });
-			}
-			// До v2 избранное было глобальным; персональное требует ключа email+id
-			if (db.objectStoreNames.contains(STORE_FAVORITES)) {
-				db.deleteObjectStore(STORE_FAVORITES);
-			}
-			db.createObjectStore(STORE_FAVORITES, {
-				keyPath: ["email", "id"],
-			});
+		request.onupgradeneeded = (event) => {
+			migrateSchema(request.result, event.oldVersion);
 		};
-		request.onsuccess = () => resolve(request.result);
+		request.onblocked = () => {
+			console.warn(`IndexedDB "${DB_NAME}" upgrade blocked by another tab`);
+		};
+		request.onsuccess = () => {
+			const db = request.result;
+			db.onversionchange = () => db.close();
+			resolve(db);
+		};
 		request.onerror = () =>
 			reject(request.error ?? new Error("Failed to open IndexedDB"));
 	});
