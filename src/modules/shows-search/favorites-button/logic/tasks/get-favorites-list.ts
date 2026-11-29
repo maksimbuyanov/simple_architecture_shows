@@ -1,10 +1,6 @@
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
 import { backendClient } from "~/shared/api/backend-client";
-import type { ApiError } from "~/shared/api/errors";
-
-export type GetFavoritesListResult =
-	| { ok: true }
-	| { ok: false; error: ApiError };
+export type GetFavoritesListResult = { ok: true } | { ok: false; error: Error };
 
 /** Загружает список избранного и обновляет снимок для drawer */
 export const getFavoritesList = async (): Promise<GetFavoritesListResult> => {

@@ -1,8 +1,6 @@
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
 import { backendClient } from "~/shared/api/backend-client";
-import type { ApiError } from "~/shared/api/errors";
-
-export type LoadFavoritesResult = { ok: true } | { ok: false; error: ApiError };
+export type LoadFavoritesResult = { ok: true } | { ok: false; error: Error };
 
 /** Первичная загрузка избранного — один запрос при старте приложения */
 export const getAllFavorite = async (): Promise<LoadFavoritesResult> => {
