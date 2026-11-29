@@ -22,49 +22,29 @@ function makeShow(id: number): Show {
 
 beforeEach(() => {
 	favoriteStorage.shows = [];
-	favoriteStorage.ids = new Set([]);
+	favoriteStorage.ids = new Set();
 });
 
 describe("favorites list presenter", () => {
-	it("оставляет карточку после удаления и снимает заливку звезды", () => {
+	it("держит снимок списка до его замены", () => {
 		favoriteStorage.shows = [makeShow(1), makeShow(2)];
 		favoriteStorage.ids = new Set([1, 2]);
 
 		const { result } = renderHook(() => usePresenter());
 
-		expect(result.current.items).toHaveLength(2);
-		expect(result.current.items.every((item) => item.isFavorite)).toBe(true);
+		expect(result.current.shows).toHaveLength(2);
 
 		act(() => {
-			favoriteStorage.ids = new Set(
-				[...favoriteStorage.ids].filter((id) => id !== 1),
-			);
+			favoriteStorage.ids = new Set([2]);
 		});
 
-		expect(result.current.items).toHaveLength(2);
-		expect(result.current.items[0].isFavorite).toBe(false);
-		expect(result.current.items[1].isFavorite).toBe(true);
-
-		act(() => {
-			favoriteStorage.ids = new Set([...favoriteStorage.ids, 1]);
-		});
-
-		expect(result.current.items[0].isFavorite).toBe(true);
-	});
-
-	it("убирает карточку только после замены снимка списка", () => {
-		favoriteStorage.shows = [makeShow(1), makeShow(2)];
-		favoriteStorage.ids = new Set([2]);
-
-		const { result } = renderHook(() => usePresenter());
-
-		expect(result.current.items).toHaveLength(2);
+		expect(result.current.shows).toHaveLength(2);
 
 		act(() => {
 			favoriteStorage.shows = [makeShow(2)];
 		});
 
-		expect(result.current.items).toHaveLength(1);
-		expect(result.current.items[0].id).toBe(2);
+		expect(result.current.shows).toHaveLength(1);
+		expect(result.current.shows[0].id).toBe(2);
 	});
 });

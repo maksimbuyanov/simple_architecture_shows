@@ -9,13 +9,7 @@ export const addFavorite = async (
 	id: number,
 ): Promise<ToggleFavoriteResult> => {
 	favoriteStorage.ids = new Set(favoriteStorage.ids).add(id);
-	favoriteStorage.pendingIds = new Set(favoriteStorage.pendingIds).add(id);
-
 	const result = await fakeWaiter(backendClient.addFavorite(id), 500);
-
-	const pending = new Set(favoriteStorage.pendingIds);
-	pending.delete(id);
-	favoriteStorage.pendingIds = pending;
 
 	if (!result.ok) {
 		const ids = new Set(favoriteStorage.ids);

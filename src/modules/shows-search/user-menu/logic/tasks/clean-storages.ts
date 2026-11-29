@@ -14,6 +14,5 @@ export const cleanStorages = (): void => {
 	localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
 	userStorage.user = null;
 	favoriteStorage.ids = new Set();
-	favoriteStorage.pendingIds = new Set();
 	favoriteStorage.shows = [];
 };

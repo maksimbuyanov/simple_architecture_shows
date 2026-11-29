@@ -1,19 +1,33 @@
+import { useState } from "react";
+
 import { notifyFavoriteToggle } from "~/modules/shows-search/logic/favorite-toggle-notification";
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
 import { toggleFavorite } from "~/modules/shows-search/tasks/toggle-favorite";
 import { stripHtml } from "~/shared/utils/html";
 import { userStorage } from "~/storages/user";
 
-import type { ShowsGridProps } from "../types";
+import type { ShowCardProps } from "../types";
 
-export function usePresenter({ shows }: ShowsGridProps) {
-	const user = userStorage.useUser();
-	const canToggleFavorite = Boolean(user);
+export function usePresenter({ show }: ShowCardProps) {
+	const canToggleFavorite = Boolean(userStorage.useUser());
 	const favoriteIds = favoriteStorage.useIds();
-	const pendingIds = favoriteStorage.usePendingIds();
+	const [isPending, setIsPending] = useState(false);
 
-	const cards = shows.map((show) => ({
-		id: show.id,
+	const onToggle = async () => {
+		if (!canToggleFavorite || isPending) {
+			return;
+		}
+
+		setIsPending(true);
+		try {
+			const result = await toggleFavorite(show.id);
+			notifyFavoriteToggle(result);
+		} finally {
+			setIsPending(false);
+		}
+	};
+
+	return {
 		name: show.name,
 		image: show.image?.medium,
 		rating: show.rating.average,
@@ -21,12 +35,8 @@ export function usePresenter({ shows }: ShowsGridProps) {
 		status: show.status,
 		summary: stripHtml(show.summary) || "Описание отсутствует",
 		isFavorite: canToggleFavorite && favoriteIds.has(show.id),
-		isPending: canToggleFavorite && pendingIds.has(show.id),
+		isPending,
 		canToggleFavorite,
-		onToggle: () => {
-			void toggleFavorite(show.id).then(notifyFavoriteToggle);
-		},
-	}));
-
-	return { cards };
+		onToggle,
+	};
 }

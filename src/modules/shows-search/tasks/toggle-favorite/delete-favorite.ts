@@ -11,13 +11,7 @@ export const deleteFavorite = async (
 	favoriteStorage.ids = new Set(
 		[...favoriteStorage.ids].filter((favoriteId) => favoriteId !== id),
 	);
-	favoriteStorage.pendingIds = new Set(favoriteStorage.pendingIds).add(id);
-
 	const result = await fakeWaiter(backendClient.deleteFavorite(id), 500);
-
-	const pending = new Set(favoriteStorage.pendingIds);
-	pending.delete(id);
-	favoriteStorage.pendingIds = pending;
 
 	if (!result.ok) {
 		favoriteStorage.ids = new Set(favoriteStorage.ids).add(id);

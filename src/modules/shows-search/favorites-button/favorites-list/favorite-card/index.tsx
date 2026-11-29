@@ -1,16 +1,20 @@
 import { ActionIcon, Card, Group, Image, Text, Title } from "@mantine/core";
 
+import { usePresenter } from "./logic/usePresenter";
 import type { FavoriteCardProps } from "./types";
 
-export function FavoriteCard({
-	name,
-	image,
-	rating,
-	year,
-	isFavorite,
-	isPending,
-	onToggle,
-}: FavoriteCardProps) {
+export function FavoriteCard(props: FavoriteCardProps) {
+	const {
+		name,
+		image,
+		rating,
+		year,
+		isFavorite,
+		isPending,
+		canToggleFavorite,
+		onToggle,
+	} = usePresenter(props);
+
 	return (
 		<Card shadow="sm" padding="md" radius="md" withBorder>
 			<Card.Section style={{ position: "relative" }}>
@@ -24,7 +28,7 @@ export function FavoriteCard({
 					variant={isFavorite ? "filled" : "light"}
 					color="yellow"
 					radius="xl"
-					disabled={isPending}
+					disabled={isPending || !canToggleFavorite}
 					aria-label={isFavorite ? "Убрать из избранного" : "В избранное"}
 					onClick={onToggle}
 					style={{ position: "absolute", top: 8, right: 8 }}
