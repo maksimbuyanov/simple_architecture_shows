@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { backendClient } from "../shared/api/backend-client";
-import { AuthError } from "../shared/api/errors";
+import { ApiError, AuthError } from "../shared/api/errors";
 import { AUTH_SESSION_STORAGE_KEY, userStorage } from "../storages/user";
 import { restoreSession } from "./restore-session";
 
@@ -49,6 +49,19 @@ describe("restoreSession", () => {
 		await restoreSession();
 
 		expect(localStorage.getItem(AUTH_SESSION_STORAGE_KEY)).toBeNull();
+		expect(userStorage.user).toBeNull();
+	});
+
+	it("при временной ошибке backend сохраняет сессию и остаётся гостем", async () => {
+		localStorage.setItem(AUTH_SESSION_STORAGE_KEY, "session-1");
+		mockedRestore.mockResolvedValue({
+			ok: false,
+			error: new ApiError("Service Worker недоступен", "INTERNAL"),
+		});
+
+		await restoreSession();
+
+		expect(localStorage.getItem(AUTH_SESSION_STORAGE_KEY)).toBe("session-1");
 		expect(userStorage.user).toBeNull();
 	});
 });
