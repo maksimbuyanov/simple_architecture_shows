@@ -28,11 +28,14 @@ export const usePresenter = () => {
 
 		setSubmitting(true);
 		setError(null);
-		const result = await login(email);
-		if (!result.ok) {
-			setError(result.error.message);
+		try {
+			const result = await login(email);
+			if (!result.ok) {
+				setError(result.error.message);
+			}
+		} finally {
+			setSubmitting(false);
 		}
-		setSubmitting(false);
 	};
 
 	return {
