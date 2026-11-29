@@ -1,10 +1,11 @@
 import { useNavigate } from "react-router";
 
-import { logout } from "~/modules/auth/logic/tasks/logout";
-import { authStorage } from "~/modules/auth/storages/session";
+import { userStorage } from "~/storages/user";
+
+import { logout } from "./tasks/logout";
 
 export const usePresenter = () => {
-	const user = authStorage.useUser();
+	const user = userStorage.useUser();
 	const navigate = useNavigate();
 
 	return {

@@ -1,8 +1,5 @@
-import {
-	AUTH_SESSION_STORAGE_KEY,
-	authStorage,
-} from "~/modules/auth/storages/session";
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
+import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/storages/user";
 
 /**
  * Очистить клиентские данные пользователя:
@@ -15,7 +12,7 @@ import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
  */
 export const cleanStorages = (): void => {
 	localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
-	authStorage.user = null;
+	userStorage.user = null;
 	favoriteStorage.ids = new Set();
 	favoriteStorage.pendingIds = new Set();
 	favoriteStorage.shows = [];

@@ -1,11 +1,11 @@
 import { Container, Group, Stack, Text, Title } from "@mantine/core";
 
-import { UserMenu } from "../auth/user-menu";
 import { FavoritesButton } from "./favorites-button";
 import { GenreChips } from "./genre-chips";
 import { usePresenter } from "./logic/usePresenter";
 import { SearchBar } from "./search-bar";
 import { ShowsSearchResult } from "./shows-search-result";
+import { UserMenu } from "./user-menu";
 
 export function ShowsSearchPage() {
 	const {
