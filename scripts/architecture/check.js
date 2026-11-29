@@ -10,6 +10,7 @@ import { checkImportGroups } from "./rules/import-groups.js";
 import { checkImportPaths } from "./rules/import-paths.js";
 import { checkImports } from "./rules/imports.js";
 import { checkLogicStructure } from "./rules/logic-structure.js";
+import { checkModuleIsolation } from "./rules/module-isolation.js";
 import { checkPresenter } from "./rules/presenter.js";
 import { checkPresenterHandlers } from "./rules/presenter-handlers.js";
 import { checkTasks } from "./rules/tasks.js";
@@ -24,6 +25,7 @@ const checks = [
 	["presenter-handlers", checkPresenterHandlers],
 	["tasks", checkTasks],
 	["view-tasks", checkViewTasks],
+	["module-isolation", checkModuleIsolation],
 	["imports", checkImports],
 	["import-paths", checkImportPaths],
 	["import-groups", checkImportGroups],

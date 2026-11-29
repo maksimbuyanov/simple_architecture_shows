@@ -1,7 +1,6 @@
 import path from "node:path";
 
 import {
-	DEFAULT_START_PATH,
 	getLine,
 	getModuleReferences,
 	getSourceFiles,
@@ -25,7 +24,7 @@ function isUiImport(specifier) {
 	);
 }
 
-export function checkTasks(root, startPath = DEFAULT_START_PATH) {
+export function checkTasks(root, startPath = "src") {
 	const diagnostics = [];
 
 	for (const file of getSourceFiles(root, startPath)) {
@@ -77,4 +76,4 @@ export function checkTasks(root, startPath = DEFAULT_START_PATH) {
 	return diagnostics;
 }
 
-runCheck(import.meta.url, "tasks", checkTasks);
+runCheck(import.meta.url, "tasks", checkTasks, "src");
