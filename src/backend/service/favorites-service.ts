@@ -1,13 +1,10 @@
 import type {
 	AddFavoriteParams,
-	AddFavoriteResult,
 	DeleteFavoriteParams,
-	DeleteFavoriteResult,
 	Show,
 } from "../contract/entities";
 import { BackendError } from "../contract/errors";
 import {
-	countFavorites,
 	deleteFavorite as deleteFavoriteRecord,
 	getAllFavorites,
 	putFavorite,
@@ -34,7 +31,7 @@ function requireEmail(): string {
  */
 export async function addFavorite(
 	params: AddFavoriteParams,
-): Promise<AddFavoriteResult> {
+): Promise<null> {
 	const email = requireEmail();
 	const show = await resolveShow(params.id);
 	if (!show) {
@@ -43,25 +40,20 @@ export async function addFavorite(
 		);
 	}
 	await putFavorite(email, show);
-	return { favoritesCount: await countFavorites(email) };
+	return null;
 }
 
 /** Идемпотентно: удаление отсутствующей записи — не ошибка */
 export async function deleteFavorite(
 	params: DeleteFavoriteParams,
-): Promise<DeleteFavoriteResult> {
+): Promise<null> {
 	const email = requireEmail();
 	await deleteFavoriteRecord(email, params.id);
-	return { favoritesCount: await countFavorites(email) };
+	return null;
 }
 
 export async function getFavorites(): Promise<Show[]> {
 	const email = requireEmail();
 	const records = await getAllFavorites(email);
 	return records.map((record) => record.show);
-}
-
-export async function getFavoritesCount(): Promise<number> {
-	const email = requireEmail();
-	return countFavorites(email);
 }

@@ -46,16 +46,8 @@ export interface AddFavoriteParams {
 	id: number;
 }
 
-export interface AddFavoriteResult {
-	favoritesCount: number;
-}
-
 export interface DeleteFavoriteParams {
 	id: number;
-}
-
-export interface DeleteFavoriteResult {
-	favoritesCount: number;
 }
 
 export interface User {

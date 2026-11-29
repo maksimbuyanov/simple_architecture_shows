@@ -1,8 +1,6 @@
 import type {
 	AddFavoriteParams,
-	AddFavoriteResult,
 	DeleteFavoriteParams,
-	DeleteFavoriteResult,
 	GetGenresParams,
 	GetShowsParams,
 	LoginParams,
@@ -25,13 +23,11 @@ export interface ShowsBackendApi {
 	/** Уникальные жанры полной выдачи поискового запроса */
 	getGenres(params: GetGenresParams): Promise<string[]>;
 	/** Добавить шоу в избранное */
-	addFavorite(params: AddFavoriteParams): Promise<AddFavoriteResult>;
+	addFavorite(params: AddFavoriteParams): Promise<void>;
 	/** Убрать шоу из избранного */
-	deleteFavorite(params: DeleteFavoriteParams): Promise<DeleteFavoriteResult>;
+	deleteFavorite(params: DeleteFavoriteParams): Promise<void>;
 	/** Список избранных шоу */
 	getFavorites(): Promise<Show[]>;
-	/** Количество избранных шоу */
-	getFavoritesCount(): Promise<number>;
 }
 
 /**
@@ -46,5 +42,3 @@ export interface AuthBackendApi {
 	/** Выход: backend закрывает указанную сессию */
 	logout(params: LogoutParams): Promise<void>;
 }
-
-export type BackendApi = ShowsBackendApi & AuthBackendApi;

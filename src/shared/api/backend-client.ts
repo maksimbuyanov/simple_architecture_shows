@@ -142,8 +142,6 @@ export const backendClient = {
 	deleteFavorite: (id: number) => call(BackendCommands.deleteFavorite, { id }),
 	getFavorites: (): Promise<BackendResult<Show[]>> =>
 		call(BackendCommands.getFavorites, undefined),
-	getFavoritesCount: (): Promise<BackendResult<number>> =>
-		call(BackendCommands.getFavoritesCount, undefined),
 	login: (params: LoginParams): Promise<BackendResult<LoginResult>> =>
 		call(BackendCommands.login, params),
 	restore: (params: RestoreParams): Promise<BackendResult<User>> =>

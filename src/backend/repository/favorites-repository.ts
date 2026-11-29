@@ -13,16 +13,6 @@ export interface FavoriteRecord {
 	addedAt: number;
 }
 
-export async function findFavorite(
-	email: string,
-	id: number,
-): Promise<FavoriteRecord | null> {
-	const record = await withStore(STORE_FAVORITES, "readonly", (store) =>
-		store.get([email, id]),
-	);
-	return (record as FavoriteRecord | undefined) ?? null;
-}
-
 export async function putFavorite(email: string, show: Show): Promise<void> {
 	const record: FavoriteRecord = {
 		email,
@@ -50,8 +40,4 @@ export async function getAllFavorites(
 	return records
 		.filter((record) => record.email === email)
 		.sort((a, b) => b.addedAt - a.addedAt);
-}
-
-export async function countFavorites(email: string): Promise<number> {
-	return (await getAllFavorites(email)).length;
 }

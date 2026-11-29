@@ -6,7 +6,6 @@ import {
 	addFavorite,
 	deleteFavorite,
 	getFavorites,
-	getFavoritesCount,
 } from "./service/favorites-service";
 import { getGenres, getShows } from "./service/shows-service";
 
@@ -48,7 +47,6 @@ const router = createRouter({
 	[BackendCommands.addFavorite]: addFavorite,
 	[BackendCommands.deleteFavorite]: deleteFavorite,
 	[BackendCommands.getFavorites]: getFavorites,
-	[BackendCommands.getFavoritesCount]: getFavoritesCount,
 	[BackendCommands.login]: login,
 	[BackendCommands.logout]: logout,
 	[BackendCommands.restore]: restore,

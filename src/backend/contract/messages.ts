@@ -1,8 +1,6 @@
 import type {
 	AddFavoriteParams,
-	AddFavoriteResult,
 	DeleteFavoriteParams,
-	DeleteFavoriteResult,
 	GetGenresParams,
 	GetShowsParams,
 	LoginParams,
@@ -27,7 +25,6 @@ export const BackendCommands = {
 	addFavorite: "favorites.add",
 	deleteFavorite: "favorites.delete",
 	getFavorites: "favorites.list",
-	getFavoritesCount: "favorites.count",
 	login: "auth.login",
 	logout: "auth.logout",
 	restore: "auth.restore",
@@ -39,13 +36,9 @@ export type BackendCommand =
 export interface CommandPayloadMap {
 	"shows.list": { params: GetShowsParams; result: PaginatedResult<Show> };
 	"genres.list": { params: GetGenresParams; result: string[] };
-	"favorites.add": { params: AddFavoriteParams; result: AddFavoriteResult };
-	"favorites.delete": {
-		params: DeleteFavoriteParams;
-		result: DeleteFavoriteResult;
-	};
+	"favorites.add": { params: AddFavoriteParams; result: null };
+	"favorites.delete": { params: DeleteFavoriteParams; result: null };
 	"favorites.list": { params: undefined; result: Show[] };
-	"favorites.count": { params: undefined; result: number };
 	"auth.login": { params: LoginParams; result: LoginResult };
 	"auth.logout": { params: LogoutParams; result: null };
 	"auth.restore": { params: RestoreParams; result: User };

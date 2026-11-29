@@ -16,10 +16,9 @@ function makeHandlers(): RouterHandlers {
 			hasPrev: false,
 		})),
 		"genres.list": vi.fn(async () => []),
-		"favorites.add": vi.fn(async () => ({ favoritesCount: 1 })),
-		"favorites.delete": vi.fn(async () => ({ favoritesCount: 0 })),
+		"favorites.add": vi.fn(async () => null),
+		"favorites.delete": vi.fn(async () => null),
 		"favorites.list": vi.fn(async () => []),
-		"favorites.count": vi.fn(async () => 5),
 		"auth.login": vi.fn(async () => ({
 			user: { email: "user@example.com" },
 			sessionId: "session-1",
@@ -33,19 +32,19 @@ describe("router — диспетчер команд", () => {
 	it("маршрутизирует команду в обработчик и возвращает ok-ответ", async () => {
 		const handlers = makeHandlers();
 		const router = createRouter(handlers);
-		const request: BackendRequest<"favorites.count"> = {
+		const request: BackendRequest<"favorites.list"> = {
 			id: "req-1",
-			command: "favorites.count",
+			command: "favorites.list",
 		};
 
 		const response = await router.dispatch(request);
 
-		expect(handlers["favorites.count"]).toHaveBeenCalledWith(undefined);
+		expect(handlers["favorites.list"]).toHaveBeenCalledWith(undefined);
 		expect(response).toEqual({
 			id: "req-1",
-			command: "favorites.count",
+			command: "favorites.list",
 			ok: true,
-			data: 5,
+			data: [],
 		});
 	});
 
@@ -127,17 +126,17 @@ describe("router — диспетчер команд", () => {
 
 		const first = await router.dispatch({
 			id: "c-1",
-			command: "favorites.count",
+			command: "favorites.list",
 			meta,
 		});
 		const second = await router.dispatch({
 			id: "c-2",
-			command: "favorites.count",
+			command: "favorites.list",
 			meta,
 		});
 		const third = await router.dispatch({
 			id: "c-3",
-			command: "favorites.count",
+			command: "favorites.list",
 			meta,
 		});
 
@@ -147,7 +146,7 @@ describe("router — диспетчер команд", () => {
 			ok: false,
 			error: { code: "INTERNAL" },
 		});
-		expect(handlers["favorites.count"]).toHaveBeenCalledTimes(2);
+		expect(handlers["favorites.list"]).toHaveBeenCalledTimes(2);
 	});
 
 	it("без meta.failEvery запросы не падают", async () => {
@@ -157,7 +156,7 @@ describe("router — диспетчер команд", () => {
 		for (let index = 0; index < 5; index += 1) {
 			const response = await router.dispatch({
 				id: `n-${index}`,
-				command: "favorites.count",
+				command: "favorites.list",
 			});
 			expect(response.ok).toBe(true);
 		}

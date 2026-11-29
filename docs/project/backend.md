@@ -39,10 +39,9 @@ backend/
 |---|---|---|
 | `shows.list` | query, жанры, страница | список шоу + данные пагинации |
 | `genres.list` | query | уникальные жанры полной выдачи, в порядке первого появления |
-| `favorites.add` | id шоу (данные backend берёт из своего кеша) | счётчик избранного |
-| `favorites.delete` | id шоу | счётчик избранного |
+| `favorites.add` | id шоу (данные backend берёт из своего кеша) | — |
+| `favorites.delete` | id шоу | — |
 | `favorites.list` | — | массив избранных шоу |
-| `favorites.count` | — | число |
 | `auth.login` | email | пользователь + id сессии |
 | `auth.restore` | id сессии | текущий пользователь; иначе `UNAUTHORIZED` |
 | `auth.logout` | id сессии | — |
