@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { checkModuleIsolation } from "../rules/module-isolation.js";
+import {
+	checkModuleIsolation,
+	DEFAULT_CONFIG,
+} from "../rules/module-isolation.js";
 import { createProject, writeFixture } from "./fixtures.js";
 
 test("module-isolation: разрешает импорты внутри модуля, shared, core и контракта", (t) => {
@@ -128,4 +131,38 @@ test("module-isolation: запрещает app импортировать при
 	assert.equal(diagnostics.length, 1);
 	assert.equal(diagnostics[0].file, "src/app/logic/useAppData.ts");
 	assert.match(diagnostics[0].message, /Приватный task/);
+});
+
+test("module-isolation: принимает настраиваемый корень модулей", (t) => {
+	const root = createProject(t);
+	writeFixture(root, "src/features/a/index.tsx", `import { b } from "~/features/b";`);
+	writeFixture(root, "src/features/b/index.tsx");
+
+	const diagnostics = checkModuleIsolation(root, "src", {
+		...DEFAULT_CONFIG,
+		modulesRoot: "src/features",
+	});
+
+	assert.equal(diagnostics.length, 1);
+	assert.match(diagnostics[0].message, /Модуль «a» импортирует «b»/);
+});
+
+test("module-isolation: принимает настраиваемое имя index-файла", (t) => {
+	const root = createProject(t);
+	writeFixture(root, "src/modules/demo/index.js");
+	writeFixture(root, "src/modules/demo/components/other-component/index.js");
+	writeFixture(root, "src/modules/demo/components/other-component/types.js");
+	writeFixture(
+		root,
+		"src/modules/demo/components/some-component/index.js",
+		`import { types } from "../other-component/types.js";`,
+	);
+
+	const diagnostics = checkModuleIsolation(root, "src", {
+		...DEFAULT_CONFIG,
+		indexFile: "index.js",
+	});
+
+	assert.equal(diagnostics.length, 1);
+	assert.match(diagnostics[0].message, /внутрь компонента/);
 });
