@@ -110,8 +110,8 @@ View → Presenter → Task → API / storage / адаптеры
 - Task не импортирует React, View или презентер, не содержит JSX и хуков.
 - Task не управляет локальным состоянием React. Результат возвращается презентеру, который решает, как изменить состояние представления.
 - Для асинхронных запросов task может принимать `AbortSignal`.
-- Название task начинается с осмысленного глагола: `fetchProfile`, `saveSettings`, `applyFilters`. Это правило соблюдается агентом и не проверяется JS-линтером.
-- Task может вызывать другие tasks, если наружу это одно бизнес-действие: например, выход = закрыть сессию + очистить пользовательские сторы. Навигация и тосты при этом остаются в презентере или View.
+- Название task начинается с осмысленного глагола: `fetchItem`, `saveItem`, `applyFilter`. Это правило соблюдается агентом и не проверяется JS-линтером.
+- Task может вызывать другие tasks, если наружу это одно бизнес-действие: например, сохранение = записать данные + инвалидировать кеш. Навигация и тосты при этом остаются в презентере или View.
 
 Приватный task находится в `logic/tasks/`. Если он потребовался презентерам компонентов глубже по дереву, он переносится в публичную папку `tasks/` текущего компонента. При использовании в разных ветках task поднимается в `tasks/` ближайшего общего предка. `shared/tasks` не используется.
 
@@ -182,8 +182,8 @@ parent-component/
   ```
 - Если файл находится выше соседней папки (путь с двумя и более `../`), импорт оформляется через алиас `~`:
   ```ts
-  import { filtersStorage } from "~/modules/catalog/storages/filters";
-  import { Profile } from "~/modules/catalog/types";
+  import { itemsStorage } from "~/modules/search/storages/items";
+  import type { Item } from "~/modules/search/types";
   ```
 - Проверка лежит в `scripts/architecture/rules/import-paths.js`. Скрипт принимает конкретные файлы, список файлов или папку и рекурсивно проверяет всё внутри; в этом репозитории проверка подключена как `npm run lint:arch:import-paths`:
   ```bash
@@ -206,7 +206,7 @@ parent-component/
 import { useEffect } from "react";
 import { Button } from "some-ui-kit";
 
-import { filtersStorage } from "~/modules/catalog/storages/filters";
+import { itemsStorage } from "~/modules/search/storages/items";
 
 import { localHelper } from "./local-helper";
 ```
@@ -225,6 +225,11 @@ import { localHelper } from "./local-helper";
 - имена файлов компонента (`index.tsx`) и папок (`logic/`, `tasks/`);
 - лимит длины файла (120 строк);
 - исключения по путям (например, `core`).
+
+Частично это уже сделано: правило `module-isolation` вынесло корень модулей,
+имя index-файла, алиас, папку приватных tasks и список общих слоёв в конфиг
+`DEFAULT_CONFIG` (`scripts/architecture/rules/module-isolation.js`); проверка
+принимает переопределение этих значений.
 
 Доменные сущности, команды backend, схемы хранения и правила авторизации в
 архитектурные правила не входят — они живут в [документации проекта](../project/README.md).
