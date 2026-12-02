@@ -3,8 +3,9 @@ import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { Show } from "../contract/entities";
-import { DB_NAME, migrateSchema } from "./database";
+import { DB_NAME, DB_VERSION, migrateSchema } from "./database";
 
+const STORE_CACHE = "cache";
 const STORE_FAVORITES = "favorites";
 const INDEX_EMAIL = "email";
 
@@ -21,8 +22,6 @@ function makeShow(id: number): Show {
 	};
 }
 
-let openedDb: IDBDatabase | null = null;
-
 function deleteDatabase(): Promise<void> {
 	return new Promise((resolve) => {
 		const request = indexedDB.deleteDatabase(DB_NAME);
@@ -32,36 +31,56 @@ function deleteDatabase(): Promise<void> {
 	});
 }
 
-function openMigrated(oldVersion: number): Promise<IDBDatabase> {
+type UpgradeHandler = (
+	db: IDBDatabase,
+	transaction: IDBTransaction,
+	oldVersion: number,
+) => void;
+
+let opened: IDBDatabase[] = [];
+
+/** Открывает БД в указанной версии, давая тесту создать «старую» схему */
+function openRaw(
+	version: number,
+	onUpgrade?: UpgradeHandler,
+): Promise<IDBDatabase> {
 	return new Promise((resolve, reject) => {
-		const request = indexedDB.open(DB_NAME, 2);
-		request.onupgradeneeded = () => {
-			const db = request.result;
-			if (oldVersion < 2) {
-				db.createObjectStore(STORE_FAVORITES, { keyPath: "id" });
-			} else {
-				const store = db.createObjectStore(STORE_FAVORITES, {
-					keyPath: ["email", "id"],
-				});
-				store.createIndex(INDEX_EMAIL, "email");
-				store.put({
-					email: "a@example.com",
-					id: 1,
-					show: makeShow(1),
-					addedAt: 1,
-				});
-			}
-			migrateSchema(db, oldVersion);
-		};
+		const request = indexedDB.open(DB_NAME, version);
+		if (onUpgrade) {
+			request.onupgradeneeded = (event) => {
+				const transaction = request.transaction;
+				if (!transaction) {
+					reject(new Error("Upgrade transaction is missing"));
+					return;
+				}
+				onUpgrade(request.result, transaction, event.oldVersion);
+			};
+		}
 		request.onsuccess = () => {
-			openedDb = request.result;
+			opened.push(request.result);
 			resolve(request.result);
 		};
 		request.onerror = () => reject(request.error);
 	});
 }
 
-function readIds(db: IDBDatabase, email: string): Promise<number[]> {
+/** Открывает БД актуальной версии, применяя боевую миграцию */
+function openMigrated(version = DB_VERSION): Promise<IDBDatabase> {
+	return openRaw(version, (db, transaction, oldVersion) =>
+		migrateSchema(db, oldVersion, transaction),
+	);
+}
+
+function putRecord(db: IDBDatabase, record: unknown): Promise<void> {
+	return new Promise((resolve, reject) => {
+		const transaction = db.transaction(STORE_FAVORITES, "readwrite");
+		transaction.objectStore(STORE_FAVORITES).put(record);
+		transaction.oncomplete = () => resolve();
+		transaction.onerror = () => reject(transaction.error);
+	});
+}
+
+function readIdsByEmail(db: IDBDatabase, email: string): Promise<number[]> {
 	return new Promise((resolve, reject) => {
 		const transaction = db.transaction(STORE_FAVORITES, "readonly");
 		const request = transaction
@@ -69,9 +88,7 @@ function readIds(db: IDBDatabase, email: string): Promise<number[]> {
 			.index(INDEX_EMAIL)
 			.getAll(IDBKeyRange.only(email));
 		request.onsuccess = () =>
-			resolve(
-				(request.result as { id: number }[]).map((record) => record.id),
-			);
+			resolve((request.result as { id: number }[]).map((record) => record.id));
 		request.onerror = () => reject(request.error);
 	});
 }
@@ -81,25 +98,80 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
-	openedDb?.close();
-	openedDb = null;
+	for (const db of opened) {
+		db.close();
+	}
+	opened = [];
 });
 
 describe("database — миграция схемы", () => {
-	it("при oldVersion < 2 пересоздаёт favorites с индексом email", async () => {
-		const db = await openMigrated(1);
+	it("v1 → актуальная: пересоздаёт глобальное favorites с индексом email", async () => {
+		const v1 = await openRaw(1, (db) => {
+			db.createObjectStore(STORE_FAVORITES, { keyPath: "id" });
+		});
+		await putRecord(v1, { id: 42, show: makeShow(42), addedAt: 1 });
+		v1.close();
 
+		const db = await openMigrated();
 		const store = db
 			.transaction(STORE_FAVORITES, "readonly")
 			.objectStore(STORE_FAVORITES);
 
 		expect(() => store.index(INDEX_EMAIL)).not.toThrow();
 		expect(store.keyPath).toEqual(["email", "id"]);
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([]);
 	});
 
-	it("при oldVersion >= 2 не удаляет существующее favorites", async () => {
-		const db = await openMigrated(2);
+	it("v2 без индекса email → актуальная: добавляет индекс, сохраняя избранное", async () => {
+		const v2 = await openRaw(2, (db) => {
+			db.createObjectStore(STORE_FAVORITES, { keyPath: ["email", "id"] });
+		});
+		await putRecord(v2, {
+			email: "a@example.com",
+			id: 1,
+			show: makeShow(1),
+			addedAt: 1,
+		});
+		v2.close();
 
-		expect(await readIds(db, "a@example.com")).toEqual([1]);
+		const db = await openMigrated();
+		const store = db
+			.transaction(STORE_FAVORITES, "readonly")
+			.objectStore(STORE_FAVORITES);
+
+		expect(() => store.index(INDEX_EMAIL)).not.toThrow();
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([1]);
+	});
+
+	it("v2 с индексом email → актуальная: не дублирует индекс и не теряет данные", async () => {
+		const v2 = await openRaw(2, (db) => {
+			const store = db.createObjectStore(STORE_FAVORITES, {
+				keyPath: ["email", "id"],
+			});
+			store.createIndex(INDEX_EMAIL, "email");
+		});
+		await putRecord(v2, {
+			email: "a@example.com",
+			id: 7,
+			show: makeShow(7),
+			addedAt: 1,
+		});
+		v2.close();
+
+		const db = await openMigrated();
+
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([7]);
+	});
+
+	it("свежая БД: создаёт cache и favorites с индексом email", async () => {
+		const db = await openMigrated();
+
+		expect(db.objectStoreNames.contains(STORE_CACHE)).toBe(true);
+		expect(db.objectStoreNames.contains(STORE_FAVORITES)).toBe(true);
+		const store = db
+			.transaction(STORE_FAVORITES, "readonly")
+			.objectStore(STORE_FAVORITES);
+		expect(store.keyPath).toEqual(["email", "id"]);
+		expect(() => store.index(INDEX_EMAIL)).not.toThrow();
 	});
 });

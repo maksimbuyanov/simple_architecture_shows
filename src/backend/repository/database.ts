@@ -7,7 +7,7 @@
  */
 
 export const DB_NAME = "tv-shows-explorer";
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 export const STORE_CACHE = "cache";
 export const STORE_FAVORITES = "favorites";
@@ -17,17 +17,26 @@ let databasePromise: Promise<IDBDatabase> | null = null;
 
 export function getDatabase(): Promise<IDBDatabase> {
 	if (!databasePromise) {
-		databasePromise = openDatabase();
+		databasePromise = openDatabase().catch((error) => {
+			databasePromise = null;
+			throw error;
+		});
 	}
 	return databasePromise;
 }
 
 /**
- * Миграция схемы. Favorites пересоздаётся только при переходе v1 → v2:
- * в v1 избранное было глобальным (ключ — id шоу), в v2 стало персональным
- * (email + id). На более поздних версиях существующее избранное сохраняется.
+ * Миграция схемы:
+ * - v1 → v2: избранное было глобальным (ключ — id шоу), пересоздаём его
+ *   с ключом (email, id) и индексом по email;
+ * - v2 → v3: в первой v2 не было индекса по email — добавляем его,
+ *   сохраняя уже персональные записи.
  */
-export function migrateSchema(db: IDBDatabase, oldVersion: number): void {
+export function migrateSchema(
+	db: IDBDatabase,
+	oldVersion: number,
+	transaction: IDBTransaction,
+): void {
 	if (!db.objectStoreNames.contains(STORE_CACHE)) {
 		db.createObjectStore(STORE_CACHE, { keyPath: "key" });
 	}
@@ -40,6 +49,30 @@ export function migrateSchema(db: IDBDatabase, oldVersion: number): void {
 			keyPath: ["email", "id"],
 		});
 		store.createIndex(INDEX_FAVORITES_EMAIL, "email");
+		return;
+	}
+
+	if (oldVersion < 3) {
+		ensureFavoritesEmailIndex(db, transaction);
+	}
+}
+
+/** Индекс по email для персонального избранного; создаётся один раз */
+function ensureFavoritesEmailIndex(
+	db: IDBDatabase,
+	transaction: IDBTransaction,
+): void {
+	if (!db.objectStoreNames.contains(STORE_FAVORITES)) {
+		const store = db.createObjectStore(STORE_FAVORITES, {
+			keyPath: ["email", "id"],
+		});
+		store.createIndex(INDEX_FAVORITES_EMAIL, "email");
+		return;
+	}
+
+	const store = transaction.objectStore(STORE_FAVORITES);
+	if (!store.indexNames.contains(INDEX_FAVORITES_EMAIL)) {
+		store.createIndex(INDEX_FAVORITES_EMAIL, "email");
 	}
 }
 
@@ -48,14 +81,21 @@ function openDatabase(): Promise<IDBDatabase> {
 		const request = indexedDB.open(DB_NAME, DB_VERSION);
 
 		request.onupgradeneeded = (event) => {
-			migrateSchema(request.result, event.oldVersion);
+			const transaction = request.transaction;
+			if (!transaction) {
+				return;
+			}
+			migrateSchema(request.result, event.oldVersion, transaction);
 		};
 		request.onblocked = () => {
 			console.warn(`IndexedDB "${DB_NAME}" upgrade blocked by another tab`);
 		};
 		request.onsuccess = () => {
 			const db = request.result;
-			db.onversionchange = () => db.close();
+			db.onversionchange = () => {
+				db.close();
+				databasePromise = null;
+			};
 			resolve(db);
 		};
 		request.onerror = () =>

@@ -53,6 +53,34 @@ function openV1(show: Show): Promise<void> {
 	});
 }
 
+/** Создаёт БД v2, как её писала прошлая версия приложения: без индекса email */
+function openV2(show: Show): Promise<void> {
+	return new Promise((resolve, reject) => {
+		const request = indexedDB.open(DB_NAME, 2);
+		request.onupgradeneeded = () => {
+			request.result.createObjectStore("favorites", {
+				keyPath: ["email", "id"],
+			});
+		};
+		request.onsuccess = () => {
+			const db = request.result;
+			const transaction = db.transaction("favorites", "readwrite");
+			transaction.objectStore("favorites").put({
+				email: "a@example.com",
+				id: show.id,
+				show,
+				addedAt: 1,
+			});
+			transaction.oncomplete = () => {
+				db.close();
+				resolve();
+			};
+			transaction.onerror = () => reject(transaction.error);
+		};
+		request.onerror = () => reject(request.error);
+	});
+}
+
 beforeEach(async () => {
 	vi.resetModules();
 	await deleteDatabase();
@@ -80,7 +108,21 @@ describe("favorites-repository (fake-indexeddb)", () => {
 	});
 
 	it(
-		"миграция v1→v2 удаляет глобальное избранное и включает персональный ключ",
+		"старая v2 без индекса email апгрейдится: чтение не падает",
+		async () => {
+			await openV2(makeShow(42));
+
+			const { getAllFavorites } = await import("./favorites-repository");
+
+			expect(await getAllFavorites("a@example.com")).toEqual([
+				expect.objectContaining({ id: 42 }),
+			]);
+		},
+		10000,
+	);
+
+	it(
+		"миграция v1 → актуальная схема удаляет глобальное избранное и включает персональный ключ",
 		async () => {
 			await openV1(makeShow(42));
 
