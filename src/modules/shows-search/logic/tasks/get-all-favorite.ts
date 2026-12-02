@@ -1,4 +1,5 @@
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
+import { clearFavorites } from "~/modules/shows-search/tasks/clear-favorites";
 import { backendClient } from "~/shared/api/backend-client";
 
 export type LoadFavoritesResult = { ok: true } | { ok: false; error: Error };
@@ -8,8 +9,7 @@ export type LoadFavoritesResult = { ok: true } | { ok: false; error: Error };
  * и грузит id избранного текущего.
  */
 export const getAllFavorite = async (): Promise<LoadFavoritesResult> => {
-	favoriteStorage.ids = new Set();
-	favoriteStorage.shows = [];
+	clearFavorites();
 
 	const result = await backendClient.getFavorites();
 

@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "~/shared/api/errors";
 import { userStorage } from "~/storages/user";
 
+import { favoriteStorage } from "../storages/favorites";
+import { makeShow } from "./test-fixtures";
 import { getAllFavorite } from "./tasks/get-all-favorite";
 import { useFavoritesData } from "./useFavoritesData";
 
@@ -17,9 +19,16 @@ vi.mock("./tasks/get-all-favorite", () => ({ getAllFavorite: vi.fn() }));
 
 const mockedGetAllFavorite = vi.mocked(getAllFavorite);
 
+const setFavoriteSnapshot = () => {
+	favoriteStorage.ids = new Set([1]);
+	favoriteStorage.shows = [makeShow(1)];
+};
+
 beforeEach(() => {
 	vi.clearAllMocks();
 	userStorage.user = { email: "user@example.com" };
+	favoriteStorage.ids = new Set();
+	favoriteStorage.shows = [];
 	mockedGetAllFavorite.mockResolvedValue({ ok: true });
 });
 
@@ -51,11 +60,24 @@ describe("useFavoritesData", () => {
 		);
 	});
 
-	it("гость: не грузит избранное", () => {
+	it("гость: не грузит избранное и очищает снимок", () => {
 		userStorage.user = null;
+		setFavoriteSnapshot();
 
 		renderHook(() => useFavoritesData());
 
 		expect(mockedGetAllFavorite).not.toHaveBeenCalled();
+		expect(favoriteStorage.ids.size).toBe(0);
+		expect(favoriteStorage.shows).toEqual([]);
+	});
+
+	it("очищает снимок, когда пользователь покидает страницу", () => {
+		setFavoriteSnapshot();
+		const { unmount } = renderHook(() => useFavoritesData());
+
+		unmount();
+
+		expect(favoriteStorage.ids.size).toBe(0);
+		expect(favoriteStorage.shows).toEqual([]);
 	});
 });

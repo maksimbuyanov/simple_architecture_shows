@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { sessionCleanupRegistry } from "../core/SessionCleanupRegistry";
 import { AUTH_SESSION_STORAGE_KEY, userStorage } from "../storages/user";
 import { invalidateSession } from "./invalidate-session";
 
@@ -19,16 +18,5 @@ describe("invalidateSession", () => {
 
 		expect(localStorage.getItem(AUTH_SESSION_STORAGE_KEY)).toBeNull();
 		expect(userStorage.user).toBeNull();
-	});
-
-	it("выполняет зарегистрированные очистки персональных данных", () => {
-		const cleanup = vi.fn();
-		const unregister = sessionCleanupRegistry.register(cleanup);
-
-		invalidateSession();
-
-		expect(cleanup).toHaveBeenCalledOnce();
-
-		unregister();
 	});
 });

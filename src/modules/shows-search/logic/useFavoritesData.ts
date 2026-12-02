@@ -1,28 +1,24 @@
 import { notifications } from "@mantine/notifications";
 import { useEffect } from "react";
 
-import { sessionCleanupRegistry } from "~/core/SessionCleanupRegistry";
 import { userStorage } from "~/storages/user";
 
-import { favoriteStorage } from "../storages/favorites";
+import { clearFavorites } from "../tasks/clear-favorites";
 import { getAllFavorite } from "./tasks/get-all-favorite";
 
 /**
- * Избранное страницы каталога: регистрирует очистку на session-end
- * и грузит избранное текущего пользователя.
+ * Избранное страницы каталога. Снимок живёт только пока страница открыта:
+ * при уходе со страницы и при выходе пользователя в гость он очищается,
+ * поэтому 401 и смена пользователя не оставляют чужих данных.
  */
 export const useFavoritesData = () => {
 	const user = userStorage.useUser();
 
-	useEffect(() => {
-		return sessionCleanupRegistry.register(() => {
-			favoriteStorage.ids = new Set();
-			favoriteStorage.shows = [];
-		});
-	}, []);
+	useEffect(() => clearFavorites, []);
 
 	useEffect(() => {
 		if (!user) {
+			clearFavorites();
 			return;
 		}
 
