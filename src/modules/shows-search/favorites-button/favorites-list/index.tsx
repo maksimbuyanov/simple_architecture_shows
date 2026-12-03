@@ -1,4 +1,4 @@
-import { Center, Drawer, Loader, SimpleGrid, Text } from "@mantine/core";
+import { Center, Drawer, Loader, SimpleGrid, Text } from "~/libs/ui";
 
 import { FavoriteCard } from "./favorite-card";
 import { usePresenter } from "./logic/usePresenter";

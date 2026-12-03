@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeShow } from "~/modules/shows-search/logic/test-fixtures";
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
-import { backendClient } from "~/shared/api/backend-client";
+import { backendClient } from "~/libs/backend-client";
 import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/storages/user";
 
 import { logout } from "./logout";
 
-vi.mock("~/shared/api/backend-client", () => ({
+vi.mock("~/libs/backend-client", () => ({
 	backendClient: { logout: vi.fn() },
 }));
 

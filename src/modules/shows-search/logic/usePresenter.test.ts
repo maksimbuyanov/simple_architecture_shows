@@ -11,8 +11,8 @@ import { changeShowsPage } from "./tasks/change-shows-page";
 import { makePage, makeShow, resetStores } from "./test-fixtures";
 import { usePresenter } from "./usePresenter";
 
-vi.mock("@mantine/notifications", () => ({
-	notifications: { show: vi.fn() },
+vi.mock("~/libs/notifications", () => ({
+	showError: vi.fn(),
 }));
 vi.mock("./tasks/change-search-query", () => ({ changeSearchQuery: vi.fn() }));
 vi.mock("./tasks/change-shows-page", () => ({ changeShowsPage: vi.fn() }));

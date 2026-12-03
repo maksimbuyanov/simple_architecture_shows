@@ -1,5 +1,5 @@
-import type { BackendResult } from "~/shared/api/backend-client";
-import { backendClient } from "~/shared/api/backend-client";
+import type { BackendResult } from "~/libs/backend-client";
+import { backendClient } from "~/libs/backend-client";
 
 /** Жанры полной выдачи запроса, подготовленные бэкендом */
 export const fetchGenres = (

@@ -1,5 +1,5 @@
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
-import { backendClient } from "~/shared/api/backend-client";
+import { backendClient } from "~/libs/backend-client";
 export type GetFavoritesListResult = { ok: true } | { ok: false; error: Error };
 
 /** Загружает список избранного и обновляет снимок для drawer */

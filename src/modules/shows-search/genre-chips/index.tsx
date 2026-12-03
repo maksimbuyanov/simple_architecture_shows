@@ -1,4 +1,4 @@
-import { Chip, Group } from "@mantine/core";
+import { Chip, Group } from "~/libs/ui";
 
 import { presenter } from "./logic/presenter";
 import type { GenreChipsProps } from "./types";

@@ -1,5 +1,6 @@
-import { Button } from "@mantine/core";
 import { Link } from "react-router";
+
+import { Button } from "~/libs/ui";
 
 import { FavoritesList } from "./favorites-list";
 import { usePresenter } from "./logic/usePresenter";

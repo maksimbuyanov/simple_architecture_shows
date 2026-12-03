@@ -1,9 +1,9 @@
 import type { Show } from "~/backend/contract/entities";
-import { ListenerSyncExternalStorage } from "~/core/ListenerSyncExternalStorage";
+import { BaseStorage } from "~/libs/base-storage";
 import { observable } from "~/shared/decorators/observable";
 
 /** Данные избранного. Мутации — только присваиванием полей. */
-export class Favorites extends ListenerSyncExternalStorage {
+export class Favorites extends BaseStorage {
 	@observable
 	accessor shows: Show[] = [];
 	useShows = this.createHook(() => this.shows);

@@ -1,20 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { BackendResult } from "~/shared/api/backend-client";
-import { backendClient } from "~/shared/api/backend-client";
+import type { BackendResult } from "~/libs/backend-client";
+import { backendClient } from "~/libs/backend-client";
 import { ApiError } from "~/shared/api/errors";
 
 import { favoriteStorage } from "../storages/favorites";
 import { toggleFavorite } from "./toggle-favorite";
 
-vi.mock("~/shared/api/backend-client", () => ({
+vi.mock("~/libs/backend-client", () => ({
 	backendClient: {
 		addFavorite: vi.fn(),
 		deleteFavorite: vi.fn(),
 	},
 }));
 
-vi.mock("~/shared/utils/api", () => ({
+vi.mock("~/libs/fake-waiter", () => ({
 	fakeWaiter: (promise: Promise<unknown>) => promise,
 }));
 

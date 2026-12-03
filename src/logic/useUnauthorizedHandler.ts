@@ -1,7 +1,7 @@
-import { notifications } from "@mantine/notifications";
 import { useEffect } from "react";
 
-import { setUnauthorizedHandler } from "../shared/api/backend-client";
+import { setUnauthorizedHandler } from "../libs/backend-client";
+import { showError } from "../libs/notifications";
 import { userStorage } from "../storages/user";
 import { invalidateSession } from "../tasks/invalidate-session";
 
@@ -13,11 +13,7 @@ export const useUnauthorizedHandler = () => {
 				return;
 			}
 			invalidateSession();
-			notifications.show({
-				color: "red",
-				title: "Сессия истекла",
-				message: "Войдите снова",
-			});
+			showError("Сессия истекла", "Войдите снова");
 		});
 		return () => setUnauthorizedHandler(null);
 	}, []);

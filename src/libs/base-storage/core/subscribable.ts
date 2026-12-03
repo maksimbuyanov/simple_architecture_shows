@@ -1,12 +1,8 @@
-import { useSyncExternalStore } from "react";
-
-/* NOTE типизация конструктора наследника ListenerSyncExternalStorage */
-export type ListenerConstructor<
-	T extends ListenerSyncExternalStorage = ListenerSyncExternalStorage,
-	Args extends unknown[] = unknown[],
-> = new (...args: Args) => T;
-
-export abstract class ListenerSyncExternalStorage {
+/**
+ * Базовая подписка на изменения без привязки к фреймворку.
+ * Наследник решает, когда вызывать emitChange.
+ */
+export abstract class Subscribable {
 	private listeners = new Set<() => void>();
 
 	public emitChange = () => {
@@ -33,8 +29,4 @@ export abstract class ListenerSyncExternalStorage {
 	onDeleteLastSubscriber() {}
 
 	onAddFirstSubscriber() {}
-
-	protected createHook<T>(getSnapshot: () => T) {
-		return () => useSyncExternalStore(this.subscribe, getSnapshot);
-	}
 }

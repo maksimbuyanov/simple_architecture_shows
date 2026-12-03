@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 
-import { notifications } from "@mantine/notifications";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { setUnauthorizedHandler } from "../shared/api/backend-client";
+import { setUnauthorizedHandler } from "../libs/backend-client";
+import { showError } from "../libs/notifications";
 import { userStorage } from "../storages/user";
 import { invalidateSession } from "../tasks/invalidate-session";
 import { useUnauthorizedHandler } from "./useUnauthorizedHandler";
 
-vi.mock("@mantine/notifications", () => ({
-	notifications: { show: vi.fn() },
+vi.mock("../libs/notifications", () => ({
+	showError: vi.fn(),
 }));
-vi.mock("../shared/api/backend-client", () => ({
+vi.mock("../libs/backend-client", () => ({
 	setUnauthorizedHandler: vi.fn(),
 }));
 vi.mock("../tasks/invalidate-session", () => ({
@@ -39,11 +39,7 @@ describe("useUnauthorizedHandler", () => {
 		act(() => handler?.());
 
 		expect(mockedInvalidateSession).toHaveBeenCalled();
-		expect(notifications.show).toHaveBeenCalledWith({
-			color: "red",
-			title: "Сессия истекла",
-			message: "Войдите снова",
-		});
+		expect(showError).toHaveBeenCalledWith("Сессия истекла", "Войдите снова");
 	});
 
 	it("для гостя ничего не делает", () => {

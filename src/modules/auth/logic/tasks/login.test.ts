@@ -5,12 +5,12 @@ import {
 	AUTH_SESSION_STORAGE_KEY,
 	userStorage,
 } from "~/storages/user";
-import { backendClient } from "~/shared/api/backend-client";
+import { backendClient } from "~/libs/backend-client";
 import { ApiError } from "~/shared/api/errors";
 
 import { login } from "./login";
 
-vi.mock("~/shared/api/backend-client", () => ({
+vi.mock("~/libs/backend-client", () => ({
 	backendClient: { login: vi.fn() },
 }));
 

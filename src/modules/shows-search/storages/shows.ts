@@ -1,5 +1,5 @@
 import type { PaginatedResult, Show } from "~/backend/contract/entities";
-import { ListenerSyncExternalStorage } from "~/core/ListenerSyncExternalStorage";
+import { BaseStorage } from "~/libs/base-storage";
 import { observable } from "~/shared/decorators/observable";
 
 export interface SuccessfulSearch {
@@ -12,7 +12,7 @@ export interface SuccessfulSearch {
  * Данные поиска, общие для задач и презентера. Без логики загрузки:
  * статусы, запросы и защита от гонок живут в tasks и презентере.
  */
-export class Search extends ListenerSyncExternalStorage {
+export class Search extends BaseStorage {
 	@observable
 	accessor query = "";
 

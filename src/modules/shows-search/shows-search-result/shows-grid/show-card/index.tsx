@@ -8,7 +8,7 @@ import {
 	Text,
 	Title,
 	Tooltip,
-} from "@mantine/core";
+} from "~/libs/ui";
 
 import { usePresenter } from "./logic/usePresenter";
 import type { ShowCardProps } from "./types";

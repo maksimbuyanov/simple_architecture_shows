@@ -16,19 +16,15 @@ import type {
 	CommandPayloadMap,
 } from "~/backend/contract/messages";
 import { BackendCommands } from "~/backend/contract/messages";
+import { ApiError, AuthError } from "~/shared/api/errors";
 
-import { ApiError, AuthError } from "./errors";
+import { type BackendResult, notifyUnauthorized } from "../core/transport";
 
 /**
  * Адаптер транспорта: реализует контракт «серверного слоя» для UI.
  * Сейчас ходит в Service Worker через postMessage;
  * переход на настоящий backend — замена call() на fetch(), сигнатуры не меняются.
  */
-
-/** Результат вызова: данные или явная ошибка — без исключений наружу */
-export type BackendResult<T> =
-	| { ok: true; data: T }
-	| { ok: false; error: ApiError };
 
 /**
  * Ключ chaos-настройки в localStorage: если там целое число N ≥ 1,
@@ -71,20 +67,6 @@ async function getWorker(): Promise<ServiceWorker> {
 	});
 }
 
-type UnauthorizedHandler = () => void;
-
-let unauthorizedHandler: UnauthorizedHandler | null = null;
-
-/**
- * Один обработчик 401 на всё приложение. Регистрируется на уровне App:
- * транспорт только сообщает об отказе, решение (чистка сессии, тост) — снаружи.
- */
-export const setUnauthorizedHandler = (
-	handler: UnauthorizedHandler | null,
-): void => {
-	unauthorizedHandler = handler;
-};
-
 async function call<C extends BackendCommand>(
 	command: C,
 	params: CommandPayloadMap[C]["params"],
@@ -117,7 +99,7 @@ async function call<C extends BackendCommand>(
 			response.error.code === "UNAUTHORIZED" &&
 			!command.startsWith("auth.")
 		) {
-			unauthorizedHandler?.();
+			notifyUnauthorized();
 		}
 
 		return { ok: false, error };

@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { backendClient, setUnauthorizedHandler } from "./backend-client";
-import { ApiError, AuthError } from "./errors";
+import { ApiError, AuthError } from "~/shared/api/errors";
+
+import { setUnauthorizedHandler } from "../core/transport";
+import { backendClient } from "./backend-client";
 
 let onmessage: ((event: MessageEvent) => void) | null = null;
 const postMessage = vi.fn();
@@ -20,7 +22,9 @@ class FakeMessageChannel {
 }
 
 function emit(errorCode: string) {
-	onmessage?.({ data: { ok: false, error: { code: errorCode, message: "boom" } } } as MessageEvent);
+	onmessage?.({
+		data: { ok: false, error: { code: errorCode, message: "boom" } },
+	} as MessageEvent);
 }
 
 beforeEach(() => {

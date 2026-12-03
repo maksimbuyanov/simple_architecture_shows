@@ -1,4 +1,4 @@
-import { SimpleGrid } from "@mantine/core";
+import { SimpleGrid } from "~/libs/ui";
 
 import { ShowCard } from "./show-card";
 import type { ShowsGridProps } from "./types";

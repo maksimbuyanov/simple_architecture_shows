@@ -1,5 +1,6 @@
-import { Button, Group, Text } from "@mantine/core";
 import { Link } from "react-router";
+
+import { Button, Group, Text } from "~/libs/ui";
 
 import { usePresenter } from "./logic/usePresenter";
 

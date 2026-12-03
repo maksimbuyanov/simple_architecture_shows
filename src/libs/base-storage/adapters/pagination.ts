@@ -1,6 +1,6 @@
-import { ListenerSyncExternalStorage } from "./ListenerSyncExternalStorage";
+import { BaseStorage } from "./base-storage";
 
-export class Pagination<T> extends ListenerSyncExternalStorage {
+export class Pagination<T> extends BaseStorage {
 	private items: T[];
 	private page: number;
 	private pageSize: number;

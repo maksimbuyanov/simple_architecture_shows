@@ -1,4 +1,4 @@
-import { CloseButton, TextInput } from "@mantine/core";
+import { CloseButton, TextInput } from "~/libs/ui";
 
 import { usePresenter } from "./logic/usePresenter";
 import type { SearchBarProps } from "./types";

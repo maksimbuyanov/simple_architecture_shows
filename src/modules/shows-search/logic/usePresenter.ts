@@ -1,7 +1,7 @@
-import { notifications } from "@mantine/notifications";
 import { useCallback, useEffect, useState } from "react";
 
 import { EmptyResultError } from "~/core/EmptyQueryRegistry";
+import { showError } from "~/libs/notifications";
 import { useDebounceSearch } from "~/shared/utils/useDebounceSearch";
 
 import { genreStorage } from "../storages/genres";
@@ -14,7 +14,7 @@ import { useFavoritesData } from "./useFavoritesData";
 export type SearchStatus = "idle" | "loading" | "success" | "error";
 
 const notifySearchError = (title: string, message: string) => {
-	notifications.show({ color: "red", title, message });
+	showError(title, message);
 };
 
 export const usePresenter = () => {

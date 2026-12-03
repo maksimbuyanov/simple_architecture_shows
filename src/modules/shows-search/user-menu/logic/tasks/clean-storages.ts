@@ -1,6 +1,5 @@
 import { clearFavorites } from "~/modules/shows-search/tasks/clear-favorites";
-import { removeStoredItem } from "~/shared/storage/safe-local-storage";
-import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/storages/user";
+import { authSessionStorage, userStorage } from "~/storages/user";
 
 /**
  * Очистить клиентские данные пользователя:
@@ -12,7 +11,7 @@ import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/storages/user";
  * размонтирования страницы.
  */
 export const cleanStorages = (): void => {
-	removeStoredItem(AUTH_SESSION_STORAGE_KEY);
+	authSessionStorage.remove();
 	userStorage.user = null;
 	clearFavorites();
 };

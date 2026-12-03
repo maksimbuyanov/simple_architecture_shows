@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PaginatedResult, Show } from "~/backend/contract/entities";
-import type { BackendResult } from "~/shared/api/backend-client";
+import type { BackendResult } from "~/libs/backend-client";
 
 import { searchStorage } from "../storages/shows";
 import { changeSearchQuery } from "./tasks/change-search-query";

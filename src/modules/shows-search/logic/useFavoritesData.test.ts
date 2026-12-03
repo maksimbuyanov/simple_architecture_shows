@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
-import { notifications } from "@mantine/notifications";
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { showError } from "~/libs/notifications";
 import { ApiError } from "~/shared/api/errors";
 import { userStorage } from "~/storages/user";
 
@@ -12,8 +12,8 @@ import { makeShow } from "./test-fixtures";
 import { getAllFavorite } from "./tasks/get-all-favorite";
 import { useFavoritesData } from "./useFavoritesData";
 
-vi.mock("@mantine/notifications", () => ({
-	notifications: { show: vi.fn() },
+vi.mock("~/libs/notifications", () => ({
+	showError: vi.fn(),
 }));
 vi.mock("./tasks/get-all-favorite", () => ({ getAllFavorite: vi.fn() }));
 
@@ -52,11 +52,10 @@ describe("useFavoritesData", () => {
 		renderHook(() => useFavoritesData());
 
 		await waitFor(() =>
-			expect(notifications.show).toHaveBeenCalledWith({
-				color: "red",
-				title: "Не удалось загрузить список «Избранное»",
-				message: "boom",
-			}),
+			expect(showError).toHaveBeenCalledWith(
+				"Не удалось загрузить список «Избранное»",
+				"boom",
+			),
 		);
 	});
 

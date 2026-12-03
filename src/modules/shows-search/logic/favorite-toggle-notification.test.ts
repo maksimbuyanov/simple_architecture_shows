@@ -1,12 +1,13 @@
-import { notifications } from "@mantine/notifications";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { showError, showSuccess } from "~/libs/notifications";
 import { ApiError } from "~/shared/api/errors";
 
 import { notifyFavoriteToggle } from "./favorite-toggle-notification";
 
-vi.mock("@mantine/notifications", () => ({
-	notifications: { show: vi.fn() },
+vi.mock("~/libs/notifications", () => ({
+	showError: vi.fn(),
+	showSuccess: vi.fn(),
 }));
 
 beforeEach(() => {
@@ -17,10 +18,7 @@ describe("notifyFavoriteToggle", () => {
 	it("показывает успех добавления", () => {
 		notifyFavoriteToggle({ ok: true, action: "add" });
 
-		expect(notifications.show).toHaveBeenCalledWith({
-			title: "Добавлено в избранное",
-			message: "",
-		});
+		expect(showSuccess).toHaveBeenCalledWith("Добавлено в избранное");
 	});
 
 	it("показывает ошибку удаления", () => {
@@ -30,10 +28,9 @@ describe("notifyFavoriteToggle", () => {
 			error: new ApiError("boom"),
 		});
 
-		expect(notifications.show).toHaveBeenCalledWith({
-			color: "red",
-			title: "Не удалось удалить из «Избранного»",
-			message: "boom",
-		});
+		expect(showError).toHaveBeenCalledWith(
+			"Не удалось удалить из «Избранного»",
+			"boom",
+		);
 	});
 });

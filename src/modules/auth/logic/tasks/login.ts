@@ -1,8 +1,7 @@
 import type { User } from "~/backend/contract/entities";
-import { type BackendResult, backendClient } from "~/shared/api/backend-client";
+import { type BackendResult, backendClient } from "~/libs/backend-client";
 import { ApiError } from "~/shared/api/errors";
-import { setStoredItem } from "~/shared/storage/safe-local-storage";
-import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/storages/user";
+import { authSessionStorage, userStorage } from "~/storages/user";
 
 /**
  * Вход по email: backend открывает сессию, клиент запоминает её id
@@ -22,7 +21,7 @@ export const login = async (input: string): Promise<BackendResult<User>> => {
 		return result;
 	}
 
-	if (!setStoredItem(AUTH_SESSION_STORAGE_KEY, result.data.sessionId)) {
+	if (!authSessionStorage.set(result.data.sessionId)) {
 		return {
 			ok: false,
 			error: new ApiError("Не удалось сохранить сессию", "INTERNAL"),

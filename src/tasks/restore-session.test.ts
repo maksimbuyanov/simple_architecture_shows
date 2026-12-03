@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { backendClient } from "../shared/api/backend-client";
+import { backendClient } from "../libs/backend-client";
 import { ApiError, AuthError } from "../shared/api/errors";
 import { AUTH_SESSION_STORAGE_KEY, userStorage } from "../storages/user";
 import { restoreSession } from "./restore-session";
 
-vi.mock("../shared/api/backend-client", () => ({
+vi.mock("../libs/backend-client", () => ({
 	backendClient: { restore: vi.fn() },
 }));
 

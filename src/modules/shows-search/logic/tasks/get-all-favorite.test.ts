@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Show } from "~/backend/contract/entities";
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
-import { backendClient, type BackendResult } from "~/shared/api/backend-client";
+import { backendClient, type BackendResult } from "~/libs/backend-client";
 
 import { getAllFavorite } from "./get-all-favorite";
 
-vi.mock("~/shared/api/backend-client", () => ({
+vi.mock("~/libs/backend-client", () => ({
 	backendClient: { getFavorites: vi.fn() },
 }));
 
