@@ -6,6 +6,7 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "tsc -b && npm run build:sw && vite build",
+		"build:pages": "PUBLIC_BASE_PATH=/simple_architecture_shows/ npm run build && node scripts/prepare-pages.mjs",
 		"build:sw": "vite build --config vite.sw.config.ts",
 		"dev:sw": "vite build --watch --config vite.sw.config.ts",
 		"lint": "biome lint . && npm run lint:arch",

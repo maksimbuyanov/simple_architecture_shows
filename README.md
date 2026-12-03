@@ -13,6 +13,7 @@ SPA на React 19 с архитектурой в духе VIPER для фрон�
 
 - `npm run dev` — дев-сервер
 - `npm run build` — сборка
+- `npm run build:pages` — сборка для GitHub Pages (base `/simple_architecture_shows/`)
 - `npm run lint` — линт Biome
 - `npm run format` — форматирование
 - `npm run check` — линт + формат + organize imports (с автофиксом)
@@ -53,3 +54,24 @@ localStorage.removeItem("backend.failEvery"); // выключить (по умо
 - Ключа нет или значение не число — искусственных ошибок нет.
 - Счётчик запросов живёт в памяти Service Worker и сбрасывается при его
   перезапуске.
+
+## GitHub Pages (preview)
+
+Проект публикуется по подпути `/<repo>/`, поэтому для сборки задаётся
+`PUBLIC_BASE_PATH`; в dev и обычном `npm run build` база остаётся `/`.
+
+```bash
+npm run build:pages
+```
+
+Скрипт собирает `dist/`, добавляет `404.html` (SPA-fallback для прямых
+ссылок вроде `/<repo>/login`) и `.nojekyll` (чтобы GitHub Pages не трогал
+файлы через Jekyll). Ветка `preview` содержит только содержимое `dist/`
+в корне. Настройки Pages в интерфейсе GitHub:
+
+- Source: **Deploy from a branch**
+- Branch: `preview`
+- Folder: `/ (root)`
+
+Если репозиторий переименован, обновите `PUBLIC_BASE_PATH` в скрипте
+`build:pages`.

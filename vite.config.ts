@@ -50,8 +50,15 @@ function tsDecorators(): Plugin {
 	};
 }
 
+/**
+ * База сборки. GitHub Pages публикует проект по подпути /<repo>/,
+ * поэтому для Pages задаётся PUBLIC_BASE_PATH; в dev и обычной сборке — корень.
+ */
+const base = process.env.PUBLIC_BASE_PATH ?? "/";
+
 // https://vite.dev/config/
 export default defineConfig({
+	base,
 	plugins: [tsDecorators(), react()],
 	resolve: {
 		alias: {
