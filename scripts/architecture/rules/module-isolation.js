@@ -37,6 +37,7 @@ export const DEFAULT_CONFIG = Object.freeze({
 		"src/storages",
 		"src/logic",
 		"src/tasks",
+		"src/libs",
 	],
 });
 
