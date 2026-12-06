@@ -64,7 +64,7 @@ backend/
 
 - Реестр настраиваемых флагов — `service/feature-flags-service.ts`. Сейчас один флаг: `shows.cardStyle` (`classic` | `poster`).
 - Значения задаются по аудиториям: `authenticated` (авторизованные) и `guest` (гости), и хранятся в IndexedDB (`flags`), поэтому переживают перезапуск Service Worker и общие для всех вкладок.
-- `flags.list` — публичное состояние для текущей аудитории: только `{ name, value }`, без options. Клиент вычитывает флаги при старте и при смене пользователя: явно в `login` (до установки user) и через общий `useFeatureFlags` effect по `user` (restore/logout/401). `loadedFor` предотвращает повторный запрос после логина.
+- `flags.list` — публичное состояние для текущей аудитории: только `{ name, value }`, без options. Клиент вычитывает флаги через `useFeatureFlagSync` при смене пользователя (вход, restore, logout, 401); `loadedFor` предотвращает повторный запрос.
 - `flags.settings` — только админ: options и значения обеих аудиторий для страницы настроек.
 - `admin.isAdmin` — вычисляемый read-only флаг для авторизованных (`true` только для `administra@tor.ru`); в настройки не входит.
 - `User` содержит только `email`; `editFlags` на клиент не приходит и из UI не переключается.

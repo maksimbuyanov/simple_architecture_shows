@@ -203,10 +203,10 @@ feature-flags/
 - `core/subscribe.ts` оборачивает `navigator.serviceWorker.addEventListener("message", ...)`, фильтрует `isFeatureFlagMessage` и возвращает unsubscribe. Это ядро **без React** (браузерный API — его задача).
 - `adapters` держат состояние флагов и React-хук; это разрешено конвенцией libs (адаптер может держать собственное состояние и геттеры/сеттеры).
 - `feature-flag-storage` хранит `Map<string, FeatureFlag>` и `loadedFor` (undefined — ещё не грузили, null — гость, email — пользователь).
-- `loadFeatureFlags(user)` вызывается только в двух местах: явно в `login` (до установки user) и в `useFeatureFlagSync`; `loadedFor` не даёт сделать повторный запрос после логина.
+- `loadFeatureFlags(user)` — внутренняя функция lib; вызывается только из `useFeatureFlagSync` при смене пользователя. `loadedFor` не даёт сделать повторный запрос, если флаги уже загружены для этого пользователя.
 - `useFeatureFlagSync(user)` не знает про `userStorage`: пользователя передаёт приложение — `src/logic/useFeatureFlags.ts` (тонкая привязка к `userStorage`).
 - `applyFeatureFlagChange` определяет аудиторию по `loadedFor`, а не по `userStorage`.
-- `subscribeToFeatureFlags` не экспортируется из `index.ts`: используется только внутри lib-хука.
+- `subscribeToFeatureFlags` и `loadFeatureFlags` не экспортируются из `index.ts`: публично доступны только стор и хук синхронизации.
 
 Подключить в `app/logic/usePresenter.ts` рядом с `restoreSession()`.
 
@@ -262,7 +262,7 @@ setFlag(params: SetFeatureFlagParams): Promise<BackendResult<FeatureFlagSetting>
 - [ ] C1. `src/libs/feature-flags/`: core (subscribe, guards) + adapters (store, load, apply, useFeatureFlagSync); `index.ts` без `subscribeToFeatureFlags`.
 - [ ] C2. `adapters/feature-flag-storage.ts`: store с `Map<string, FeatureFlag>` и `loadedFor`.
 - [ ] C3. `adapters/load-feature-flags.ts` + методы `getFlags`/`getFlagSettings`/`setFlag` в `backend-client`.
-- [ ] C4. `adapters/use-feature-flag-sync.ts` принимает `user`; `src/logic/useFeatureFlags.ts` связывает его с `userStorage`; явный `loadFeatureFlags` только в `login`, `loadedFor` защищает от дубля.
+- [ ] C4. `adapters/use-feature-flag-sync.ts` принимает `user`; `src/logic/useFeatureFlags.ts` связывает его с `userStorage`; `loadFeatureFlags` внутренний, `loadedFor` защищает от повторной загрузки.
 
 ### Этап D. Первый флаг — дизайн карточек
 
