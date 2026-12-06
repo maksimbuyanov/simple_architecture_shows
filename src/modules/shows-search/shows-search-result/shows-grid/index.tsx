@@ -1,7 +1,7 @@
 import { SimpleGrid } from "~/libs/ui";
 
-import { ElectricBorderFilter } from "./electric-border-filter";
 import { usePresenter } from "./logic/usePresenter";
+import { PosterCardStyles } from "./poster-card-styles";
 import { ShowCard } from "./show-card";
 import type { ShowsGridProps } from "./types";
 
@@ -15,7 +15,7 @@ export function ShowsGrid({ shows }: ShowsGridProps) {
 
 	return (
 		<>
-			{variant === "poster" && <ElectricBorderFilter />}
+			{variant === "poster" && <PosterCardStyles />}
 			<SimpleGrid cols={COLUMNS[variant]}>
 				{shows.map((show) => (
 					<ShowCard key={show.id} show={show} />

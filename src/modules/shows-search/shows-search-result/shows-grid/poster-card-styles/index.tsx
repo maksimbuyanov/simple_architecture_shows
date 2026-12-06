@@ -1,9 +1,9 @@
-import { ELECTRIC_BORDER_CSS } from "./styles";
+import { POSTER_CSS } from "./styles";
 
-export function ElectricBorderFilter() {
+export function PosterCardStyles() {
 	return (
 		<>
-			<style>{ELECTRIC_BORDER_CSS}</style>
+			<style>{POSTER_CSS}</style>
 			<svg
 				className="show-poster-electric-svg"
 				aria-hidden="true"
