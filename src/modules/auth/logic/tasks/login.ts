@@ -1,12 +1,12 @@
 import type { User } from "~/backend/contract/entities";
 import { type BackendResult, backendClient } from "~/libs/backend-client";
-import { loadFeatureFlags } from "~/libs/feature-flags";
 import { ApiError } from "~/shared/api/errors";
 import { authSessionStorage, userStorage } from "~/storages/user";
 
 /**
  * Вход по email: backend открывает сессию, клиент запоминает её id
  * для восстановления и кладёт пользователя в хранилище.
+ * Флаги перечитает useFeatureFlags по изменению user.
  */
 export const login = async (input: string): Promise<BackendResult<User>> => {
 	const email = input.trim().toLowerCase();
@@ -29,7 +29,6 @@ export const login = async (input: string): Promise<BackendResult<User>> => {
 		};
 	}
 
-	await loadFeatureFlags(result.data.user);
 	userStorage.user = result.data.user;
 	return { ok: true, data: result.data.user };
 };
