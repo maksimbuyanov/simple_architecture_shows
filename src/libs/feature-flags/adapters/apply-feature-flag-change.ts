@@ -2,22 +2,26 @@ import type {
 	FeatureFlagGroup,
 	FeatureFlagValue,
 } from "~/backend/contract/entities";
-import { userStorage } from "~/storages/user";
 
 import { featureFlagStorage } from "./feature-flag-storage";
 
 /**
  * Применить push-событие backend к публичному стору.
- * Событие адресовано конкретной аудитории: чужие группы игнорируем.
+ * Аудитория берётся из loadedFor: null — гость, email — авторизованный,
+ * undefined — флаги ещё не загружены, событие игнорируем.
  */
 export const applyFeatureFlagChange = (
 	name: string,
 	value: FeatureFlagValue,
 	group: FeatureFlagGroup,
 ): void => {
-	const currentGroup: FeatureFlagGroup = userStorage.user
-		? "authenticated"
-		: "guest";
+	const loadedFor = featureFlagStorage.loadedFor;
+	if (loadedFor === undefined) {
+		return;
+	}
+
+	const currentGroup: FeatureFlagGroup =
+		loadedFor === null ? "guest" : "authenticated";
 	if (group !== currentGroup) {
 		return;
 	}

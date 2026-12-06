@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { FeatureFlag } from "~/backend/contract/entities";
-import { userStorage } from "~/storages/user";
 
 import { applyFeatureFlagChange } from "./apply-feature-flag-change";
 import { featureFlagStorage } from "./feature-flag-storage";
@@ -12,7 +11,7 @@ const flag: FeatureFlag = {
 };
 
 beforeEach(() => {
-	userStorage.user = null;
+	featureFlagStorage.loadedFor = null;
 	featureFlagStorage.flags = new Map([[flag.name, flag]]);
 });
 
@@ -34,7 +33,7 @@ describe("applyFeatureFlagChange", () => {
 	});
 
 	it("для авторизованного применяет authenticated и игнорирует guest", () => {
-		userStorage.user = { email: "user@example.com" };
+		featureFlagStorage.loadedFor = "user@example.com";
 
 		applyFeatureFlagChange("shows.cardStyle", "poster", "guest");
 		expect(featureFlagStorage.flags.get("shows.cardStyle")?.value).toBe(
@@ -44,6 +43,16 @@ describe("applyFeatureFlagChange", () => {
 		applyFeatureFlagChange("shows.cardStyle", "poster", "authenticated");
 		expect(featureFlagStorage.flags.get("shows.cardStyle")?.value).toBe(
 			"poster",
+		);
+	});
+
+	it("игнорирует событие, пока флаги не загружены", () => {
+		featureFlagStorage.loadedFor = undefined;
+
+		applyFeatureFlagChange("shows.cardStyle", "poster", "guest");
+
+		expect(featureFlagStorage.flags.get("shows.cardStyle")?.value).toBe(
+			"classic",
 		);
 	});
 

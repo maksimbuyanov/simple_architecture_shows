@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { useFeatureFlags } from "~/libs/feature-flags";
+import { useFeatureFlags } from "~/logic/useFeatureFlags";
 import { useUnauthorizedHandler } from "~/logic/useUnauthorizedHandler";
 import { restoreSession } from "~/tasks/restore-session";
 

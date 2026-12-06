@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { userStorage } from "~/storages/user";
+import type { User } from "~/backend/contract/entities";
 
 import { subscribeToFeatureFlags } from "../core/subscribe";
 import { applyFeatureFlagChange } from "./apply-feature-flag-change";
@@ -8,13 +8,11 @@ import { featureFlagStorage } from "./feature-flag-storage";
 import { loadFeatureFlags } from "./load-feature-flags";
 
 /**
- * Флаги приложения: грузим при смене пользователя (гость/логин/логаут/401)
- * и подписываемся на broadcast. loadedFor защищает от повторного запроса
- * после явной загрузки в login.
+ * Синхронизация флагов для переданного пользователя (или гостя):
+ * загрузка при смене пользователя и подписка на broadcast.
+ * Пользователя передаёт приложение — lib не знает про userStorage.
  */
-export const useFeatureFlags = () => {
-	const user = userStorage.useUser();
-
+export const useFeatureFlagSync = (user: User | null) => {
 	useEffect(() => {
 		const target = user?.email ?? null;
 		if (featureFlagStorage.loadedFor === target) {
