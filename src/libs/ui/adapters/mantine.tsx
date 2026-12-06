@@ -1,5 +1,5 @@
-import "@mantine/core/styles.css";
 import { MantineProvider, type MantineThemeOverride } from "@mantine/core";
+import "@mantine/core/styles.css";
 import type { ReactNode } from "react";
 
 import { defaultUiTheme, type UiTheme } from "../core/theme";
@@ -21,8 +21,10 @@ export {
 	Loader,
 	Pagination,
 	Paper,
+	Select,
 	SimpleGrid,
 	Stack,
+	Table,
 	Text,
 	TextInput,
 	Title,

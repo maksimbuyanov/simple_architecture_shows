@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 
 import { LoginPage } from "~/modules/auth";
+import { FlagsPage } from "~/modules/flags";
 import { ShowsSearchPage } from "~/modules/shows-search";
 
 /**
@@ -15,6 +16,10 @@ export const router = createBrowserRouter(
 		{
 			path: "/login",
 			element: <LoginPage />,
+		},
+		{
+			path: "/flags",
+			element: <FlagsPage />,
 		},
 		{
 			path: "/",
