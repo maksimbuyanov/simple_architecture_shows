@@ -11,10 +11,12 @@ import {
 } from "~/libs/ui";
 
 import { usePresenter } from "./logic/usePresenter";
+import { PosterCard } from "./poster-card";
 import type { ShowCardProps } from "./types";
 
 export function ShowCard(props: ShowCardProps) {
 	const {
+		variant,
 		name,
 		image,
 		rating,
@@ -26,6 +28,20 @@ export function ShowCard(props: ShowCardProps) {
 		canToggleFavorite,
 		onToggle,
 	} = usePresenter(props);
+
+	if (variant === "poster") {
+		return (
+			<PosterCard
+				name={name}
+				image={image}
+				summary={summary}
+				isFavorite={isFavorite}
+				isPending={isPending}
+				canToggleFavorite={canToggleFavorite}
+				onToggle={onToggle}
+			/>
+		);
+	}
 
 	return (
 		<Card shadow="sm" padding="md" radius="md" withBorder>
