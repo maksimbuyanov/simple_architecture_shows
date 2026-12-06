@@ -7,6 +7,7 @@ import { DB_NAME, DB_VERSION, migrateSchema } from "./database";
 
 const STORE_CACHE = "cache";
 const STORE_FAVORITES = "favorites";
+const STORE_FLAGS = "flags";
 const INDEX_EMAIL = "email";
 
 function makeShow(id: number): Show {
@@ -163,11 +164,34 @@ describe("database — миграция схемы", () => {
 		expect(await readIdsByEmail(db, "a@example.com")).toEqual([7]);
 	});
 
-	it("свежая БД: создаёт cache и favorites с индексом email", async () => {
+	it("v3 → актуальная: добавляет flags и сохраняет избранное", async () => {
+		const v3 = await openRaw(3, (db) => {
+			db.createObjectStore(STORE_CACHE, { keyPath: "key" });
+			const store = db.createObjectStore(STORE_FAVORITES, {
+				keyPath: ["email", "id"],
+			});
+			store.createIndex(INDEX_EMAIL, "email");
+		});
+		await putRecord(v3, {
+			email: "a@example.com",
+			id: 5,
+			show: makeShow(5),
+			addedAt: 1,
+		});
+		v3.close();
+
+		const db = await openMigrated();
+
+		expect(db.objectStoreNames.contains(STORE_FLAGS)).toBe(true);
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([5]);
+	});
+
+	it("свежая БД: создаёт cache, favorites с индексом email и flags", async () => {
 		const db = await openMigrated();
 
 		expect(db.objectStoreNames.contains(STORE_CACHE)).toBe(true);
 		expect(db.objectStoreNames.contains(STORE_FAVORITES)).toBe(true);
+		expect(db.objectStoreNames.contains(STORE_FLAGS)).toBe(true);
 		const store = db
 			.transaction(STORE_FAVORITES, "readonly")
 			.objectStore(STORE_FAVORITES);

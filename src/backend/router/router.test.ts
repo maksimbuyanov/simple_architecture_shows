@@ -25,6 +25,17 @@ function makeHandlers(): RouterHandlers {
 		})),
 		"auth.restore": vi.fn(async () => ({ email: "user@example.com" })),
 		"auth.logout": vi.fn(async () => null),
+		"flags.list": vi.fn(async () => []),
+		"flags.settings": vi.fn(async () => []),
+		"flags.set": vi.fn(async (params) => ({
+			name: params.name,
+			options: [],
+			values: {
+				authenticated:
+					params.group === "authenticated" ? params.value : "classic",
+				guest: params.group === "guest" ? params.value : "classic",
+			},
+		})),
 	};
 }
 

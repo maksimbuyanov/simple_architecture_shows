@@ -1,3 +1,5 @@
+import { broadcastToClients, type SwClients } from "./broadcast";
+import { FEATURE_FLAG_MESSAGE_TYPE } from "./contract/feature-flags";
 import type { BackendRequest } from "./contract/messages";
 import { BackendCommands } from "./contract/messages";
 import { createRouter } from "./router/router";
@@ -7,6 +9,11 @@ import {
 	deleteFavorite,
 	getFavorites,
 } from "./service/favorites-service";
+import {
+	getFlagSettings,
+	listFlags,
+	setFlag,
+} from "./service/feature-flags-service";
 import { getGenres, getShows } from "./service/shows-service";
 
 /**
@@ -28,7 +35,7 @@ interface SwMessageEvent extends SwExtendableEvent {
 
 interface SwGlobalScope {
 	skipWaiting(): Promise<void>;
-	clients: { claim(): Promise<void> };
+	clients: SwClients & { claim(): Promise<void> };
 	addEventListener(
 		type: "install" | "activate",
 		listener: (event: SwExtendableEvent) => void,
@@ -50,6 +57,18 @@ const router = createRouter({
 	[BackendCommands.login]: login,
 	[BackendCommands.logout]: logout,
 	[BackendCommands.restore]: restore,
+	[BackendCommands.getFlags]: listFlags,
+	[BackendCommands.getFlagSettings]: getFlagSettings,
+	[BackendCommands.setFlag]: async (params) => {
+		const setting = await setFlag(params);
+		await broadcastToClients(sw.clients, {
+			type: FEATURE_FLAG_MESSAGE_TYPE,
+			name: params.name,
+			value: setting.values[params.group],
+			group: params.group,
+		});
+		return setting;
+	},
 });
 
 sw.addEventListener("install", (event) => {
