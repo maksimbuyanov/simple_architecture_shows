@@ -196,15 +196,17 @@ feature-flags/
   adapters/
     feature-flag-storage.ts       — store флагов + loadedFor
     load-feature-flags.ts         — flags.list → store
-    apply-feature-flag-change.ts  — broadcast → store с фильтром по group
-    use-feature-flags.ts          — React-хук: effect по user + подписка
+    apply-feature-flag-change.ts  — broadcast → store, аудитория из loadedFor
+    use-feature-flag-sync.ts      — React-хук: effect по переданному user + подписка
 ```
 
 - `core/subscribe.ts` оборачивает `navigator.serviceWorker.addEventListener("message", ...)`, фильтрует `isFeatureFlagMessage` и возвращает unsubscribe. Это ядро **без React** (браузерный API — его задача).
 - `adapters` держат состояние флагов и React-хук; это разрешено конвенцией libs (адаптер может держать собственное состояние и геттеры/сеттеры).
 - `feature-flag-storage` хранит `Map<string, FeatureFlag>` и `loadedFor` (undefined — ещё не грузили, null — гость, email — пользователь).
-- `loadFeatureFlags(user)` вызывается только в двух местах: явно в `login` (до установки user) и в `useFeatureFlags` effect по `user`. `loadedFor` не даёт сделать повторный запрос после логина.
-- `useFeatureFlags` подписывается на broadcast и применяет `{name, value, group}`, только если `group` совпадает с текущей аудиторией.
+- `loadFeatureFlags(user)` вызывается только в двух местах: явно в `login` (до установки user) и в `useFeatureFlagSync`; `loadedFor` не даёт сделать повторный запрос после логина.
+- `useFeatureFlagSync(user)` не знает про `userStorage`: пользователя передаёт приложение — `src/logic/useFeatureFlags.ts` (тонкая привязка к `userStorage`).
+- `applyFeatureFlagChange` определяет аудиторию по `loadedFor`, а не по `userStorage`.
+- `subscribeToFeatureFlags` не экспортируется из `index.ts`: используется только внутри lib-хука.
 
 Подключить в `app/logic/usePresenter.ts` рядом с `restoreSession()`.
 
@@ -222,7 +224,7 @@ setFlag(params: SetFeatureFlagParams): Promise<BackendResult<FeatureFlagSetting>
 - Постер на всю карточку (пропорция 2:3); плашка названия — `position: absolute; bottom: 20px; left: 20px`.
 - При наведении снизу выезжает отдельная плашка с описанием; кнопка избранного появляется после её полного выезда.
 - Избранная карточка получает electric border: SVG-фильтр со смещением + слои обводки/свечения (класс `show-poster-shell--favorite`).
-- SVG-фильтр и его CSS подключаются компонентом `electric-border-filter` только для poster-варианта (рядом со списком), а не глобально.
+- Базовые стили карточки, electric border и SVG-фильтр подключаются компонентом `poster-card-styles` только для poster-варианта (рядом со списком), а не глобальным CSS.
 - `useShowCardVariant()` (`src/modules/shows-search/logic/useShowCardVariant.ts`) читает флаг и сразу возвращает `variant: "classic" | "poster"`.
 - `show-card/logic/usePresenter.ts` и `shows-grid/logic/usePresenter.ts` вызывают этот хук сами; `variant` не передаётся пропсом.
 - Сетка `shows-grid` для poster-варианта: `cols={{ base: 2, sm: 3, lg: 4 }}`.
@@ -257,10 +259,10 @@ setFlag(params: SetFeatureFlagParams): Promise<BackendResult<FeatureFlagSetting>
 
 ### Этап C. Клиент: lib / store / tasks
 
-- [ ] C1. `src/libs/feature-flags/`: core-подписка + `core/guards.ts`, adapters (store, load, apply, useFeatureFlags); `index.ts`.
+- [ ] C1. `src/libs/feature-flags/`: core (subscribe, guards) + adapters (store, load, apply, useFeatureFlagSync); `index.ts` без `subscribeToFeatureFlags`.
 - [ ] C2. `adapters/feature-flag-storage.ts`: store с `Map<string, FeatureFlag>` и `loadedFor`.
 - [ ] C3. `adapters/load-feature-flags.ts` + методы `getFlags`/`getFlagSettings`/`setFlag` в `backend-client`.
-- [ ] C4. `adapters/use-feature-flags.ts`: effect по `user` + подписка с фильтром по `group`; явный `loadFeatureFlags` только в `login`, `loadedFor` защищает от дубля.
+- [ ] C4. `adapters/use-feature-flag-sync.ts` принимает `user`; `src/logic/useFeatureFlags.ts` связывает его с `userStorage`; явный `loadFeatureFlags` только в `login`, `loadedFor` защищает от дубля.
 
 ### Этап D. Первый флаг — дизайн карточек
 
