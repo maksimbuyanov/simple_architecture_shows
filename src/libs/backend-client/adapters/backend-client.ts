@@ -1,4 +1,6 @@
 import type {
+	FeatureFlag,
+	FeatureFlagSetting,
 	GetGenresParams,
 	GetShowsParams,
 	LoginParams,
@@ -6,6 +8,7 @@ import type {
 	LogoutParams,
 	PaginatedResult,
 	RestoreParams,
+	SetFeatureFlagParams,
 	Show,
 	User,
 } from "~/backend/contract/entities";
@@ -130,4 +133,12 @@ export const backendClient = {
 		call(BackendCommands.restore, params),
 	logout: (params: LogoutParams): Promise<BackendResult<null>> =>
 		call(BackendCommands.logout, params),
+	getFlags: (): Promise<BackendResult<FeatureFlag[]>> =>
+		call(BackendCommands.getFlags, undefined),
+	getFlagSettings: (): Promise<BackendResult<FeatureFlagSetting[]>> =>
+		call(BackendCommands.getFlagSettings, undefined),
+	setFlag: (
+		params: SetFeatureFlagParams,
+	): Promise<BackendResult<FeatureFlagSetting>> =>
+		call(BackendCommands.setFlag, params),
 };

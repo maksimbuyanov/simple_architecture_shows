@@ -1,0 +1,21 @@
+import type { User } from "~/backend/contract/entities";
+import { backendClient } from "~/libs/backend-client";
+
+import { featureFlagStorage } from "./feature-flag-storage";
+
+/**
+ * Загрузка публичных флагов для конкретного пользователя (или гостя).
+ * loadedFor запоминает, для кого загружено, чтобы не делать повторный
+ * запрос после явной загрузки в login.
+ */
+export const loadFeatureFlags = async (user: User | null): Promise<void> => {
+	const result = await backendClient.getFlags();
+	if (!result.ok) {
+		return;
+	}
+
+	featureFlagStorage.flags = new Map(
+		result.data.map((flag) => [flag.name, flag]),
+	);
+	featureFlagStorage.loadedFor = user?.email ?? null;
+};
