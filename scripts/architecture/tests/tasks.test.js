@@ -31,6 +31,17 @@ test("tasks: разрешает приватные и публичные tasks �
 	assert.deepEqual(checkTasks(root), []);
 });
 
+test("tasks: не проверяет тесты из __test__", (t) => {
+	const root = createProject(t);
+	writeFixture(
+		root,
+		"src/modules/search/tasks/__test__/task.test.ts",
+		'import { useState } from "react"; export { useState };',
+	);
+
+	assert.deepEqual(checkTasks(root), []);
+});
+
 test("tasks: запрещает JSX, React, Mantine UI, презентер, View и throw", (t) => {
 	const root = createProject(t);
 	writeFixture(root, "src/modules/search/logic/tasks/render-task.tsx");

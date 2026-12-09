@@ -20,6 +20,10 @@ export function countLines(text) {
 export function checkFileLength(root, startPath = DEFAULT_START_PATH) {
 	const diagnostics = [];
 	for (const file of getSourceFiles(root, startPath)) {
+		const relative = relativePath(root, file);
+		if (/(?:^|\/)__test__(?:\/|$)/.test(relative)) {
+			continue;
+		}
 		const lineCount = countLines(readFileSync(file, "utf8"));
 		if (lineCount > MAX_FILE_LINES) {
 			diagnostics.push({

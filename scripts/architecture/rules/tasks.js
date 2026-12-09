@@ -29,7 +29,10 @@ export function checkTasks(root, startPath = "src") {
 
 	for (const file of getSourceFiles(root, startPath)) {
 		const relative = relativePath(root, file);
-		if (!TASK_FILE.test(relative)) {
+		if (
+			!TASK_FILE.test(relative) ||
+			/(?:^|\/)__test__(?:\/|$)/.test(relative)
+		) {
 			continue;
 		}
 
