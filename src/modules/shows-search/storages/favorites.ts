@@ -1,6 +1,5 @@
 import type { Show } from "~/backend/contract/entities";
-import { BaseStorage } from "~/libs/base-storage";
-import { observable } from "~/shared/decorators/observable";
+import { BaseStorage, observable } from "~/libs/base-storage";
 
 /** Данные избранного. Мутации — только присваиванием полей. */
 export class Favorites extends BaseStorage {

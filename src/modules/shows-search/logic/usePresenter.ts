@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { EmptyResultError } from "~/core/EmptyQueryRegistry";
 import { showError } from "~/libs/notifications";
-import { useDebounceSearch } from "~/shared/utils/useDebounceSearch";
 
 import { genreStorage } from "../storages/genres";
 import { searchStorage } from "../storages/shows";
+import { EmptyResultError } from "./EmptyQueryRegistry";
 import { changeGenreFilter } from "./tasks/change-genre-filter";
 import { changeSearchQuery } from "./tasks/change-search-query";
 import { changeShowsPage } from "./tasks/change-shows-page";
+import { useDebounceSearch } from "./useDebounceSearch";
 import { useFavoritesData } from "./useFavoritesData";
 
 export type SearchStatus = "idle" | "loading" | "success" | "error";

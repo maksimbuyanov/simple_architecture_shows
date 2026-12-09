@@ -1,4 +1,4 @@
-import type { ApiError } from "~/shared/api/errors";
+import type { ApiError } from "./errors";
 
 /** Результат вызова: данные или явная ошибка — без исключений наружу */
 export type BackendResult<T> =

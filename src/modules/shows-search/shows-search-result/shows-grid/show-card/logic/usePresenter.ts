@@ -4,10 +4,10 @@ import { notifyFavoriteToggle } from "~/modules/shows-search/logic/favorite-togg
 import { useShowCardVariant } from "~/modules/shows-search/logic/useShowCardVariant";
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
 import { toggleFavorite } from "~/modules/shows-search/tasks/toggle-favorite";
-import { stripHtml } from "~/shared/utils/html";
 import { userStorage } from "~/storages/user";
 
 import type { ShowCardProps } from "../types";
+import { stripHtml } from "./utils/stripHtml";
 
 export function usePresenter({ show }: ShowCardProps) {
 	const variant = useShowCardVariant();

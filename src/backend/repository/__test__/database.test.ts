@@ -1,0 +1,202 @@
+// @vitest-environment jsdom
+import "fake-indexeddb/auto";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import type { Show } from "~/backend/contract/entities";
+
+import { DB_NAME, DB_VERSION, migrateSchema } from "../database";
+
+const STORE_CACHE = "cache";
+const STORE_FAVORITES = "favorites";
+const STORE_FLAGS = "flags";
+const INDEX_EMAIL = "email";
+
+function makeShow(id: number): Show {
+	return {
+		id,
+		name: `Show ${id}`,
+		genres: ["Drama"],
+		summary: null,
+		image: null,
+		rating: { average: null },
+		premiered: null,
+		status: "Running",
+	};
+}
+
+function deleteDatabase(): Promise<void> {
+	return new Promise((resolve) => {
+		const request = indexedDB.deleteDatabase(DB_NAME);
+		request.onsuccess = () => resolve();
+		request.onerror = () => resolve();
+		request.onblocked = () => resolve();
+	});
+}
+
+type UpgradeHandler = (
+	db: IDBDatabase,
+	transaction: IDBTransaction,
+	oldVersion: number,
+) => void;
+
+let opened: IDBDatabase[] = [];
+
+/** Открывает БД в указанной версии, давая тесту создать «старую» схему */
+function openRaw(
+	version: number,
+	onUpgrade?: UpgradeHandler,
+): Promise<IDBDatabase> {
+	return new Promise((resolve, reject) => {
+		const request = indexedDB.open(DB_NAME, version);
+		if (onUpgrade) {
+			request.onupgradeneeded = (event) => {
+				const transaction = request.transaction;
+				if (!transaction) {
+					reject(new Error("Upgrade transaction is missing"));
+					return;
+				}
+				onUpgrade(request.result, transaction, event.oldVersion);
+			};
+		}
+		request.onsuccess = () => {
+			opened.push(request.result);
+			resolve(request.result);
+		};
+		request.onerror = () => reject(request.error);
+	});
+}
+
+/** Открывает БД актуальной версии, применяя боевую миграцию */
+function openMigrated(version = DB_VERSION): Promise<IDBDatabase> {
+	return openRaw(version, (db, transaction, oldVersion) =>
+		migrateSchema(db, oldVersion, transaction),
+	);
+}
+
+function putRecord(db: IDBDatabase, record: unknown): Promise<void> {
+	return new Promise((resolve, reject) => {
+		const transaction = db.transaction(STORE_FAVORITES, "readwrite");
+		transaction.objectStore(STORE_FAVORITES).put(record);
+		transaction.oncomplete = () => resolve();
+		transaction.onerror = () => reject(transaction.error);
+	});
+}
+
+function readIdsByEmail(db: IDBDatabase, email: string): Promise<number[]> {
+	return new Promise((resolve, reject) => {
+		const transaction = db.transaction(STORE_FAVORITES, "readonly");
+		const request = transaction
+			.objectStore(STORE_FAVORITES)
+			.index(INDEX_EMAIL)
+			.getAll(IDBKeyRange.only(email));
+		request.onsuccess = () =>
+			resolve((request.result as { id: number }[]).map((record) => record.id));
+		request.onerror = () => reject(request.error);
+	});
+}
+
+beforeEach(async () => {
+	await deleteDatabase();
+});
+
+afterEach(() => {
+	for (const db of opened) {
+		db.close();
+	}
+	opened = [];
+});
+
+describe("database — миграция схемы", () => {
+	it("v1 → актуальная: пересоздаёт глобальное favorites с индексом email", async () => {
+		const v1 = await openRaw(1, (db) => {
+			db.createObjectStore(STORE_FAVORITES, { keyPath: "id" });
+		});
+		await putRecord(v1, { id: 42, show: makeShow(42), addedAt: 1 });
+		v1.close();
+
+		const db = await openMigrated();
+		const store = db
+			.transaction(STORE_FAVORITES, "readonly")
+			.objectStore(STORE_FAVORITES);
+
+		expect(() => store.index(INDEX_EMAIL)).not.toThrow();
+		expect(store.keyPath).toEqual(["email", "id"]);
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([]);
+	});
+
+	it("v2 без индекса email → актуальная: добавляет индекс, сохраняя избранное", async () => {
+		const v2 = await openRaw(2, (db) => {
+			db.createObjectStore(STORE_FAVORITES, { keyPath: ["email", "id"] });
+		});
+		await putRecord(v2, {
+			email: "a@example.com",
+			id: 1,
+			show: makeShow(1),
+			addedAt: 1,
+		});
+		v2.close();
+
+		const db = await openMigrated();
+		const store = db
+			.transaction(STORE_FAVORITES, "readonly")
+			.objectStore(STORE_FAVORITES);
+
+		expect(() => store.index(INDEX_EMAIL)).not.toThrow();
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([1]);
+	});
+
+	it("v2 с индексом email → актуальная: не дублирует индекс и не теряет данные", async () => {
+		const v2 = await openRaw(2, (db) => {
+			const store = db.createObjectStore(STORE_FAVORITES, {
+				keyPath: ["email", "id"],
+			});
+			store.createIndex(INDEX_EMAIL, "email");
+		});
+		await putRecord(v2, {
+			email: "a@example.com",
+			id: 7,
+			show: makeShow(7),
+			addedAt: 1,
+		});
+		v2.close();
+
+		const db = await openMigrated();
+
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([7]);
+	});
+
+	it("v3 → актуальная: добавляет flags и сохраняет избранное", async () => {
+		const v3 = await openRaw(3, (db) => {
+			db.createObjectStore(STORE_CACHE, { keyPath: "key" });
+			const store = db.createObjectStore(STORE_FAVORITES, {
+				keyPath: ["email", "id"],
+			});
+			store.createIndex(INDEX_EMAIL, "email");
+		});
+		await putRecord(v3, {
+			email: "a@example.com",
+			id: 5,
+			show: makeShow(5),
+			addedAt: 1,
+		});
+		v3.close();
+
+		const db = await openMigrated();
+
+		expect(db.objectStoreNames.contains(STORE_FLAGS)).toBe(true);
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([5]);
+	});
+
+	it("свежая БД: создаёт cache, favorites с индексом email и flags", async () => {
+		const db = await openMigrated();
+
+		expect(db.objectStoreNames.contains(STORE_CACHE)).toBe(true);
+		expect(db.objectStoreNames.contains(STORE_FAVORITES)).toBe(true);
+		expect(db.objectStoreNames.contains(STORE_FLAGS)).toBe(true);
+		const store = db
+			.transaction(STORE_FAVORITES, "readonly")
+			.objectStore(STORE_FAVORITES);
+		expect(store.keyPath).toEqual(["email", "id"]);
+		expect(() => store.index(INDEX_EMAIL)).not.toThrow();
+	});
+});

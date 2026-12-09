@@ -1,6 +1,9 @@
 import type { User } from "~/backend/contract/entities";
-import { type BackendResult, backendClient } from "~/libs/backend-client";
-import { ApiError } from "~/shared/api/errors";
+import {
+	ApiError,
+	type BackendResult,
+	backendClient,
+} from "~/libs/backend-client";
 import { authSessionStorage, userStorage } from "~/storages/user";
 
 /**

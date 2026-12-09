@@ -1,5 +1,4 @@
-import { backendClient } from "../libs/backend-client";
-import { AuthError } from "../shared/api/errors";
+import { AuthError, backendClient } from "../libs/backend-client";
 import { authSessionStorage, userStorage } from "../storages/user";
 import { invalidateSession } from "./invalidate-session";
 

@@ -1,5 +1,4 @@
-import { BaseStorage } from "~/libs/base-storage";
-import { observable } from "~/shared/decorators/observable";
+import { BaseStorage, observable } from "~/libs/base-storage";
 
 export class Genres extends BaseStorage {
 	@observable

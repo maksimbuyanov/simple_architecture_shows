@@ -1,6 +1,5 @@
 import type { FeatureFlag } from "~/backend/contract/entities";
-import { BaseStorage } from "~/libs/base-storage";
-import { observable } from "~/shared/decorators/observable";
+import { BaseStorage, observable } from "~/libs/base-storage";
 
 /**
  * Флаги, известные клиенту: имя → флаг (текущее значение).

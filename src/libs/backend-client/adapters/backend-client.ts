@@ -19,8 +19,8 @@ import type {
 	CommandPayloadMap,
 } from "~/backend/contract/messages";
 import { BackendCommands } from "~/backend/contract/messages";
-import { ApiError, AuthError } from "~/shared/api/errors";
 
+import { ApiError, AuthError } from "../core/errors";
 import { type BackendResult, notifyUnauthorized } from "../core/transport";
 
 /**
