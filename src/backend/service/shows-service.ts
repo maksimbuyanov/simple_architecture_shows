@@ -105,7 +105,7 @@ export async function resolveShow(id: number): Promise<Show | null> {
 }
 
 async function loadSearch(query: string): Promise<Show[]> {
-	return cached(`tvmaze:search:${query.toLowerCase()}`, async () => {
+	return cached(`tvmaze:shows-by-name:${query.toLowerCase()}`, async () => {
 		const shows = await searchShows(query);
 		await indexShows(shows);
 		return shows;
@@ -120,7 +120,7 @@ async function loadShowsPage(page: number): Promise<Show[]> {
 	});
 }
 
-/** Поиск: TVmaze возвращает выдачу целиком — фильтруем и режем на страницы сами */
+/** Поиск: `/shows?q=` отдаёт совпадения целиком — фильтруем и режем на страницы сами */
 async function searchMode(
 	query: string,
 	genres: string[],

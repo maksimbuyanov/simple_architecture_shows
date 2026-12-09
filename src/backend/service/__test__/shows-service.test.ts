@@ -1,9 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Show } from "../contract/entities";
-import { getFreshPayload, setPayload } from "../repository/cache-repository";
-import { fetchShowsPage, searchShows } from "../tvmaze/client";
-import { getGenres, getShows } from "./shows-service";
+import type { Show } from "~/backend/contract/entities";
+import {
+	getFreshPayload,
+	setPayload,
+} from "~/backend/repository/cache-repository";
+import { fetchShowsPage, searchShows } from "~/backend/tvmaze/client";
+
+import { getGenres, getShows } from "../shows-service";
 
 vi.mock("~/backend/repository/cache-repository", () => ({
 	getFreshPayload: vi.fn(),
@@ -63,6 +67,20 @@ describe("getShows — режим поиска", () => {
 		expect(result.hasNext).toBe(true);
 	});
 
+	it("пагинирует всю выдачу /shows?q= по 12 в странице", async () => {
+		mockedSearch.mockResolvedValue(manyShows(230));
+
+		const first = await getShows({ query: "girls", page: 1, pageSize: 12 });
+		expect(first.items).toHaveLength(12);
+		expect(first.totalItems).toBe(230);
+		expect(first.totalPages).toBe(20);
+		expect(first.hasNext).toBe(true);
+
+		const last = await getShows({ query: "girls", page: 20, pageSize: 12 });
+		expect(last.items).toHaveLength(2);
+		expect(last.hasNext).toBe(false);
+	});
+
 	it("при свежем кеше не ходит в TVmaze", async () => {
 		const cached = [makeShow(1)];
 		mockedGetFresh.mockResolvedValue(cached);
@@ -79,11 +97,14 @@ describe("getShows — режим поиска", () => {
 
 		await getShows({ query: "Breaking Bad" });
 
-		expect(mockedGetFresh).toHaveBeenCalledWith("tvmaze:search:breaking bad");
+		expect(mockedGetFresh).toHaveBeenCalledWith(
+			"tvmaze:shows-by-name:breaking bad",
+		);
 		expect(mockedSearch).toHaveBeenCalledWith("Breaking Bad");
-		expect(mockedSet).toHaveBeenCalledWith("tvmaze:search:breaking bad", [
-			makeShow(1),
-		]);
+		expect(mockedSet).toHaveBeenCalledWith(
+			"tvmaze:shows-by-name:breaking bad",
+			[makeShow(1)],
+		);
 	});
 });
 

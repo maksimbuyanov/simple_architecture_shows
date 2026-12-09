@@ -10,8 +10,3 @@ export interface TvmazeShow {
 	premiered: string | null;
 	status: string;
 }
-
-export interface TvmazeSearchResult {
-	score: number;
-	show: TvmazeShow;
-}
