@@ -24,12 +24,11 @@ SPA на React 19 с архитектурой в духе VIPER для фрон�
 src/
   app/          — провайдеры, роутер, загрузки уровня приложения
   backend/      — «локальный backend» в Service Worker
-  core/         — инфраструктурные примитивы
   logic/        — общие кросс-фичевые хуки
   modules/      — страницы и фичи (shows-search, auth)
-  shared/       — общие утилиты и типы
   storages/     — супер-общие сторы (user)
   tasks/        — общие кросс-фичевые tasks
+  utils/        — общие инфраструктурные примитивы (request-guard)
 docs/
   architecture/ — переиспользуемые архитектурные правила
   project/      — документация домена, backend, авторизации
