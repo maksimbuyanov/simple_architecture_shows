@@ -1,7 +1,6 @@
-import { ListenerSyncExternalStorage } from "~/core/ListenerSyncExternalStorage";
-import { observable } from "~/shared/decorators/observable";
+import { BaseStorage, observable } from "~/libs/base-storage";
 
-export class Genres extends ListenerSyncExternalStorage {
+export class Genres extends BaseStorage {
 	@observable
 	accessor genres: Map<string, boolean> = new Map();
 	useGenres = this.createHook(() => this.genres);

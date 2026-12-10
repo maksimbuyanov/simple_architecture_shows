@@ -1,6 +1,6 @@
-import { notifications } from "@mantine/notifications";
 import { useEffect } from "react";
 
+import { showError } from "~/libs/notifications";
 import { userStorage } from "~/storages/user";
 
 import { clearFavorites } from "../tasks/clear-favorites";
@@ -27,11 +27,10 @@ export const useFavoritesData = () => {
 				return;
 			}
 
-			notifications.show({
-				color: "red",
-				title: "Не удалось загрузить список «Избранное»",
-				message: result.error.message,
-			});
+			showError(
+				"Не удалось загрузить список «Избранное»",
+				result.error.message,
+			);
 		});
 	}, [user]);
 };

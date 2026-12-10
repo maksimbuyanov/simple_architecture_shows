@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 import {
 	Button,
 	Center,
@@ -6,8 +8,7 @@ import {
 	Text,
 	TextInput,
 	Title,
-} from "@mantine/core";
-import { Link } from "react-router";
+} from "~/libs/ui";
 
 import { usePresenter } from "./logic/usePresenter";
 

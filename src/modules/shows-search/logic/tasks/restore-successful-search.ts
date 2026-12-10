@@ -1,5 +1,6 @@
-import { normalizeQuery } from "~/core/EmptyQueryRegistry";
 import { searchStorage } from "~/modules/shows-search/storages/shows";
+
+import { normalizeQuery } from "../EmptyQueryRegistry";
 
 /**
  * Вернуть экран к последнему поиску с непустой выдачей без запросов.

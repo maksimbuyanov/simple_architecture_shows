@@ -1,4 +1,4 @@
-import { ActionIcon, Card, Group, Image, Text, Title } from "@mantine/core";
+import { ActionIcon, Card, Group, Image, Text, Title } from "~/libs/ui";
 
 import { usePresenter } from "./logic/usePresenter";
 import type { FavoriteCardProps } from "./types";

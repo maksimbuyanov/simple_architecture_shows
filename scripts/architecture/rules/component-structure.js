@@ -22,6 +22,9 @@ export function checkComponentStructure(root, startPath = DEFAULT_START_PATH) {
 		if (relative === "src/main.tsx") {
 			continue;
 		}
+		if (/(?:^|\/)__test__(?:\/|$)/.test(relative)) {
+			continue;
+		}
 
 		if (path.basename(file) !== "index.tsx") {
 			diagnostics.push({

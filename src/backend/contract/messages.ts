@@ -1,6 +1,8 @@
 import type {
 	AddFavoriteParams,
 	DeleteFavoriteParams,
+	FeatureFlag,
+	FeatureFlagSetting,
 	GetGenresParams,
 	GetShowsParams,
 	LoginParams,
@@ -8,6 +10,7 @@ import type {
 	LogoutParams,
 	PaginatedResult,
 	RestoreParams,
+	SetFeatureFlagParams,
 	Show,
 	User,
 } from "./entities";
@@ -28,6 +31,9 @@ export const BackendCommands = {
 	login: "auth.login",
 	logout: "auth.logout",
 	restore: "auth.restore",
+	getFlags: "flags.list",
+	getFlagSettings: "flags.settings",
+	setFlag: "flags.set",
 } as const;
 
 export type BackendCommand =
@@ -42,6 +48,9 @@ export interface CommandPayloadMap {
 	"auth.login": { params: LoginParams; result: LoginResult };
 	"auth.logout": { params: LogoutParams; result: null };
 	"auth.restore": { params: RestoreParams; result: User };
+	"flags.list": { params: undefined; result: FeatureFlag[] };
+	"flags.settings": { params: undefined; result: FeatureFlagSetting[] };
+	"flags.set": { params: SetFeatureFlagParams; result: FeatureFlagSetting };
 }
 
 export interface BackendRequestMeta {

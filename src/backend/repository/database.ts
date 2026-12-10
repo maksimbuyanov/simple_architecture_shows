@@ -2,15 +2,17 @@
  * IndexedDB — «база данных» локального backend.
  * Схема спроектирована как будущие таблицы серверной БД:
  *   cache      — ключ запроса → данные + метка времени;
- *   favorites  — (email, id шоу) → данные шоу + дата добавления.
+ *   favorites  — (email, id шоу) → данные шоу + дата добавления;
+ *   flags      — имя флага → значения по аудиториям.
  * Доступ к хранилищу — только через репозитории этого слоя.
  */
 
 export const DB_NAME = "tv-shows-explorer";
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 export const STORE_CACHE = "cache";
 export const STORE_FAVORITES = "favorites";
+export const STORE_FLAGS = "flags";
 export const INDEX_FAVORITES_EMAIL = "email";
 
 let databasePromise: Promise<IDBDatabase> | null = null;
@@ -30,7 +32,8 @@ export function getDatabase(): Promise<IDBDatabase> {
  * - v1 → v2: избранное было глобальным (ключ — id шоу), пересоздаём его
  *   с ключом (email, id) и индексом по email;
  * - v2 → v3: в первой v2 не было индекса по email — добавляем его,
- *   сохраняя уже персональные записи.
+ *   сохраняя уже персональные записи;
+ * - v3 → v4: добавляем таблицу flags для значений по аудиториям.
  */
 export function migrateSchema(
 	db: IDBDatabase,
@@ -49,11 +52,17 @@ export function migrateSchema(
 			keyPath: ["email", "id"],
 		});
 		store.createIndex(INDEX_FAVORITES_EMAIL, "email");
-		return;
+	} else if (oldVersion < 3) {
+		ensureFavoritesEmailIndex(db, transaction);
 	}
 
-	if (oldVersion < 3) {
-		ensureFavoritesEmailIndex(db, transaction);
+	ensureFlagsStore(db);
+}
+
+/** Таблица flags: имя флага → значения по аудиториям */
+function ensureFlagsStore(db: IDBDatabase): void {
+	if (!db.objectStoreNames.contains(STORE_FLAGS)) {
+		db.createObjectStore(STORE_FLAGS, { keyPath: "name" });
 	}
 }
 

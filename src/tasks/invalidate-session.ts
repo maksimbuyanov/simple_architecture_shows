@@ -1,5 +1,4 @@
-import { removeStoredItem } from "../shared/storage/safe-local-storage";
-import { AUTH_SESSION_STORAGE_KEY, userStorage } from "../storages/user";
+import { authSessionStorage, userStorage } from "../storages/user";
 
 /**
  * Сессия недействительна: забываем её id и пользователя.
@@ -7,6 +6,6 @@ import { AUTH_SESSION_STORAGE_KEY, userStorage } from "../storages/user";
  * жизненным циклом (см. useFavoritesData в shows-search).
  */
 export const invalidateSession = (): void => {
-	removeStoredItem(AUTH_SESSION_STORAGE_KEY);
+	authSessionStorage.remove();
 	userStorage.user = null;
 };

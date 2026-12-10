@@ -11,6 +11,13 @@ test("folder-names: разрешает kebab-case на всех уровнях",
 	assert.deepEqual(checkFolderNames(root), []);
 });
 
+test("folder-names: разрешает папку __test__", (t) => {
+	const root = createProject(t);
+	writeFixture(root, "src/modules/my-feature/__test__/my-feature.test.ts");
+
+	assert.deepEqual(checkFolderNames(root), []);
+});
+
 test("folder-names: сообщает о каждой папке не в kebab-case", (t) => {
 	const root = createProject(t);
 	writeFixture(root, "src/modules/BadFeature/index.tsx");

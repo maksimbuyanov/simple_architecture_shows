@@ -1,4 +1,4 @@
-import { notifications } from "@mantine/notifications";
+import { showError, showSuccess } from "~/libs/notifications";
 
 import type { ToggleFavoriteResult } from "../tasks/toggle-favorite";
 
@@ -16,16 +16,9 @@ const MESSAGES = {
 /** UI-реакция на результат task: тосты — забота презентера, не бизнес-слоя */
 export const notifyFavoriteToggle = (result: ToggleFavoriteResult) => {
 	if (result.ok) {
-		notifications.show({
-			title: MESSAGES[result.action].success,
-			message: "",
-		});
+		showSuccess(MESSAGES[result.action].success);
 		return;
 	}
 
-	notifications.show({
-		color: "red",
-		title: MESSAGES[result.action].failure,
-		message: result.error.message,
-	});
+	showError(MESSAGES[result.action].failure, result.error.message);
 };

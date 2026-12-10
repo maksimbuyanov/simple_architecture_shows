@@ -1,4 +1,4 @@
-import { Container, Group, Stack, Text, Title } from "@mantine/core";
+import { Container, Group, Stack, Text, Title } from "~/libs/ui";
 
 import { FavoritesButton } from "./favorites-button";
 import { GenreChips } from "./genre-chips";

@@ -1,6 +1,6 @@
-import { notifications } from "@mantine/notifications";
 import { useState } from "react";
 
+import { showError } from "~/libs/notifications";
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
 import { userStorage } from "~/storages/user";
 
@@ -29,11 +29,10 @@ export const usePresenter = () => {
 					if (result.ok) {
 						return;
 					}
-					notifications.show({
-						color: "red",
-						title: "Не удалось загрузить список «Избранное»",
-						message: result.error.message,
-					});
+					showError(
+						"Не удалось загрузить список «Избранное»",
+						result.error.message,
+					);
 				})
 				.finally(() => setLoading(false));
 		},

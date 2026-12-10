@@ -72,3 +72,29 @@ export interface RestoreParams {
 export interface LogoutParams {
 	sessionId: string;
 }
+
+/** Значение фича-флага: строка, число или boolean */
+export type FeatureFlagValue = string | number | boolean;
+
+/** Аудитории, для которых можно задать значение флага */
+export const FEATURE_FLAG_GROUPS = ["authenticated", "guest"] as const;
+export type FeatureFlagGroup = (typeof FEATURE_FLAG_GROUPS)[number];
+
+/** Публичное состояние флага: только имя и значение для текущей группы */
+export interface FeatureFlag {
+	name: string;
+	value: FeatureFlagValue;
+}
+
+/** Настройка флага для админки: опции и значения по группам */
+export interface FeatureFlagSetting {
+	name: string;
+	options: readonly FeatureFlagValue[];
+	values: Record<FeatureFlagGroup, FeatureFlagValue>;
+}
+
+export interface SetFeatureFlagParams {
+	name: string;
+	value: FeatureFlagValue;
+	group: FeatureFlagGroup;
+}

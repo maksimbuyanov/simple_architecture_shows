@@ -32,11 +32,11 @@ export const DEFAULT_CONFIG = Object.freeze({
 	 * принятые в проекте общие слои для документации и будущих проверок.
 	 */
 	sharedLayers: [
-		"src/shared",
-		"src/core",
+		"src/utils",
 		"src/storages",
 		"src/logic",
 		"src/tasks",
+		"src/libs",
 	],
 });
 
@@ -173,7 +173,9 @@ function checkComponentBoundary(
 
 	const targetParent = path.dirname(targetRoot);
 	const isSibling = path.dirname(sourceRoot) === targetParent;
-	const parentIsComponent = existsSync(path.join(targetParent, config.indexFile));
+	const parentIsComponent = existsSync(
+		path.join(targetParent, config.indexFile),
+	);
 
 	if (
 		(isSibling || !parentIsComponent) &&
@@ -214,7 +216,7 @@ export function checkModuleIsolation(
 				diagnostics.push({
 					file: relativePath(root, file),
 					line: getLine(sourceFile, reference.node),
-					message: `Модуль «${sourceModule}» импортирует «${targetModule}» из соседнего модуля. Общее выносите в shared/core/storages, композицию — в app.`,
+					message: `Модуль «${sourceModule}» импортирует «${targetModule}» из соседнего модуля. Общее выносите в utils/storages, композицию — в app.`,
 				});
 				continue;
 			}

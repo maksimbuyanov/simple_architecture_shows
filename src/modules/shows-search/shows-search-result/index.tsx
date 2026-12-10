@@ -1,4 +1,4 @@
-import { Alert, Center, Loader, Pagination, Text } from "@mantine/core";
+import { Alert, Center, Loader, Pagination, Text } from "~/libs/ui";
 
 import { usePresenter } from "./logic/usePresenter";
 import { ShowsGrid } from "./shows-grid";

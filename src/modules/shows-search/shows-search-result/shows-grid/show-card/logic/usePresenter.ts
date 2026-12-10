@@ -1,14 +1,16 @@
 import { useState } from "react";
 
 import { notifyFavoriteToggle } from "~/modules/shows-search/logic/favorite-toggle-notification";
+import { useShowCardVariant } from "~/modules/shows-search/logic/useShowCardVariant";
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
 import { toggleFavorite } from "~/modules/shows-search/tasks/toggle-favorite";
-import { stripHtml } from "~/shared/utils/html";
 import { userStorage } from "~/storages/user";
 
 import type { ShowCardProps } from "../types";
+import { stripHtml } from "./utils/stripHtml";
 
 export function usePresenter({ show }: ShowCardProps) {
+	const variant = useShowCardVariant();
 	const canToggleFavorite = Boolean(userStorage.useUser());
 	const favoriteIds = favoriteStorage.useIds();
 	const [isPending, setIsPending] = useState(false);
@@ -28,6 +30,7 @@ export function usePresenter({ show }: ShowCardProps) {
 	};
 
 	return {
+		variant,
 		name: show.name,
 		image: show.image?.medium,
 		rating: show.rating.average,

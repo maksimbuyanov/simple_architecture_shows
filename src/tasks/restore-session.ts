@@ -1,7 +1,5 @@
-import { backendClient } from "../shared/api/backend-client";
-import { AuthError } from "../shared/api/errors";
-import { getStoredItem } from "../shared/storage/safe-local-storage";
-import { AUTH_SESSION_STORAGE_KEY, userStorage } from "../storages/user";
+import { AuthError, backendClient } from "../libs/backend-client";
+import { authSessionStorage, userStorage } from "../storages/user";
 import { invalidateSession } from "./invalidate-session";
 
 /**
@@ -10,7 +8,7 @@ import { invalidateSession } from "./invalidate-session";
  * Временная ошибка (INTERNAL/недоступность SW) — сессию сохраняем, остаёмся гостем.
  */
 export const restoreSession = async (): Promise<void> => {
-	const sessionId = getStoredItem(AUTH_SESSION_STORAGE_KEY);
+	const sessionId = authSessionStorage.get();
 	if (!sessionId) {
 		return;
 	}

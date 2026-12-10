@@ -1,6 +1,6 @@
-import { normalizeQuery } from "~/core/EmptyQueryRegistry";
 import { searchStorage } from "~/modules/shows-search/storages/shows";
 
+import { normalizeQuery } from "../EmptyQueryRegistry";
 import { fetchGenres } from "./fetch-genres";
 import { rememberSuccessfulSearch } from "./remember-successful-search";
 import { replaceGenres } from "./replace-genres";

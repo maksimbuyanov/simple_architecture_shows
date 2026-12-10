@@ -1,20 +1,20 @@
-import { notifications } from "@mantine/notifications";
 import { useCallback, useEffect, useState } from "react";
 
-import { EmptyResultError } from "~/core/EmptyQueryRegistry";
-import { useDebounceSearch } from "~/shared/utils/useDebounceSearch";
+import { showError } from "~/libs/notifications";
 
 import { genreStorage } from "../storages/genres";
 import { searchStorage } from "../storages/shows";
+import { EmptyResultError } from "./EmptyQueryRegistry";
 import { changeGenreFilter } from "./tasks/change-genre-filter";
 import { changeSearchQuery } from "./tasks/change-search-query";
 import { changeShowsPage } from "./tasks/change-shows-page";
+import { useDebounceSearch } from "./useDebounceSearch";
 import { useFavoritesData } from "./useFavoritesData";
 
 export type SearchStatus = "idle" | "loading" | "success" | "error";
 
 const notifySearchError = (title: string, message: string) => {
-	notifications.show({ color: "red", title, message });
+	showError(title, message);
 };
 
 export const usePresenter = () => {

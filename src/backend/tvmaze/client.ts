@@ -1,5 +1,5 @@
 import type { Show } from "../contract/entities";
-import type { TvmazeSearchResult, TvmazeShow } from "./types";
+import type { TvmazeShow } from "./types";
 
 /**
  * Клиент TVmaze API — единственная точка выхода наружу.
@@ -35,12 +35,15 @@ export async function fetchShowsPage(page: number): Promise<Show[]> {
 	return data.map(mapShow);
 }
 
-/** Поиск шоу по строке (выдача целиком, без пагинации на стороне TVmaze) */
+/**
+ * Поиск шоу по названию через индекс каталога.
+ * `/shows?q=` отдаёт совпадения целиком; на страницы по 12 их режет Service Worker.
+ */
 export async function searchShows(query: string): Promise<Show[]> {
-	const data = await request<TvmazeSearchResult[]>(
-		`/search/shows?q=${encodeURIComponent(query)}`,
+	const data = await request<TvmazeShow[]>(
+		`/shows?q=${encodeURIComponent(query)}`,
 	);
-	return data.map((item) => mapShow(item.show));
+	return data.map(mapShow);
 }
 
 /** Одно шоу по id */
