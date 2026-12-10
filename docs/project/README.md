@@ -10,7 +10,6 @@ Worker; UI не знает, кто реализует контракт.
 ## Что где
 
 - [backend.md](./backend.md) — Service Worker, контракт команд, IndexedDB, авторизация и хранение избранного.
-- [known-issues.md](./known-issues.md) — известные проблемы и заготовки для дальнейшего анализа.
 - [../lessons/lesson_3/README.md](../lessons/lesson_3/README.md) — заметки к третьему уроку.
 
 ## Модули
