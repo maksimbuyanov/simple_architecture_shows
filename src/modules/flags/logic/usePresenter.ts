@@ -13,10 +13,10 @@ import {
 	collectChanges,
 	formatSaveFailures,
 	toFlagViewModels,
-	updateDraft,
 } from "./settings";
 import { loadFlagSettings } from "./tasks/load-flag-settings";
 import { saveFlagSettings } from "./tasks/save-flag-settings";
+import { updateDraft } from "./tasks/update-draft";
 import { FLAG_GROUPS } from "./types";
 
 export const usePresenter = () => {
