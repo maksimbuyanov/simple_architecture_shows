@@ -11,6 +11,8 @@ export const ADMIN_EMAIL = "administra@tor.ru";
 
 /** Имена флагов, которые нужны и backend, и клиенту */
 export const SHOWS_CARD_STYLE_FLAG = "shows.cardStyle";
+/** Оптимистичное обновление избранного: отметить сразу, запрос — в фоне */
+export const SHOWS_FAVORITES_OPTIMISTIC_FLAG = "shows.favoritesOptimistic";
 /** Вычисляемый флаг идентичности: true только у bootstrap-админа */
 export const IS_ADMIN_FLAG = "admin.isAdmin";
 
