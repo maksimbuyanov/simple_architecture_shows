@@ -8,7 +8,7 @@ test("import-groups: разрешает порядок внешние → ~ → 
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/demo/index.tsx",
+		"src/pages/demo/index.tsx",
 		`import { useEffect } from "react";
 import { Button } from "@mantine/core";
 
@@ -24,7 +24,7 @@ test("import-groups: требует пустую строку между гру�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/demo/index.tsx",
+		"src/pages/demo/index.tsx",
 		`import { useEffect } from "react";
 import { helper } from "~/shared/helper";
 
@@ -42,7 +42,7 @@ test("import-groups: запрещает больше одной пустой с�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/demo/index.tsx",
+		"src/pages/demo/index.tsx",
 		`import { useEffect } from "react";
 
 
@@ -59,7 +59,7 @@ test("import-groups: запрещает пустые строки внутри �
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/demo/index.tsx",
+		"src/pages/demo/index.tsx",
 		`import { useEffect } from "react";
 
 import { useState } from "react";`,
@@ -75,7 +75,7 @@ test("import-groups: требует порядок групп", (t) => {
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/demo/index.tsx",
+		"src/pages/demo/index.tsx",
 		`import { local } from "./local";
 
 import { helper } from "~/shared/helper";`,
@@ -91,7 +91,7 @@ test("import-groups: корректно считает строки многос
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/demo/index.tsx",
+		"src/pages/demo/index.tsx",
 		`import {
 	useEffect,
 } from "react";
@@ -106,18 +106,18 @@ test("import-groups: проверяет конкретный файл и игн�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/demo/index.tsx",
+		"src/pages/demo/index.tsx",
 		`import { useEffect } from "react";
 import { helper } from "~/shared/helper";`,
 	);
 	writeFixture(
 		root,
-		"src/modules/demo/broken.ts",
+		"src/pages/demo/broken.ts",
 		`import { useEffect } from "react";
 import { helper } from "~/shared/helper";`,
 	);
-	writeFixture(root, "src/modules/demo/index.css", "@import './theme.css';");
+	writeFixture(root, "src/pages/demo/index.css", "@import './theme.css';");
 
-	assert.equal(checkImportGroups(root, "src/modules/demo/index.tsx").length, 1);
+	assert.equal(checkImportGroups(root, "src/pages/demo/index.tsx").length, 1);
 	assert.equal(checkImportGroups(root).length, 2);
 });

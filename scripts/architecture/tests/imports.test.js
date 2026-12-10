@@ -8,7 +8,7 @@ test("imports: разрешает пакеты и локальные импор�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/my-component/index.tsx",
+		"src/pages/my-component/index.tsx",
 		`import "@mantine/core/styles.css";
 import { helper } from "~/shared/utils/helper";
 import { Child } from "./child-component";
@@ -22,7 +22,7 @@ test("imports: запрещает расширения и явный index в л
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/my-component/index.tsx",
+		"src/pages/my-component/index.tsx",
 		`import type { Props } from "./types.ts";
 import { Child } from "./child/index";
 export { config } from "~/shared/config.json";
@@ -43,12 +43,12 @@ test("imports: проверяет require и игнорирует CSS-файлы
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/legacy.ts",
+		"src/pages/legacy.ts",
 		'const child = require("./child/index");',
 	);
-	writeFixture(root, "src/modules/index.css", '@import "./theme.css";');
+	writeFixture(root, "src/pages/index.css", '@import "./theme.css";');
 
 	const diagnostics = checkImports(root);
 	assert.equal(diagnostics.length, 1);
-	assert.equal(diagnostics[0].file, "src/modules/legacy.ts");
+	assert.equal(diagnostics[0].file, "src/pages/legacy.ts");
 });

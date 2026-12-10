@@ -1,0 +1,65 @@
+// @vitest-environment jsdom
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { makeShow } from "~/pages/shows-search/logic/__test__/test-fixtures";
+import { notifyFavoriteToggle } from "~/pages/shows-search/logic/favorite-toggle-notification";
+import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
+import { toggleFavorite } from "~/pages/shows-search/tasks/toggle-favorite";
+import { userStorage } from "~/storages/user";
+
+import { usePresenter } from "../usePresenter";
+
+vi.mock("~/pages/shows-search/tasks/toggle-favorite", () => ({
+	toggleFavorite: vi.fn(),
+}));
+vi.mock("~/pages/shows-search/logic/favorite-toggle-notification", () => ({
+	notifyFavoriteToggle: vi.fn(),
+}));
+
+const mockedToggleFavorite = vi.mocked(toggleFavorite);
+const mockedNotify = vi.mocked(notifyFavoriteToggle);
+
+const show = makeShow(1);
+
+function deferred<T>() {
+	let resolve!: (value: T) => void;
+	const promise = new Promise<T>((res) => {
+		resolve = res;
+	});
+	return { promise, resolve };
+}
+
+beforeEach(() => {
+	vi.clearAllMocks();
+	userStorage.user = { email: "user@example.com" };
+	favoriteStorage.ids = new Set([1]);
+	mockedToggleFavorite.mockResolvedValue({ ok: true, action: "add" });
+});
+
+describe("show card presenter", () => {
+	it("для гостя запрещает управлять избранным", () => {
+		userStorage.user = null;
+
+		const { result } = renderHook(() => usePresenter({ show }));
+
+		expect(result.current.canToggleFavorite).toBe(false);
+		expect(result.current.isFavorite).toBe(false);
+	});
+
+	it("держит isPending, пока переключение не завершится", async () => {
+		const toggle = deferred<Awaited<ReturnType<typeof toggleFavorite>>>();
+		mockedToggleFavorite.mockReturnValue(toggle.promise);
+
+		const { result } = renderHook(() => usePresenter({ show }));
+
+		act(() => {
+			result.current.onToggle();
+		});
+		expect(result.current.isPending).toBe(true);
+
+		toggle.resolve({ ok: true, action: "add" });
+		await waitFor(() => expect(result.current.isPending).toBe(false));
+		expect(mockedNotify).toHaveBeenCalledWith({ ok: true, action: "add" });
+	});
+});

@@ -8,7 +8,7 @@ test("parser: разбирает декораторы и accessor", (t) => {
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/search/storages/state.ts",
+		"src/pages/search/storages/state.ts",
 		`function observable(value: unknown) {
 	return value;
 }

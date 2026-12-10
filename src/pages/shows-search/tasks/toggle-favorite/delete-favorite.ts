@@ -1,0 +1,22 @@
+import { backendClient } from "~/libs/backend-client";
+import { fakeWaiter } from "~/libs/fake-waiter";
+import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
+
+import type { ToggleFavoriteResult } from "./types";
+
+/** Убрать шоу из избранного: оптимистично, с откатом при ошибке */
+export const deleteFavorite = async (
+	id: number,
+): Promise<ToggleFavoriteResult> => {
+	favoriteStorage.ids = new Set(
+		[...favoriteStorage.ids].filter((favoriteId) => favoriteId !== id),
+	);
+	const result = await fakeWaiter(backendClient.deleteFavorite(id), 500);
+
+	if (!result.ok) {
+		favoriteStorage.ids = new Set(favoriteStorage.ids).add(id);
+		return { ok: false, action: "remove", error: result.error };
+	}
+
+	return { ok: true, action: "remove" };
+};
