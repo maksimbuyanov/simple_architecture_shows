@@ -104,6 +104,25 @@ test("child-internals: запрещает alias-импорт во внутрен
 	assert.match(diagnostics[0].message, /дочернего компонента/);
 });
 
+test("child-internals: проверяет источники вне компонентов", (t) => {
+	const root = createProject(t);
+	writeDemoPage(root);
+	writeFixture(
+		root,
+		"src/app/App.tsx",
+		`import { helper } from "~/pages/demo/components/child/logic/helper";
+import { Child } from "~/pages/demo/components/child";
+import { save } from "~/pages/demo/tasks/save";`,
+	);
+
+	const diagnostics = checkChildInternals(root);
+
+	assert.deepEqual(
+		diagnostics.map((diagnostic) => diagnostic.line),
+		[1],
+	);
+});
+
 test("child-internals: принимает настраиваемое имя index-файла", (t) => {
 	const root = createProject(t);
 	writeFixture(root, "src/pages/demo/index.js");

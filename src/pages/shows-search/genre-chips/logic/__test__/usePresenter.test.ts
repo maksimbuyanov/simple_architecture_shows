@@ -82,7 +82,7 @@ describe("genre chips presenter", () => {
 		expect(searchStorage.status).toBe("success");
 	});
 
-	it("устаревший ответ не гасит loading более нового запроса", async () => {
+	it("устаревший ответ не сбрасывает статус", async () => {
 		genreStorage.genres = new Map([["Drama", false]]);
 		genreStorage.ready = true;
 		mockedFilter.mockResolvedValue({ ok: true, stale: true });

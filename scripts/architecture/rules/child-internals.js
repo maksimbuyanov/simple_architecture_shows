@@ -107,6 +107,35 @@ function findChildRoot(sourceRoot, target, config) {
 	return null;
 }
 
+function findTopmostComponentRoot(startDirectory, root, config) {
+	let directory = startDirectory;
+	let topmost = null;
+
+	while (isInside(root, directory)) {
+		if (existsSync(path.join(directory, config.indexFile))) {
+			topmost = directory;
+		}
+		const parent = path.dirname(directory);
+		if (parent === directory) {
+			break;
+		}
+		directory = parent;
+	}
+
+	return topmost;
+}
+
+function findBoundaryRoot(sourceRoot, target, root, config) {
+	const anchorRoot =
+		sourceRoot ??
+		findTopmostComponentRoot(
+			isDirectory(target) ? target : path.dirname(target),
+			root,
+			config,
+		);
+	return anchorRoot ? findChildRoot(anchorRoot, target, config) : null;
+}
+
 function isPublicEntry(target, childRoot, config) {
 	return (
 		target === childRoot ||
@@ -128,10 +157,6 @@ export function checkChildInternals(
 		}
 
 		const sourceRoot = findComponentRoot(path.dirname(file), root, config);
-		if (!sourceRoot) {
-			continue;
-		}
-
 		const sourceFile = parseSourceFile(file);
 
 		for (const reference of getModuleReferences(sourceFile)) {
@@ -140,8 +165,8 @@ export function checkChildInternals(
 			}
 
 			const target = resolveTarget(root, file, reference.specifier, config);
-			const childRoot = findChildRoot(sourceRoot, target, config);
-			if (!childRoot || isPublicEntry(target, childRoot, config)) {
+			const boundaryRoot = findBoundaryRoot(sourceRoot, target, root, config);
+			if (!boundaryRoot || isPublicEntry(target, boundaryRoot, config)) {
 				continue;
 			}
 
@@ -150,7 +175,7 @@ export function checkChildInternals(
 				line: getLine(sourceFile, reference.node),
 				message: `Импорт заходит во внутренности дочернего компонента «${relativePath(
 					root,
-					childRoot,
+					boundaryRoot,
 				)}». Разрешён только его публичный ${config.indexFile}.`,
 			});
 		}
