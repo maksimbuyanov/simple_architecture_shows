@@ -17,14 +17,18 @@ import {
 export const DEFAULT_CONFIG = Object.freeze({
 	/** Имя файла-входа компонента. */
 	indexFile: "index.tsx",
+	/** Префикс алиаса для абсолютных импортов. */
+	aliasPrefix: "~/",
 });
 
-function isRelativeSpecifier(specifier) {
+function isLocalSpecifier(specifier, config) {
 	return (
 		specifier === "." ||
 		specifier === ".." ||
+		specifier === "~" ||
 		specifier.startsWith("./") ||
-		specifier.startsWith("../")
+		specifier.startsWith("../") ||
+		specifier.startsWith(config.aliasPrefix)
 	);
 }
 
@@ -32,8 +36,18 @@ function cleanSpecifier(specifier) {
 	return specifier.split(/[?#]/, 1)[0];
 }
 
-function resolveTarget(file, specifier) {
-	return path.resolve(path.dirname(file), cleanSpecifier(specifier));
+function resolveTarget(root, file, specifier, config) {
+	const clean = cleanSpecifier(specifier);
+	if (clean === "~") {
+		return path.join(root, "src");
+	}
+	if (clean.startsWith(config.aliasPrefix)) {
+		return path.resolve(
+			path.join(root, "src"),
+			clean.slice(config.aliasPrefix.length),
+		);
+	}
+	return path.resolve(path.dirname(file), clean);
 }
 
 function isDirectory(target) {
@@ -121,11 +135,11 @@ export function checkChildInternals(
 		const sourceFile = parseSourceFile(file);
 
 		for (const reference of getModuleReferences(sourceFile)) {
-			if (!isRelativeSpecifier(reference.specifier)) {
+			if (!isLocalSpecifier(reference.specifier, config)) {
 				continue;
 			}
 
-			const target = resolveTarget(file, reference.specifier);
+			const target = resolveTarget(root, file, reference.specifier, config);
 			const childRoot = findChildRoot(sourceRoot, target, config);
 			if (!childRoot || isPublicEntry(target, childRoot, config)) {
 				continue;

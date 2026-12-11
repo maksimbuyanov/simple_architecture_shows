@@ -89,7 +89,7 @@ import { publicApi } from "../components/grandchild";`,
 	);
 });
 
-test("child-internals: не проверяет alias-импорты", (t) => {
+test("child-internals: запрещает alias-импорт во внутренности дочернего компонента", (t) => {
 	const root = createProject(t);
 	writeDemoPage(root);
 	writeFixture(
@@ -98,7 +98,10 @@ test("child-internals: не проверяет alias-импорты", (t) => {
 		`import { helper } from "~/pages/demo/components/child/logic/helper";`,
 	);
 
-	assert.deepEqual(checkChildInternals(root), []);
+	const diagnostics = checkChildInternals(root);
+
+	assert.equal(diagnostics.length, 1);
+	assert.match(diagnostics[0].message, /дочернего компонента/);
 });
 
 test("child-internals: принимает настраиваемое имя index-файла", (t) => {
