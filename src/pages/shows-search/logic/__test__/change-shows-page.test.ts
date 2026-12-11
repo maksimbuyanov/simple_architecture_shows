@@ -1,15 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
+import { searchShows } from "~/pages/shows-search/tasks/search-shows";
 
-import { changeGenreFilter } from "../tasks/change-genre-filter";
 import { changeSearchQuery } from "../tasks/change-search-query";
 import { changeShowsPage } from "../tasks/change-shows-page";
 import { fetchGenres } from "../tasks/fetch-genres";
-import { searchShows } from "../tasks/search-shows";
 import { makePage, makeShow, resetStores } from "./test-fixtures";
 
-vi.mock("../tasks/search-shows", () => ({ searchShows: vi.fn() }));
+vi.mock("~/pages/shows-search/tasks/search-shows", () => ({
+	searchShows: vi.fn(),
+}));
 vi.mock("../tasks/fetch-genres", () => ({ fetchGenres: vi.fn() }));
 
 const mockedSearch = vi.mocked(searchShows);
@@ -25,14 +27,14 @@ beforeEach(() => {
 describe("changeShowsPage", () => {
 	it("передаёт текущий фильтр и обновляет снимок", async () => {
 		await changeSearchQuery("dark");
-		await changeGenreFilter("Drama", true, true);
+		genreStorage.genres = new Map([["Drama", true]]);
 		mockedSearch.mockClear();
 		mockedSearch.mockResolvedValueOnce({
 			ok: true,
 			data: makePage([makeShow(3)], 2),
 		});
 
-		const result = await changeShowsPage(2, true);
+		const result = await changeShowsPage(2);
 
 		expect(result).toEqual({ ok: true });
 		expect(mockedSearch).toHaveBeenCalledWith("dark", ["Drama"], 2);
@@ -42,7 +44,7 @@ describe("changeShowsPage", () => {
 
 	it("в каталоге не применяет скрытый жанровый фильтр", async () => {
 		await changeSearchQuery("dark");
-		await changeGenreFilter("Drama", true, true);
+		genreStorage.genres = new Map([["Drama", true]]);
 		await changeSearchQuery("");
 		mockedSearch.mockClear();
 		mockedSearch.mockResolvedValueOnce({
@@ -50,7 +52,7 @@ describe("changeShowsPage", () => {
 			data: makePage([makeShow(4)], 2),
 		});
 
-		await changeShowsPage(2, false);
+		await changeShowsPage(2);
 
 		expect(mockedSearch).toHaveBeenCalledWith("", [], 2);
 	});

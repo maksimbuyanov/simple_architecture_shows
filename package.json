@@ -13,6 +13,7 @@
 		"lint:arch": "node scripts/architecture/check.js",
 		"lint:arch:folders": "node scripts/architecture/rules/folder-names.js",
 		"lint:arch:components": "node scripts/architecture/rules/component-structure.js",
+		"lint:arch:child-internals": "node scripts/architecture/rules/child-internals.js",
 		"lint:arch:file-length": "node scripts/architecture/rules/file-length.js",
 		"lint:arch:presenter": "node scripts/architecture/rules/presenter.js",
 		"lint:arch:presenter-handlers": "node scripts/architecture/rules/presenter-handlers.js",

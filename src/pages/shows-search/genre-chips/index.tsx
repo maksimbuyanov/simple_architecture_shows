@@ -1,10 +1,9 @@
 import { Chip, Group } from "~/libs/ui";
 
-import { presenter } from "./logic/presenter";
-import type { GenreChipsProps } from "./types";
+import { usePresenter } from "./logic/usePresenter";
 
-export function GenreChips({ genres, onSelect, onAll }: GenreChipsProps) {
-	const { isEmpty, isSelectedAll, chips } = presenter({ genres, onSelect });
+export function GenreChips() {
+	const { isEmpty, isSelectedAll, chips, onAll } = usePresenter();
 
 	if (isEmpty) {
 		return null;

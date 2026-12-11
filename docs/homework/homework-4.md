@@ -303,6 +303,7 @@ setFlag(params: SetFeatureFlagParams): Promise<BackendResult<FeatureFlagSetting>
 
 - [ ] **Проверить `src/shared` на полное удаление.** Разобрать содержимое (`utils/html`, `utils/useDebounceSearch`, `decorators/observable`, `api/errors`) и решить, можно ли разнести его по существующим слоям (`libs`, `core`, `storages`, `app`/`logic`/`tasks`) и удалить папку совсем. Зафиксировать, что не имеет «дома» в текущих слоях, и не ухудшит ли перенос читаемость/границы.
 - [ ] **Разобрать `src/core`.** Проверить, стоит ли разносить `core` (`EmptyQueryRegistry`, `RequestGuard`, возможно `PaginatedResult`-утилиты) по имеющимся слоям или оставить `core` как инфраструктурные примитивы вне слоёв. Зафиксировать критерий: что считается `core`, а что — `libs`/`shared`/`tasks`.
+- [ ] **Проверить необходимость `searchRequestGuard`.** Оценить, можно ли отказаться от общего guard'а поиска (например, в пользу request id или `AbortSignal` на уровне транспорта) и убрать ручную синхронизацию поиска, пагинации и жанров. Сейчас он лежит в `src/pages/shows-search/search-request-guard.ts`.
 - [ ] **Переименовать `src/modules` → `src/pages`.** Оценить, насколько имя `pages` точнее отражает смысл (страницы/фичи), обновить импорты, конфиг `module-isolation`, архитектурные проверки, документацию и `AGENTS.md`; решить, остаётся ли термин «модуль» концепцией или тоже переименовывается.
 
 :rocket: Enjoy! Да прибудет с вами сила! :fire:

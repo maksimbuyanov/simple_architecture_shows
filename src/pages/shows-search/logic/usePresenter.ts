@@ -1,17 +1,13 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 
 import { showError } from "~/libs/notifications";
 
-import { genreStorage } from "../storages/genres";
 import { searchStorage } from "../storages/shows";
 import { EmptyResultError } from "./EmptyQueryRegistry";
-import { changeGenreFilter } from "./tasks/change-genre-filter";
 import { changeSearchQuery } from "./tasks/change-search-query";
 import { changeShowsPage } from "./tasks/change-shows-page";
 import { useDebounceSearch } from "./useDebounceSearch";
 import { useFavoritesData } from "./useFavoritesData";
-
-export type SearchStatus = "idle" | "loading" | "success" | "error";
 
 const notifySearchError = (title: string, message: string) => {
 	showError(title, message);
@@ -21,16 +17,13 @@ export const usePresenter = () => {
 	useFavoritesData();
 
 	const result = searchStorage.useResult();
-	const genres = genreStorage.useGenres();
-	const [status, setStatus] = useState<SearchStatus>("idle");
-	const [genresReady, setGenresReady] = useState(false);
 
 	const runSearch = useCallback(async (value: string, signal?: AbortSignal) => {
-		setStatus("loading");
+		searchStorage.status = "loading";
 		const actionResult = await changeSearchQuery(value, signal);
 		if (!actionResult.ok) {
-			setGenresReady(false);
-			setStatus(actionResult.stage === "genres" ? "success" : "error");
+			searchStorage.status =
+				actionResult.stage === "genres" ? "success" : "error";
 			notifySearchError(
 				actionResult.stage === "genres"
 					? "Не удалось загрузить жанры"
@@ -44,8 +37,7 @@ export const usePresenter = () => {
 			return;
 		}
 
-		setStatus("success");
-		setGenresReady(value.trim().length > 0 && genreStorage.genres.size > 0);
+		searchStorage.status = "success";
 		if (actionResult.empty) {
 			throw new EmptyResultError();
 		}
@@ -59,10 +51,10 @@ export const usePresenter = () => {
 	const { searchInput, onChangeSearchInput } = useDebounceSearch(runSearch);
 
 	const onPageChange = async (page: number) => {
-		setStatus("loading");
-		const actionResult = await changeShowsPage(page, genresReady);
+		searchStorage.status = "loading";
+		const actionResult = await changeShowsPage(page);
 		if (!actionResult.ok) {
-			setStatus(result ? "success" : "error");
+			searchStorage.status = searchStorage.result ? "success" : "error";
 			notifySearchError(
 				"Не удалось загрузить фильмы",
 				actionResult.error.message,
@@ -72,42 +64,13 @@ export const usePresenter = () => {
 		if (actionResult.stale) {
 			return;
 		}
-		setStatus("success");
-	};
-
-	const runGenreFilter = async (genre: string | null, checked: boolean) => {
-		setStatus("loading");
-		const actionResult = await changeGenreFilter(genre, checked, genresReady);
-		if (!actionResult.ok) {
-			setStatus("success");
-			notifySearchError(
-				"Не удалось загрузить фильмы",
-				actionResult.error.message,
-			);
-			return;
-		}
-		if (actionResult.stale) {
-			return;
-		}
-		setStatus("success");
-	};
-
-	const onUpdateGenreMap = (genre: string, state: boolean) => {
-		void runGenreFilter(genre, state);
-	};
-
-	const onResetGenreFilter = () => {
-		void runGenreFilter(null, false);
+		searchStorage.status = "success";
 	};
 
 	return {
 		searchInput,
-		status,
 		pageResult: result,
-		genreMap: genresReady ? genres : new Map<string, boolean>(),
 		onChangeSearchInput,
-		onUpdateGenreMap,
-		onResetGenreFilter,
 		onPageChange,
 	};
 };

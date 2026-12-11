@@ -5,6 +5,11 @@ export class Genres extends BaseStorage {
 	accessor genres: Map<string, boolean> = new Map();
 	useGenres = this.createHook(() => this.genres);
 
+	/** Жанры текущего запроса загружены — фильтр можно показывать и применять */
+	@observable
+	accessor ready = false;
+	useReady = this.createHook(() => this.ready);
+
 	get selected() {
 		return [...this.genres.entries()]
 			.filter(([, selected]) => selected)

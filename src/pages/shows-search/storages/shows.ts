@@ -1,6 +1,8 @@
 import type { PaginatedResult, Show } from "~/backend/contract/entities";
 import { BaseStorage, observable } from "~/libs/base-storage";
 
+export type SearchStatus = "idle" | "loading" | "success" | "error";
+
 export interface SuccessfulSearch {
 	query: string;
 	queryKey: string;
@@ -8,8 +10,8 @@ export interface SuccessfulSearch {
 }
 
 /**
- * Данные поиска, общие для задач и презентера. Без логики загрузки:
- * статусы, запросы и защита от гонок живут в tasks и презентере.
+ * Данные и состояние поиска, общие для страницы, строки поиска и выдачи.
+ * Запросы и защита от гонок живут в tasks; статус меняют презентеры.
  */
 export class Search extends BaseStorage {
 	@observable
@@ -18,6 +20,10 @@ export class Search extends BaseStorage {
 	@observable
 	accessor result: PaginatedResult<Show> | null = null;
 	useResult = this.createHook(() => this.result);
+
+	@observable
+	accessor status: SearchStatus = "idle";
+	useStatus = this.createHook(() => this.status);
 
 	lastSuccessful: SuccessfulSearch | null = null;
 }

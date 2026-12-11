@@ -1,13 +1,14 @@
+import { searchRequestGuard } from "~/pages/shows-search/search-request-guard";
+import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
+import { rememberSuccessfulSearch } from "~/pages/shows-search/tasks/remember-successful-search";
+import { searchShows } from "~/pages/shows-search/tasks/search-shows";
+import type { ShowsActionResult } from "~/pages/shows-search/tasks/types";
 
 import { normalizeQuery } from "../EmptyQueryRegistry";
 import { fetchGenres } from "./fetch-genres";
-import { rememberSuccessfulSearch } from "./remember-successful-search";
 import { replaceGenres } from "./replace-genres";
-import { searchRequestGuard } from "./request-guard";
 import { restoreSuccessfulSearch } from "./restore-successful-search";
-import { searchShows } from "./search-shows";
-import type { ShowsActionResult } from "./types";
 
 /**
  * Смена поискового запроса.
@@ -25,6 +26,8 @@ export const changeSearchQuery = async (
 	}
 
 	if (query.length > 0 && restoreSuccessfulSearch(query)) {
+		// Жанры к этому моменту принадлежат восстановленному поиску
+		genreStorage.ready = genreStorage.genres.size > 0;
 		return { ok: true };
 	}
 
@@ -34,6 +37,7 @@ export const changeSearchQuery = async (
 	}
 	if (!shows.ok) {
 		searchStorage.query = query;
+		genreStorage.ready = false;
 		return { ok: false, stage: "shows", error: shows.error };
 	}
 
@@ -44,10 +48,12 @@ export const changeSearchQuery = async (
 	};
 
 	if (query.length === 0) {
+		genreStorage.ready = false;
 		applyPage();
 		return { ok: true };
 	}
 	if (pageResult.items.length === 0) {
+		genreStorage.ready = false;
 		applyPage();
 		return { ok: true, empty: true };
 	}
@@ -57,6 +63,7 @@ export const changeSearchQuery = async (
 		return { ok: true, stale: true };
 	}
 	if (!genres.ok) {
+		genreStorage.ready = false;
 		applyPage();
 		return { ok: false, stage: "genres", error: genres.error };
 	}

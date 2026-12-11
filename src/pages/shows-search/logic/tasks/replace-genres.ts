@@ -7,4 +7,5 @@ export const replaceGenres = (genres: string[]) => {
 		next.set(genre, false);
 	}
 	genreStorage.genres = next;
+	genreStorage.ready = next.size > 0;
 };

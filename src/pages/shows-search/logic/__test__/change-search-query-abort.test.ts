@@ -3,13 +3,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PaginatedResult, Show } from "~/backend/contract/entities";
 import type { BackendResult } from "~/libs/backend-client";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
+import { searchShows } from "~/pages/shows-search/tasks/search-shows";
 
 import { changeSearchQuery } from "../tasks/change-search-query";
 import { fetchGenres } from "../tasks/fetch-genres";
-import { searchShows } from "../tasks/search-shows";
 import { makePage, makeShow, resetStores } from "./test-fixtures";
 
-vi.mock("../tasks/search-shows", () => ({ searchShows: vi.fn() }));
+vi.mock("~/pages/shows-search/tasks/search-shows", () => ({
+	searchShows: vi.fn(),
+}));
 vi.mock("../tasks/fetch-genres", () => ({ fetchGenres: vi.fn() }));
 
 const mockedSearch = vi.mocked(searchShows);

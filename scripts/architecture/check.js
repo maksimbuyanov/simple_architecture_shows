@@ -3,6 +3,7 @@ import {
 	printDiagnostics,
 	uniqueDiagnostics,
 } from "./lib/common.js";
+import { checkChildInternals } from "./rules/child-internals.js";
 import { checkComponentStructure } from "./rules/component-structure.js";
 import { checkFileLength } from "./rules/file-length.js";
 import { checkFolderNames } from "./rules/folder-names.js";
@@ -20,6 +21,7 @@ import { checkViewTasks } from "./rules/view-tasks.js";
 const checks = [
 	["folder-names", checkFolderNames],
 	["component-structure", checkComponentStructure],
+	["child-internals", checkChildInternals],
 	["logic-structure", checkLogicStructure],
 	["file-length", checkFileLength],
 	["presenter", checkPresenter],

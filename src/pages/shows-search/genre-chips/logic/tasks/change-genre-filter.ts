@@ -1,13 +1,13 @@
+import { normalizeQuery } from "~/pages/shows-search/logic/EmptyQueryRegistry";
+import { searchRequestGuard } from "~/pages/shows-search/search-request-guard";
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
+import { rememberSuccessfulSearch } from "~/pages/shows-search/tasks/remember-successful-search";
+import { searchShows } from "~/pages/shows-search/tasks/search-shows";
+import type { ShowsActionResult } from "~/pages/shows-search/tasks/types";
 
-import { normalizeQuery } from "../EmptyQueryRegistry";
 import { applyGenre } from "./apply-genre";
 import { clearGenres } from "./clear-genres";
-import { rememberSuccessfulSearch } from "./remember-successful-search";
-import { searchRequestGuard } from "./request-guard";
-import { searchShows } from "./search-shows";
-import type { ShowsActionResult } from "./types";
 
 /**
  * Смена жанрового фильтра: отметка одного жанра или сброс «Все».
@@ -16,9 +16,8 @@ import type { ShowsActionResult } from "./types";
 export const changeGenreFilter = async (
 	genre: string | null,
 	checked: boolean,
-	hasGenres: boolean,
 ): Promise<ShowsActionResult> => {
-	if (!hasGenres) {
+	if (!genreStorage.ready) {
 		return { ok: true };
 	}
 

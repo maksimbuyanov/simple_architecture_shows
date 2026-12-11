@@ -8,16 +8,8 @@ import { ShowsSearchResult } from "./shows-search-result";
 import { UserMenu } from "./user-menu";
 
 export function ShowsSearchPage() {
-	const {
-		searchInput,
-		onChangeSearchInput,
-		status,
-		pageResult,
-		genreMap,
-		onUpdateGenreMap,
-		onResetGenreFilter,
-		onPageChange,
-	} = usePresenter();
+	const { searchInput, onChangeSearchInput, pageResult, onPageChange } =
+		usePresenter();
 
 	return (
 		<Container size="lg" py="xl">
@@ -30,17 +22,9 @@ export function ShowsSearchPage() {
 					</Group>
 				</Group>
 
-				<SearchBar
-					value={searchInput}
-					onChange={onChangeSearchInput}
-					loading={status === "loading"}
-				/>
+				<SearchBar value={searchInput} onChange={onChangeSearchInput} />
 
-				<GenreChips
-					genres={genreMap}
-					onSelect={onUpdateGenreMap}
-					onAll={onResetGenreFilter}
-				/>
+				<GenreChips />
 
 				{pageResult?.totalItems != null && (
 					<Text size="sm" c="dimmed">
@@ -49,7 +33,6 @@ export function ShowsSearchPage() {
 				)}
 
 				<ShowsSearchResult
-					status={status}
 					pageResult={pageResult}
 					onPageChange={onPageChange}
 				/>

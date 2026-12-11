@@ -30,6 +30,8 @@ export function makePage(items: Show[], page = 1): PaginatedResult<Show> {
 export function resetStores() {
 	searchStorage.query = "";
 	searchStorage.result = null;
+	searchStorage.status = "idle";
 	searchStorage.lastSuccessful = null;
 	genreStorage.genres = new Map();
+	genreStorage.ready = false;
 }
