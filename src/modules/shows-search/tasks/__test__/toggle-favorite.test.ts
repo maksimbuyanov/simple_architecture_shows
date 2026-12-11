@@ -41,12 +41,12 @@ beforeEach(() => {
 	vi.clearAllMocks();
 });
 
-describe("toggleFavorite", () => {
-	it("добавляет шоу оптимистично", async () => {
+describe("toggleFavorite (оптимистичный режим)", () => {
+	it("добавляет шоу сразу и дожидается backend", async () => {
 		const addition = pendingResult<FavoriteMutationResult>();
 		vi.mocked(backendClient.addFavorite).mockReturnValue(addition.promise);
 
-		const pending = toggleFavorite(1);
+		const pending = toggleFavorite(1, true);
 
 		expect(favoriteStorage.ids.has(1)).toBe(true);
 
@@ -54,12 +54,12 @@ describe("toggleFavorite", () => {
 		await expect(pending).resolves.toEqual({ ok: true, action: "add" });
 	});
 
-	it("удаляет шоу оптимистично", async () => {
+	it("удаляет шоу сразу и дожидается backend", async () => {
 		favoriteStorage.ids = new Set([1]);
 		const deletion = pendingResult<FavoriteMutationResult>();
 		vi.mocked(backendClient.deleteFavorite).mockReturnValue(deletion.promise);
 
-		const pending = toggleFavorite(1);
+		const pending = toggleFavorite(1, true);
 
 		expect(favoriteStorage.ids.has(1)).toBe(false);
 
@@ -71,7 +71,7 @@ describe("toggleFavorite", () => {
 		const addition = pendingResult<FavoriteMutationResult>();
 		vi.mocked(backendClient.addFavorite).mockReturnValue(addition.promise);
 
-		const pending = toggleFavorite(1);
+		const pending = toggleFavorite(1, true);
 		addition.resolve({ ok: false, error: new ApiError("boom") });
 
 		await expect(pending).resolves.toEqual({
@@ -87,7 +87,67 @@ describe("toggleFavorite", () => {
 		const deletion = pendingResult<FavoriteMutationResult>();
 		vi.mocked(backendClient.deleteFavorite).mockReturnValue(deletion.promise);
 
-		const pending = toggleFavorite(1);
+		const pending = toggleFavorite(1, true);
+		deletion.resolve({ ok: false, error: new ApiError("boom") });
+
+		await expect(pending).resolves.toEqual({
+			ok: false,
+			action: "remove",
+			error: new ApiError("boom"),
+		});
+		expect(favoriteStorage.ids.has(1)).toBe(true);
+	});
+});
+
+describe("toggleFavorite (ожидание backend)", () => {
+	it("добавляет шоу только после успеха backend", async () => {
+		const addition = pendingResult<FavoriteMutationResult>();
+		vi.mocked(backendClient.addFavorite).mockReturnValue(addition.promise);
+
+		const pending = toggleFavorite(1, false);
+
+		expect(favoriteStorage.ids.has(1)).toBe(false);
+
+		addition.resolve({ ok: true, data: null });
+		await expect(pending).resolves.toEqual({ ok: true, action: "add" });
+		expect(favoriteStorage.ids.has(1)).toBe(true);
+	});
+
+	it("не меняет состояние при ошибке добавления", async () => {
+		const addition = pendingResult<FavoriteMutationResult>();
+		vi.mocked(backendClient.addFavorite).mockReturnValue(addition.promise);
+
+		const pending = toggleFavorite(1, false);
+		addition.resolve({ ok: false, error: new ApiError("boom") });
+
+		await expect(pending).resolves.toEqual({
+			ok: false,
+			action: "add",
+			error: new ApiError("boom"),
+		});
+		expect(favoriteStorage.ids.has(1)).toBe(false);
+	});
+
+	it("удаляет шоу только после успеха backend", async () => {
+		favoriteStorage.ids = new Set([1]);
+		const deletion = pendingResult<FavoriteMutationResult>();
+		vi.mocked(backendClient.deleteFavorite).mockReturnValue(deletion.promise);
+
+		const pending = toggleFavorite(1, false);
+
+		expect(favoriteStorage.ids.has(1)).toBe(true);
+
+		deletion.resolve({ ok: true, data: null });
+		await expect(pending).resolves.toEqual({ ok: true, action: "remove" });
+		expect(favoriteStorage.ids.has(1)).toBe(false);
+	});
+
+	it("не меняет состояние при ошибке удаления", async () => {
+		favoriteStorage.ids = new Set([1]);
+		const deletion = pendingResult<FavoriteMutationResult>();
+		vi.mocked(backendClient.deleteFavorite).mockReturnValue(deletion.promise);
+
+		const pending = toggleFavorite(1, false);
 		deletion.resolve({ ok: false, error: new ApiError("boom") });
 
 		await expect(pending).resolves.toEqual({

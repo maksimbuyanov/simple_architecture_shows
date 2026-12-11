@@ -12,6 +12,7 @@ import {
 	ADMIN_EMAIL,
 	IS_ADMIN_FLAG,
 	SHOWS_CARD_STYLE_FLAG,
+	SHOWS_FAVORITES_OPTIMISTIC_FLAG,
 } from "../contract/feature-flags";
 import { getFlagRecord, putFlagRecord } from "../repository/flags-repository";
 import { getCurrentUser } from "./auth-service";
@@ -33,6 +34,11 @@ const FLAG_REGISTRY: readonly FlagDefinition[] = [
 		name: SHOWS_CARD_STYLE_FLAG,
 		options: ["classic", "poster"],
 		defaultValue: "classic",
+	},
+	{
+		name: SHOWS_FAVORITES_OPTIMISTIC_FLAG,
+		options: ["off", "on"],
+		defaultValue: "off",
 	},
 ];
 

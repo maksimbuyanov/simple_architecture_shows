@@ -4,6 +4,7 @@ import {
 	ADMIN_EMAIL,
 	IS_ADMIN_FLAG,
 	SHOWS_CARD_STYLE_FLAG,
+	SHOWS_FAVORITES_OPTIMISTIC_FLAG,
 } from "~/backend/contract/feature-flags";
 import type { FlagRecord } from "~/backend/repository/flags-repository";
 
@@ -22,6 +23,7 @@ vi.mock("~/backend/repository/flags-repository", () => ({
 }));
 
 const FLAG = SHOWS_CARD_STYLE_FLAG;
+const OPTIMISTIC_FLAG = SHOWS_FAVORITES_OPTIMISTIC_FLAG;
 
 beforeEach(() => {
 	flagsStore.clear();
@@ -32,7 +34,10 @@ describe("listFlags", () => {
 	it("гостю отдаёт только имя и значение без options", async () => {
 		const flags = await listFlags();
 
-		expect(flags).toEqual([{ name: FLAG, value: "classic" }]);
+		expect(flags).toEqual([
+			{ name: FLAG, value: "classic" },
+			{ name: OPTIMISTIC_FLAG, value: "off" },
+		]);
 	});
 
 	it("авторизованному добавляет вычисляемый admin.isAdmin", async () => {
@@ -42,6 +47,7 @@ describe("listFlags", () => {
 
 		expect(flags).toEqual([
 			{ name: FLAG, value: "classic" },
+			{ name: OPTIMISTIC_FLAG, value: "off" },
 			{ name: IS_ADMIN_FLAG, value: false },
 		]);
 	});
@@ -66,6 +72,11 @@ describe("getFlagSettings", () => {
 				name: FLAG,
 				options: ["classic", "poster"],
 				values: { authenticated: "classic", guest: "classic" },
+			},
+			{
+				name: OPTIMISTIC_FLAG,
+				options: ["off", "on"],
+				values: { authenticated: "off", guest: "off" },
 			},
 		]);
 	});

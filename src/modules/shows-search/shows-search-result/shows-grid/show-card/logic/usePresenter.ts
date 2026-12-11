@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { notifyFavoriteToggle } from "~/modules/shows-search/logic/favorite-toggle-notification";
+import { useFavoritesOptimistic } from "~/modules/shows-search/logic/useFavoritesOptimistic";
 import { useShowCardVariant } from "~/modules/shows-search/logic/useShowCardVariant";
 import { favoriteStorage } from "~/modules/shows-search/storages/favorites";
 import { toggleFavorite } from "~/modules/shows-search/tasks/toggle-favorite";
@@ -11,6 +12,7 @@ import { stripHtml } from "./utils/stripHtml";
 
 export function usePresenter({ show }: ShowCardProps) {
 	const variant = useShowCardVariant();
+	const optimistic = useFavoritesOptimistic();
 	const canToggleFavorite = Boolean(userStorage.useUser());
 	const favoriteIds = favoriteStorage.useIds();
 	const [isPending, setIsPending] = useState(false);
@@ -22,7 +24,7 @@ export function usePresenter({ show }: ShowCardProps) {
 
 		setIsPending(true);
 		try {
-			const result = await toggleFavorite(show.id);
+			const result = await toggleFavorite(show.id, optimistic);
 			notifyFavoriteToggle(result);
 		} finally {
 			setIsPending(false);
