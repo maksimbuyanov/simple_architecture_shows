@@ -2,6 +2,8 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { SHOWS_FAVORITES_OPTIMISTIC_FLAG } from "~/backend/contract/feature-flags";
+import { featureFlagStorage } from "~/libs/feature-flags";
 import { makeShow } from "~/pages/shows-search/logic/__test__/test-fixtures";
 import { notifyFavoriteToggle } from "~/pages/shows-search/logic/favorite-toggle-notification";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
@@ -32,6 +34,7 @@ function deferred<T>() {
 
 beforeEach(() => {
 	vi.clearAllMocks();
+	featureFlagStorage.flags = new Map();
 	userStorage.user = { email: "user@example.com" };
 	favoriteStorage.ids = new Set([1]);
 	mockedToggleFavorite.mockResolvedValue({ ok: true, action: "add" });
@@ -61,5 +64,22 @@ describe("show card presenter", () => {
 		toggle.resolve({ ok: true, action: "add" });
 		await waitFor(() => expect(result.current.isPending).toBe(false));
 		expect(mockedNotify).toHaveBeenCalledWith({ ok: true, action: "add" });
+	});
+
+	it("передаёт оптимистичный режим из фича-флага", async () => {
+		featureFlagStorage.flags = new Map([
+			[
+				SHOWS_FAVORITES_OPTIMISTIC_FLAG,
+				{ name: SHOWS_FAVORITES_OPTIMISTIC_FLAG, value: "on" },
+			],
+		]);
+
+		const { result } = renderHook(() => usePresenter({ show }));
+
+		await act(async () => {
+			await result.current.onToggle();
+		});
+
+		expect(mockedToggleFavorite).toHaveBeenCalledWith(show.id, true);
 	});
 });
