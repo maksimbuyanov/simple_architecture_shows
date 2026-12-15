@@ -67,7 +67,12 @@ function makePage(
 	totalResults = results.length,
 	totalPages = 1,
 ): TmdbPage<TmdbTvSummary> {
-	return { page: 1, results, total_pages: totalPages, total_results: totalResults };
+	return {
+		page: 1,
+		results,
+		total_pages: totalPages,
+		total_results: totalResults,
+	};
 }
 
 function makeShow(id: number, genres: string[] = []): Show {
@@ -149,6 +154,31 @@ describe("getShows — режим поиска", () => {
 		expect(result.hasNext).toBe(true);
 	});
 
+	it("возвращает пустую выдачу при total_results = 0", async () => {
+		mockedSearch.mockResolvedValue(makePage([], 0, 0));
+
+		const result = await getShows({ query: "nothing", page: 1, pageSize: 12 });
+
+		expect(result.items).toEqual([]);
+		expect(result.totalItems).toBe(0);
+		expect(result.totalPages).toBe(1);
+		expect(result.hasNext).toBe(false);
+	});
+
+	it("добирает поисковую выдачу из следующей страницы TMDB", async () => {
+		mockedSearch.mockImplementation((_query, page) =>
+			Promise.resolve(makePage(manyTv(20, (page - 1) * 20), 40, 2)),
+		);
+
+		const result = await getShows({ query: "test", page: 2, pageSize: 12 });
+
+		expect(mockedSearch).toHaveBeenCalledWith("test", 1);
+		expect(mockedSearch).toHaveBeenCalledWith("test", 2);
+		expect(result.items.map((show) => show.id)).toEqual(
+			manyTv(12, 12).map((show) => show.id),
+		);
+	});
+
 	it("фильтрует по жанрам полную выдачу поиска", async () => {
 		mockedSearch.mockResolvedValue(
 			makePage([makeTv(1, [18]), makeTv(2, [35]), makeTv(3, [18])]),
@@ -165,6 +195,29 @@ describe("getShows — режим поиска", () => {
 		expect(result.totalItems).toBe(2);
 		expect(result.totalPages).toBe(2);
 		expect(result.hasNext).toBe(true);
+	});
+
+	it("фильтрует по жанрам выдачу из нескольких страниц поиска", async () => {
+		mockedSearch.mockImplementation((_query, page) =>
+			Promise.resolve(
+				page === 1
+					? makePage([makeTv(1, [18]), makeTv(2, [35])], 4, 2)
+					: makePage([makeTv(3, [18]), makeTv(4, [35])], 4, 2),
+			),
+		);
+
+		const result = await getShows({
+			query: "test",
+			genres: ["Drama"],
+			page: 1,
+			pageSize: 10,
+		});
+
+		expect(mockedSearch).toHaveBeenCalledWith("test", 1);
+		expect(mockedSearch).toHaveBeenCalledWith("test", 2);
+		expect(result.items.map((show) => show.id)).toEqual([1, 3]);
+		expect(result.totalItems).toBe(2);
+		expect(result.totalPages).toBe(1);
 	});
 
 	it("при свежем кеше не ходит в TMDB", async () => {
@@ -199,6 +252,32 @@ describe("getGenres", () => {
 		const genres = await getGenres({ query: "test" });
 
 		expect(genres).toEqual(["Drama", "Comedy"]);
+	});
+
+	it("собирает жанры из нескольких страниц выдачи", async () => {
+		mockedSearch.mockImplementation((_query, page) =>
+			Promise.resolve(
+				page === 1
+					? makePage([makeTv(1, [18])], 2, 2)
+					: makePage([makeTv(2, [35])], 2, 2),
+			),
+		);
+
+		const genres = await getGenres({ query: "test" });
+
+		expect(genres).toEqual(["Drama", "Comedy"]);
+	});
+
+	it("перебирает не больше 25 страниц выдачи", async () => {
+		mockedSearch.mockImplementation((_query, page) =>
+			Promise.resolve(makePage([makeTv(page, [18])], 5000, 100)),
+		);
+
+		const genres = await getGenres({ query: "broad" });
+
+		expect(genres).toEqual(["Drama"]);
+		expect(mockedSearch).toHaveBeenCalledTimes(25);
+		expect(mockedSearch).not.toHaveBeenCalledWith("broad", 26);
 	});
 
 	it("для пустого query не ходит ни в кэш, ни в TMDB", async () => {
@@ -236,5 +315,11 @@ describe("resolveShow", () => {
 
 		expect(show).toEqual(makeShow(7, ["Drama"]));
 		expect(mockedFetchById).not.toHaveBeenCalled();
+	});
+
+	it("возвращает null, если TMDB не отдал шоу", async () => {
+		mockedFetchById.mockRejectedValue(new Error("TMDB request failed: 404"));
+
+		await expect(resolveShow(99)).resolves.toBeNull();
 	});
 });

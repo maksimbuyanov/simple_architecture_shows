@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import {
+	discoverShows,
+	fetchGenres,
+	fetchShowById,
+	mapShow,
+	searchShows,
+} from "../client";
 import type { TmdbTvDetails, TmdbTvSummary } from "../types";
-import { fetchGenres, mapShow, searchShows } from "../client";
 
 function makeTv(overrides: Partial<TmdbTvSummary> = {}): TmdbTvSummary {
 	return {
@@ -30,7 +36,12 @@ describe("searchShows", () => {
 	it("ищет по названию с нативной пагинацией", async () => {
 		const fetchMock = vi.fn().mockResolvedValue({
 			ok: true,
-			json: async () => ({ page: 2, results: [makeTv()], total_pages: 3, total_results: 45 }),
+			json: async () => ({
+				page: 2,
+				results: [makeTv()],
+				total_pages: 3,
+				total_results: 45,
+			}),
 		});
 		vi.stubGlobal("fetch", fetchMock);
 
@@ -55,6 +66,30 @@ describe("searchShows", () => {
 	});
 });
 
+describe("discoverShows", () => {
+	it("запрашивает популярные сериалы с нативной пагинацией", async () => {
+		const fetchMock = vi.fn().mockResolvedValue({
+			ok: true,
+			json: async () => ({
+				page: 1,
+				results: [makeTv()],
+				total_pages: 2,
+				total_results: 25,
+			}),
+		});
+		vi.stubGlobal("fetch", fetchMock);
+
+		const page = await discoverShows(1);
+
+		expect(fetchMock).toHaveBeenCalledWith(
+			expect.stringContaining(
+				"/discover/tv?sort_by=popularity.desc&page=1&api_key=",
+			),
+		);
+		expect(page.total_results).toBe(25);
+	});
+});
+
 describe("fetchGenres", () => {
 	it("возвращает список жанров id → название", async () => {
 		vi.stubGlobal(
@@ -76,6 +111,34 @@ describe("fetchGenres", () => {
 			{ id: 18, name: "Drama" },
 			{ id: 35, name: "Comedy" },
 		]);
+	});
+});
+
+describe("fetchShowById", () => {
+	it("запрашивает детали шоу по id", async () => {
+		const details: TmdbTvDetails = {
+			id: 7,
+			name: "Show 7",
+			genres: [{ id: 18, name: "Drama" }],
+			overview: "Overview",
+			poster_path: null,
+			vote_average: 7.5,
+			vote_count: 10,
+			first_air_date: "2020-01-01",
+			status: "Returning Series",
+		};
+		const fetchMock = vi.fn().mockResolvedValue({
+			ok: true,
+			json: async () => details,
+		});
+		vi.stubGlobal("fetch", fetchMock);
+
+		const show = await fetchShowById(7);
+
+		expect(fetchMock).toHaveBeenCalledWith(
+			expect.stringContaining("/tv/7?api_key="),
+		);
+		expect(show).toEqual(details);
 	});
 });
 

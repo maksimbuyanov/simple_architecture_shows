@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-	normalizePage,
-	normalizePageSize,
-	paginateKnown,
-	paginateUnknown,
-} from "../paginate";
+import { normalizePage, normalizePageSize, paginateKnown } from "../paginate";
 
 describe("normalizePage / normalizePageSize", () => {
 	it("подставляет значения по умолчанию", () => {
@@ -57,23 +52,5 @@ describe("paginateKnown — пагинация по полному набору"
 			totalPages: 1,
 			hasNext: false,
 		});
-	});
-});
-
-describe("paginateUnknown — окно каталога без итогов", () => {
-	it("отдаёт null-итоги и внешний hasNext", () => {
-		expect(paginateUnknown([1, 2], 2, 2, true)).toEqual({
-			items: [1, 2],
-			page: 2,
-			pageSize: 2,
-			totalItems: null,
-			totalPages: null,
-			hasNext: true,
-			hasPrev: true,
-		});
-	});
-
-	it("первая страница без hasPrev", () => {
-		expect(paginateUnknown([1], 1, 20, false).hasPrev).toBe(false);
 	});
 });

@@ -32,21 +32,3 @@ export function paginateKnown<T>(
 		hasPrev: safePage > 1,
 	};
 }
-
-/** Пагинация по окну каталога — полный размер выдачи неизвестен */
-export function paginateUnknown<T>(
-	items: T[],
-	page: number,
-	pageSize: number,
-	hasNext: boolean,
-): PaginatedResult<T> {
-	return {
-		items,
-		page,
-		pageSize,
-		totalItems: null,
-		totalPages: null,
-		hasNext,
-		hasPrev: page > 1,
-	};
-}

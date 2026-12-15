@@ -27,6 +27,12 @@ jobs:
 
       - run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm run test:unit
+
       - name: Build for GitHub Pages
         run: npm run build:pages
         env:
