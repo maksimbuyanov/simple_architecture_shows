@@ -4,27 +4,27 @@
 
 Ситуация:
 
-- стор избранного — `src/modules/shows-search/storages/favorites.ts`;
-- logout-таска — `src/modules/shows-search/user-menu/logic/tasks/logout.ts`;
-- очистка сторов — `src/modules/shows-search/user-menu/logic/tasks/clean-storages.ts` (чистит `userStorage` и `favorites`);
-- закрытие сессии на backend — `src/modules/shows-search/user-menu/logic/tasks/end-session.ts`;
+- стор избранного — `src/pages/shows-search/storages/favorites.ts`;
+- logout-таска — `src/pages/shows-search/user-menu/logic/tasks/logout.ts`;
+- очистка сторов — `src/pages/shows-search/user-menu/logic/tasks/clean-storages.ts` (чистит `userStorage` и `favorites`);
+- закрытие сессии на backend — `src/pages/shows-search/user-menu/logic/tasks/end-session.ts`;
 - обработчик 401 — `src/logic/useUnauthorizedHandler.ts`;
 - инвалидация только сессии — `src/tasks/invalidate-session.ts`;
 - восстановление сессии на старте приложения — `src/tasks/restore-session.ts`;
 - общий пользователь — `src/storages/user.ts`;
-- загрузка избранного страницы — `src/modules/shows-search/logic/useFavoritesData.ts`;
+- загрузка избранного страницы — `src/pages/shows-search/logic/useFavoritesData.ts`;
 - запуск сессии/401 на старте — `src/app/logic/usePresenter.ts`.
 
 Сейчас `getAllFavorite` вызывается только на странице `shows-search`, `restoreSession` и `onUnauthorized` — на старте приложения. `logout` лежит в `shows-search/user-menu`, `onUnauthorized` — в `src/logic`.
 
 > Вопрос: если logout-таска (или `onUnauthorized`) находится на общем/app-уровне, должны ли они импортировать сам store `favorites` для очистки — или импортировать публичную таску очистки, которая знает про store?
 
-Контекст правила `module-isolation`: файлы одного модуля не импортируют другой модуль, приватные `logic/tasks` доступны только своему компоненту, `app` не импортирует приватные tasks фич.
+Контекст правила `page-isolation`: файлы одной страницы не импортируют другую страницу, приватные `logic/tasks` доступны только своему компоненту, `app` не импортирует приватные tasks страниц.
 
 Варианты:
 
-- **A.** Импортировать стор напрямую — просто, но стор становится частью контракта сквозного сценария, а не владелец-модуль.
-- **B.** Импортировать публичную task очистки (например, поднятую в `tasks/` модуля) — сохраняет инкапсуляцию, но нужно решить, где она живёт.
+- **A.** Импортировать стор напрямую — просто, но стор становится частью контракта сквозного сценария, а не страница-владелец.
+- **B.** Импортировать публичную task очистки (например, поднятую в `tasks/` страницы) — сохраняет инкапсуляцию, но нужно решить, где она живёт.
 - **C.** App-level реестр cleanup-портов: владелец стора регистрирует очистку, session-end вызывает реестр; импортов между фичами нет, но появляется регистрация.
 - **D.** Держать logout/onUnauthorized в `shows-search` (текущий вариант для logout) — работает, пока нет других страниц с logout/401.
 

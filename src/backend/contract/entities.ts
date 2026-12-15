@@ -19,7 +19,7 @@ export interface PaginatedResult<T> {
 	items: T[];
 	page: number;
 	pageSize: number;
-	/** null — полный размер выдачи неизвестен (режим каталога TVmaze) */
+	/** null — полный размер выдачи неизвестен (запасной вариант провайдера) */
 	totalItems: number | null;
 	totalPages: number | null;
 	hasNext: boolean;

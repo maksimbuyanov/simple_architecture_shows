@@ -1,8 +1,8 @@
 import { createBrowserRouter } from "react-router";
 
-import { LoginPage } from "~/modules/auth";
-import { FlagsPage } from "~/modules/flags";
-import { ShowsSearchPage } from "~/modules/shows-search";
+import { LoginPage } from "~/pages/auth";
+import { FlagsPage } from "~/pages/flags";
+import { ShowsSearchPage } from "~/pages/shows-search";
 
 /**
  * Подпуть хостинга: "/simple_architecture_shows/" на GitHub Pages,

@@ -107,14 +107,12 @@ describe("favorites-repository (fake-indexeddb)", () => {
 		expect(b.map((record) => record.id)).toEqual([2]);
 	});
 
-	it("старая v2 без индекса email апгрейдится: чтение не падает", async () => {
+	it("старая v2 без индекса email апгрейдится: чтение не падает, избранное сбрасывается", async () => {
 		await openV2(makeShow(42));
 
 		const { getAllFavorites } = await import("../favorites-repository");
 
-		expect(await getAllFavorites("a@example.com")).toEqual([
-			expect.objectContaining({ id: 42 }),
-		]);
+		expect(await getAllFavorites("a@example.com")).toEqual([]);
 	}, 10000);
 
 	it("миграция v1 → актуальная схема удаляет глобальное избранное и включает персональный ключ", async () => {

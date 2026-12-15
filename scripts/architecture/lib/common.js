@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "@babel/parser";
 
-export const DEFAULT_START_PATH = "src/modules";
+export const DEFAULT_START_PATH = "src/pages";
 
 export const SOURCE_EXTENSIONS = new Set([
 	".ts",

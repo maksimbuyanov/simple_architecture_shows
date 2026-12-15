@@ -22,7 +22,7 @@
 		"lint:arch:imports": "node scripts/architecture/rules/imports.js",
 		"lint:arch:import-paths": "node scripts/architecture/rules/import-paths.js",
 		"lint:arch:import-groups": "node scripts/architecture/rules/import-groups.js",
-		"lint:arch:module-isolation": "node scripts/architecture/rules/module-isolation.js",
+		"lint:arch:page-isolation": "node scripts/architecture/rules/page-isolation.js",
 		"lint:arch:libs": "node scripts/architecture/rules/libs.js",
 		"parse:transcript": "node scripts/lessons/parse-transcript.js",
 		"test": "node --test scripts/architecture/tests/*.test.js",

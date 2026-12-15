@@ -1,0 +1,22 @@
+import { backendClient } from "~/libs/backend-client";
+import { fakeWaiter } from "~/libs/fake-waiter";
+import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
+
+import type { ToggleFavoriteResult } from "./types";
+
+/** Добавить шоу в избранное: оптимистично, с откатом при ошибке */
+export const addFavorite = async (
+	id: number,
+): Promise<ToggleFavoriteResult> => {
+	favoriteStorage.ids = new Set(favoriteStorage.ids).add(id);
+	const result = await fakeWaiter(backendClient.addFavorite(id), 500);
+
+	if (!result.ok) {
+		const ids = new Set(favoriteStorage.ids);
+		ids.delete(id);
+		favoriteStorage.ids = ids;
+		return { ok: false, action: "add", error: result.error };
+	}
+
+	return { ok: true, action: "add" };
+};

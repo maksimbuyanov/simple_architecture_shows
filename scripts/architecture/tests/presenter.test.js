@@ -8,14 +8,14 @@ test("presenter: не требуется компоненту, который т
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/simple/index.tsx",
+		"src/pages/simple/index.tsx",
 		`export function Simple({ title, children }: { title: string; children: React.ReactNode }) {
 	return <section><h1>{title}</h1>{children}</section>;
 }`,
 	);
 	writeFixture(
 		root,
-		"src/modules/without-props/index.tsx",
+		"src/pages/without-props/index.tsx",
 		"export function WithoutProps() { return <div />; }",
 	);
 
@@ -26,7 +26,7 @@ test("presenter: разрешает условный рендеринг и от�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/result/index.tsx",
+		"src/pages/result/index.tsx",
 		`export function Result({ status, items, total }: { status: string; items: string[]; total: number }) {
 	if (status === "pending") return <div>Загрузка</div>;
 	if (status === "error") return <div>Ошибка</div>;
@@ -42,7 +42,7 @@ test("presenter: принимает подготовку данных через
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/with-hook/index.tsx",
+		"src/pages/with-hook/index.tsx",
 		`export function WithHook(props: { value: string }) {
 	const { value, onChange } = usePresenter(props);
 	return <input value={value} onChange={onChange} />;
@@ -50,7 +50,7 @@ test("presenter: принимает подготовку данных через
 	);
 	writeFixture(
 		root,
-		"src/modules/with-utility/index.tsx",
+		"src/pages/with-utility/index.tsx",
 		"export const WithUtility = (props: { value: string }) => <div>{presenter(props).value}</div>;",
 	);
 
@@ -61,7 +61,7 @@ test("presenter: находит вычисления внутри компоне
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/my-component/index.tsx",
+		"src/pages/my-component/index.tsx",
 		`export function MyComponent(props: { values: string[] }) {
 	const isEmpty = props.values.every(Boolean);
 	return <div>{String(isEmpty)}</div>;
@@ -70,7 +70,7 @@ test("presenter: находит вычисления внутри компоне
 
 	const diagnostics = checkPresenter(root);
 	assert.equal(diagnostics.length, 1);
-	assert.equal(diagnostics[0].file, "src/modules/my-component/index.tsx");
+	assert.equal(diagnostics[0].file, "src/pages/my-component/index.tsx");
 	assert.equal(diagnostics[0].line, 2);
 	assert.match(diagnostics[0].message, /MyComponent/);
 });
@@ -79,7 +79,7 @@ test("presenter: разрешает инлайн-стрелку, которая 
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/chip/index.tsx",
+		"src/pages/chip/index.tsx",
 		`export function Chip({ genre, state, onSelect }: { genre: string; state: boolean; onSelect: (genre: string, state: boolean) => void }) {
 	return <button onChange={() => onSelect(genre, !state)} />;
 }`,
@@ -92,12 +92,12 @@ test("presenter: находит преобразования данных и о�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/first/index.tsx",
+		"src/pages/first/index.tsx",
 		"export function First(props: { title?: string }) { return <div>{props.title?.trim()}</div>; }",
 	);
 	writeFixture(
 		root,
-		"src/modules/second/index.tsx",
+		"src/pages/second/index.tsx",
 		"export function Second(props: { onSelect: () => void }) { return <button onClick={() => { props.onSelect(); }} />; }",
 	);
 
@@ -108,7 +108,7 @@ test("presenter: находит вспомогательные функции в
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/with-helper/index.tsx",
+		"src/pages/with-helper/index.tsx",
 		`function format(value: string) { return value.trim(); }
 export function WithHelper(props: { value: string }) { return <div>{format(props.value)}</div>; }`,
 	);
@@ -122,7 +122,7 @@ test("presenter: находит логику даже при наличии пр
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/modules/mixed/index.tsx",
+		"src/pages/mixed/index.tsx",
 		`export function Mixed(props: { value: number }) {
 	const view = usePresenter(props);
 	const doubled = view.value * 2;
