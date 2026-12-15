@@ -1,9 +1,11 @@
+import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
 	ADMIN_EMAIL,
 	IS_ADMIN_FLAG,
 	SHOWS_CARD_STYLE_FLAG,
+	SHOWS_FAVORITES_OPTIMISTIC_FLAG,
 } from "~/backend/contract/feature-flags";
 import type { FlagRecord } from "~/backend/repository/flags-repository";
 
@@ -22,17 +24,21 @@ vi.mock("~/backend/repository/flags-repository", () => ({
 }));
 
 const FLAG = SHOWS_CARD_STYLE_FLAG;
+const OPTIMISTIC_FLAG = SHOWS_FAVORITES_OPTIMISTIC_FLAG;
 
-beforeEach(() => {
+beforeEach(async () => {
 	flagsStore.clear();
-	resetSession();
+	await resetSession();
 });
 
 describe("listFlags", () => {
 	it("гостю отдаёт только имя и значение без options", async () => {
 		const flags = await listFlags();
 
-		expect(flags).toEqual([{ name: FLAG, value: "classic" }]);
+		expect(flags).toEqual([
+			{ name: FLAG, value: "classic" },
+			{ name: OPTIMISTIC_FLAG, value: "off" },
+		]);
 	});
 
 	it("авторизованному добавляет вычисляемый admin.isAdmin", async () => {
@@ -42,6 +48,7 @@ describe("listFlags", () => {
 
 		expect(flags).toEqual([
 			{ name: FLAG, value: "classic" },
+			{ name: OPTIMISTIC_FLAG, value: "off" },
 			{ name: IS_ADMIN_FLAG, value: false },
 		]);
 	});
@@ -67,6 +74,11 @@ describe("getFlagSettings", () => {
 				options: ["classic", "poster"],
 				values: { authenticated: "classic", guest: "classic" },
 			},
+			{
+				name: OPTIMISTIC_FLAG,
+				options: ["off", "on"],
+				values: { authenticated: "off", guest: "off" },
+			},
 		]);
 	});
 
@@ -76,7 +88,7 @@ describe("getFlagSettings", () => {
 			code: "UNAUTHORIZED",
 		});
 
-		resetSession();
+		await resetSession();
 		await expect(getFlagSettings()).rejects.toMatchObject({
 			code: "UNAUTHORIZED",
 		});
@@ -98,7 +110,7 @@ describe("setFlag", () => {
 			guest: "poster",
 		});
 
-		resetSession();
+		await resetSession();
 		expect((await listFlags())[0].value).toBe("poster");
 
 		await login({ email: "user@example.com" });
@@ -109,7 +121,7 @@ describe("setFlag", () => {
 		await login({ email: ADMIN_EMAIL });
 		await setFlag({ name: FLAG, value: "poster", group: "authenticated" });
 
-		resetSession();
+		await resetSession();
 		await login({ email: "user@example.com" });
 
 		expect((await listFlags())[0].value).toBe("poster");

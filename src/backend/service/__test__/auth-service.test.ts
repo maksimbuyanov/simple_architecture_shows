@@ -1,4 +1,7 @@
+import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { getCurrentSession } from "~/backend/repository/sessions-repository";
 
 import {
 	getCurrentUser,
@@ -10,8 +13,8 @@ import {
 	SESSION_TTL_MS,
 } from "../auth-service";
 
-beforeEach(() => {
-	resetSession();
+beforeEach(async () => {
+	await resetSession();
 });
 
 afterEach(() => {
@@ -25,7 +28,16 @@ describe("authService", () => {
 		expect(result.user).toEqual({ email: "user@example.com" });
 		expect(result.sessionId).toEqual(expect.any(String));
 		expect(result.sessionId.length).toBeGreaterThan(0);
-		expect(getCurrentUser()).toEqual({ email: "user@example.com" });
+		expect(await getCurrentUser()).toEqual({ email: "user@example.com" });
+	});
+
+	it("сохраняет сессию в IndexedDB, чтобы она пережила перезапуск SW", async () => {
+		const { sessionId } = await login({ email: "user@example.com" });
+
+		await expect(getCurrentSession()).resolves.toMatchObject({
+			id: sessionId,
+			user: { email: "user@example.com" },
+		});
 	});
 
 	it("restore по id активной сессии возвращает пользователя", async () => {
@@ -45,7 +57,7 @@ describe("authService", () => {
 	});
 
 	it("restore после истечения TTL отвечает UNAUTHORIZED и закрывает сессию", async () => {
-		vi.useFakeTimers();
+		vi.useFakeTimers({ toFake: ["Date"] });
 		vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
 		const { sessionId } = await login({ email: "user@example.com" });
 
@@ -54,7 +66,7 @@ describe("authService", () => {
 		await expect(restore({ sessionId })).rejects.toMatchObject({
 			code: "UNAUTHORIZED",
 		});
-		expect(getCurrentUser()).toBeNull();
+		expect(await getCurrentUser()).toBeNull();
 	});
 
 	it("logout закрывает указанную сессию", async () => {
@@ -62,7 +74,7 @@ describe("authService", () => {
 
 		await logout({ sessionId });
 
-		expect(getCurrentUser()).toBeNull();
+		expect(await getCurrentUser()).toBeNull();
 		await expect(restore({ sessionId })).rejects.toMatchObject({
 			code: "UNAUTHORIZED",
 		});
@@ -96,7 +108,7 @@ describe("authService", () => {
 		await expect(login({ email: "not-an-email" })).rejects.toMatchObject({
 			code: "BAD_REQUEST",
 		});
-		expect(getCurrentUser()).toBeNull();
+		expect(await getCurrentUser()).toBeNull();
 	});
 
 	it("normalizeEmail убирает пробелы и приводит к нижнему регистру", () => {

@@ -6,6 +6,14 @@ import type { ToggleFavoriteResult } from "./types";
 
 export type { FavoriteAction, ToggleFavoriteResult } from "./types";
 
-/** Переключить избранное: выбрать ветку, шаги — отдельные tasks */
-export const toggleFavorite = (id: number): Promise<ToggleFavoriteResult> =>
-	favoriteStorage.ids.has(id) ? deleteFavorite(id) : addFavorite(id);
+/**
+ * Переключить избранное: выбрать ветку добавления/удаления и режим
+ * обновления (оптимистичный или с ожиданием backend). Шаги — отдельные tasks.
+ */
+export const toggleFavorite = (
+	id: number,
+	optimistic: boolean,
+): Promise<ToggleFavoriteResult> =>
+	favoriteStorage.ids.has(id)
+		? deleteFavorite(id, optimistic)
+		: addFavorite(id, optimistic);
