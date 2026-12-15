@@ -8,7 +8,7 @@
  */
 
 export const DB_NAME = "tv-shows-explorer";
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 export const STORE_CACHE = "cache";
 export const STORE_FAVORITES = "favorites";
@@ -33,7 +33,9 @@ export function getDatabase(): Promise<IDBDatabase> {
  *   с ключом (email, id) и индексом по email;
  * - v2 → v3: в первой v2 не было индекса по email — добавляем его,
  *   сохраняя уже персональные записи;
- * - v3 → v4: добавляем таблицу flags для значений по аудиториям.
+ * - v3 → v4: добавляем таблицу flags для значений по аудиториям;
+ * - v4 → v5: сбрасываем избранное — id TVmaze и TMDB несовместимы,
+ *   старые записи могли бы «прилипнуть» к чужим шоу с тем же id.
  */
 export function migrateSchema(
 	db: IDBDatabase,
@@ -57,6 +59,11 @@ export function migrateSchema(
 	}
 
 	ensureFlagsStore(db);
+
+	// При апгрейде с v1 favorites уже пересоздан пустым — чистим только с v2+
+	if (oldVersion >= 2 && oldVersion < 5) {
+		transaction.objectStore(STORE_FAVORITES).clear();
+	}
 }
 
 /** Таблица flags: имя флага → значения по аудиториям */

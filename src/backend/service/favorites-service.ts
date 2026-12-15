@@ -36,7 +36,7 @@ export async function addFavorite(
 	const show = await resolveShow(params.id);
 	if (!show) {
 		throw new Error(
-			`Не удалось получить шоу ${params.id}: ни в кеше, ни в TVmaze`,
+			`Не удалось получить шоу ${params.id}: ни в кеше, ни в TMDB`,
 		);
 	}
 	await putFavorite(email, show);
