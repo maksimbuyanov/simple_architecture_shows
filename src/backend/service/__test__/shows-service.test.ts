@@ -3,26 +3,72 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Show } from "~/backend/contract/entities";
 import {
 	getFreshPayload,
+	getPayload,
 	setPayload,
 } from "~/backend/repository/cache-repository";
-import { fetchShowsPage, searchShows } from "~/backend/tvmaze/client";
+import {
+	discoverShows,
+	fetchGenres,
+	fetchShowById,
+	searchShows,
+} from "~/backend/tmdb/client";
+import type { TmdbPage, TmdbTvSummary } from "~/backend/tmdb/types";
 
-import { getGenres, getShows } from "../shows-service";
+import { getGenres, getShows, resolveShow } from "../shows-service";
 
 vi.mock("~/backend/repository/cache-repository", () => ({
 	getFreshPayload: vi.fn(),
 	setPayload: vi.fn(),
+	getPayload: vi.fn(),
 }));
 
-vi.mock("~/backend/tvmaze/client", () => ({
-	fetchShowsPage: vi.fn(),
-	searchShows: vi.fn(),
-}));
+vi.mock("~/backend/tmdb/client", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("~/backend/tmdb/client")>();
+	return {
+		...actual,
+		searchShows: vi.fn(),
+		discoverShows: vi.fn(),
+		fetchGenres: vi.fn(),
+		fetchShowById: vi.fn(),
+	};
+});
 
 const mockedGetFresh = vi.mocked(getFreshPayload);
 const mockedSet = vi.mocked(setPayload);
+const mockedGetPayload = vi.mocked(getPayload);
 const mockedSearch = vi.mocked(searchShows);
-const mockedFetchPage = vi.mocked(fetchShowsPage);
+const mockedDiscover = vi.mocked(discoverShows);
+const mockedFetchGenres = vi.mocked(fetchGenres);
+const mockedFetchById = vi.mocked(fetchShowById);
+
+const GENRES = [
+	{ id: 18, name: "Drama" },
+	{ id: 35, name: "Comedy" },
+];
+
+function makeTv(id: number, genreIds: number[] = []): TmdbTvSummary {
+	return {
+		id,
+		name: `Show ${id}`,
+		genre_ids: genreIds,
+		overview: "",
+		poster_path: null,
+		vote_average: 0,
+		vote_count: 0,
+		first_air_date: "2020-01-01",
+	};
+}
+
+const manyTv = (count: number, offset = 0): TmdbTvSummary[] =>
+	Array.from({ length: count }, (_, i) => makeTv(offset + i));
+
+function makePage(
+	results: TmdbTvSummary[],
+	totalResults = results.length,
+	totalPages = 1,
+): TmdbPage<TmdbTvSummary> {
+	return { page: 1, results, total_pages: totalPages, total_results: totalResults };
+}
 
 function makeShow(id: number, genres: string[] = []): Show {
 	return {
@@ -33,26 +79,80 @@ function makeShow(id: number, genres: string[] = []): Show {
 		image: null,
 		rating: { average: null },
 		premiered: null,
-		status: "Running",
+		status: "",
 	};
 }
-
-const manyShows = (count: number, offset = 0): Show[] =>
-	Array.from({ length: count }, (_, i) => makeShow(offset + i));
 
 beforeEach(() => {
 	vi.clearAllMocks();
 	mockedGetFresh.mockResolvedValue(null);
 	mockedSet.mockResolvedValue(undefined);
+	mockedGetPayload.mockResolvedValue(null);
+	mockedFetchGenres.mockResolvedValue(GENRES);
+});
+
+describe("getShows — режим каталога", () => {
+	it("вырезает окно из 20-элементной страницы TMDB", async () => {
+		mockedDiscover.mockResolvedValue(makePage(manyTv(20), 40, 2));
+
+		const result = await getShows({ page: 1, pageSize: 12 });
+
+		expect(mockedDiscover).toHaveBeenCalledWith(1);
+		expect(result.items.map((show) => show.id)).toEqual(
+			manyTv(12).map((show) => show.id),
+		);
+		expect(result.totalItems).toBe(40);
+		expect(result.totalPages).toBe(4);
+		expect(result.hasNext).toBe(true);
+	});
+
+	it("добирает из следующей страницы TMDB, чтобы окно было полным", async () => {
+		mockedDiscover.mockImplementation((page) =>
+			Promise.resolve(makePage(manyTv(20, (page - 1) * 20), 40, 2)),
+		);
+
+		const result = await getShows({ page: 2, pageSize: 12 });
+
+		expect(mockedDiscover).toHaveBeenCalledWith(1);
+		expect(mockedDiscover).toHaveBeenCalledWith(2);
+		expect(result.items.map((show) => show.id)).toEqual(
+			manyTv(12, 12).map((show) => show.id),
+		);
+		expect(result.totalItems).toBe(40);
+	});
+
+	it("возвращает hasNext=false на последней странице каталога", async () => {
+		mockedDiscover.mockImplementation((page) =>
+			page === 1
+				? Promise.resolve(makePage(manyTv(10)))
+				: Promise.resolve(makePage([])),
+		);
+
+		const result = await getShows({ page: 1, pageSize: 12 });
+
+		expect(result.items).toHaveLength(10);
+		expect(result.totalPages).toBe(1);
+		expect(result.hasNext).toBe(false);
+	});
 });
 
 describe("getShows — режим поиска", () => {
-	it("фильтрует по жанрам и режет выдачу на страницы", async () => {
-		mockedSearch.mockResolvedValue([
-			makeShow(1, ["Drama"]),
-			makeShow(2, ["Comedy"]),
-			makeShow(3, ["Drama"]),
-		]);
+	it("ищет с нативной пагинацией, когда жанры не выбраны", async () => {
+		mockedSearch.mockResolvedValue(makePage(manyTv(20), 230, 12));
+
+		const result = await getShows({ query: "girls", page: 1, pageSize: 12 });
+
+		expect(mockedSearch).toHaveBeenCalledWith("girls", 1);
+		expect(result.items).toHaveLength(12);
+		expect(result.totalItems).toBe(230);
+		expect(result.totalPages).toBe(20);
+		expect(result.hasNext).toBe(true);
+	});
+
+	it("фильтрует по жанрам полную выдачу поиска", async () => {
+		mockedSearch.mockResolvedValue(
+			makePage([makeTv(1, [18]), makeTv(2, [35]), makeTv(3, [18])]),
+		);
 
 		const result = await getShows({
 			query: "test",
@@ -67,104 +167,74 @@ describe("getShows — режим поиска", () => {
 		expect(result.hasNext).toBe(true);
 	});
 
-	it("пагинирует всю выдачу /shows?q= по 12 в странице", async () => {
-		mockedSearch.mockResolvedValue(manyShows(230));
+	it("при свежем кеше не ходит в TMDB", async () => {
+		mockedGetFresh.mockImplementation(async (key: string) => {
+			if (key === "tmdb:genre-names") {
+				return new Map(GENRES.map((genre) => [genre.id, genre.name]));
+			}
+			if (key === "tmdb:search:test:1") {
+				return {
+					items: Array.from({ length: 12 }, (_, i) => makeShow(i)),
+					totalResults: 12,
+				};
+			}
+			return null;
+		});
 
-		const first = await getShows({ query: "girls", page: 1, pageSize: 12 });
-		expect(first.items).toHaveLength(12);
-		expect(first.totalItems).toBe(230);
-		expect(first.totalPages).toBe(20);
-		expect(first.hasNext).toBe(true);
-
-		const last = await getShows({ query: "girls", page: 20, pageSize: 12 });
-		expect(last.items).toHaveLength(2);
-		expect(last.hasNext).toBe(false);
-	});
-
-	it("при свежем кеше не ходит в TVmaze", async () => {
-		const cached = [makeShow(1)];
-		mockedGetFresh.mockResolvedValue(cached);
-
-		const result = await getShows({ query: "Test" });
+		const result = await getShows({ query: "Test", pageSize: 12 });
 
 		expect(mockedSearch).not.toHaveBeenCalled();
-		expect(mockedSet).not.toHaveBeenCalled();
-		expect(result.items).toEqual(cached);
-	});
-
-	it("при промахе кеша идёт в TVmaze и обновляет кеш", async () => {
-		mockedSearch.mockResolvedValue([makeShow(1)]);
-
-		await getShows({ query: "Breaking Bad" });
-
-		expect(mockedGetFresh).toHaveBeenCalledWith(
-			"tvmaze:shows-by-name:breaking bad",
-		);
-		expect(mockedSearch).toHaveBeenCalledWith("Breaking Bad");
-		expect(mockedSet).toHaveBeenCalledWith(
-			"tvmaze:shows-by-name:breaking bad",
-			[makeShow(1)],
-		);
-	});
-});
-
-describe("getShows — режим каталога", () => {
-	it("вырезает окно из 250-элементной страницы TVmaze", async () => {
-		mockedFetchPage.mockResolvedValue(manyShows(250));
-
-		const result = await getShows({ page: 2, pageSize: 20 });
-
-		expect(mockedFetchPage).toHaveBeenCalledWith(0);
-		expect(result.items.map((show) => show.id)).toEqual(
-			manyShows(20, 20).map((show) => show.id),
-		);
-		expect(result.totalItems).toBeNull();
-		expect(result.hasNext).toBe(true);
-	});
-
-	it("добирает из следующей страницы TVmaze, чтобы окно было полным", async () => {
-		mockedFetchPage.mockImplementation((page) =>
-			Promise.resolve(manyShows(250, page * 250)),
-		);
-
-		// pageSize 200, page 2 → offset 200 внутри страницы 0: там только 50 шоу
-		const result = await getShows({ page: 2, pageSize: 200 });
-
-		expect(mockedFetchPage).toHaveBeenCalledWith(0);
-		expect(mockedFetchPage).toHaveBeenCalledWith(1);
-		expect(result.items).toHaveLength(200);
-		expect(result.items[0].id).toBe(200);
-		expect(result.items[199].id).toBe(399);
-	});
-
-	it("возвращает hasNext=false на неполном окне (конец каталога)", async () => {
-		mockedFetchPage.mockImplementation((page) =>
-			page === 0 ? Promise.resolve(manyShows(10)) : Promise.resolve([]),
-		);
-
-		const result = await getShows({ page: 1, pageSize: 20 });
-
-		expect(result.items).toHaveLength(10);
-		expect(result.hasNext).toBe(false);
+		expect(mockedFetchGenres).not.toHaveBeenCalled();
+		expect(result.items).toHaveLength(12);
+		expect(result.totalItems).toBe(12);
 	});
 });
 
 describe("getGenres", () => {
 	it("возвращает уникальные жанры в порядке первого появления", async () => {
-		mockedGetFresh.mockResolvedValue([
-			makeShow(1, ["Drama", "Comedy"]),
-			makeShow(2, ["Comedy", "Sci-Fi"]),
-		]);
+		mockedSearch.mockResolvedValue(
+			makePage([makeTv(1, [18, 35]), makeTv(2, [35])]),
+		);
 
 		const genres = await getGenres({ query: "test" });
 
-		expect(genres).toEqual(["Drama", "Comedy", "Sci-Fi"]);
+		expect(genres).toEqual(["Drama", "Comedy"]);
 	});
 
-	it("для пустого query не ходит ни в кэш, ни в TVmaze", async () => {
+	it("для пустого query не ходит ни в кэш, ни в TMDB", async () => {
 		await expect(getGenres({ query: "   " })).resolves.toEqual([]);
 
 		expect(mockedGetFresh).not.toHaveBeenCalled();
 		expect(mockedSearch).not.toHaveBeenCalled();
+	});
+});
+
+describe("resolveShow", () => {
+	it("при промахе кеша догружает детали из TMDB и индексирует", async () => {
+		mockedFetchById.mockResolvedValue({
+			id: 7,
+			name: "Show 7",
+			genres: [{ id: 18, name: "Drama" }],
+			overview: "",
+			poster_path: null,
+			vote_average: 0,
+			vote_count: 0,
+			first_air_date: "2020-01-01",
+			status: "Ended",
+		});
+
+		const show = await resolveShow(7);
+
+		expect(mockedFetchById).toHaveBeenCalledWith(7);
+		expect(show).toMatchObject({ id: 7, genres: ["Drama"], status: "Ended" });
+	});
+
+	it("возвращает шоу из индекса кеша без запроса в TMDB", async () => {
+		mockedGetPayload.mockResolvedValue(makeShow(7, ["Drama"]));
+
+		const show = await resolveShow(7);
+
+		expect(show).toEqual(makeShow(7, ["Drama"]));
+		expect(mockedFetchById).not.toHaveBeenCalled();
 	});
 });
