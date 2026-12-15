@@ -1,10 +1,8 @@
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 
+import { createGenreMap } from "../utils/createGenreMap";
+
 /** Снять все отметки жанров — состояние «Все» */
 export const clearGenres = () => {
-	const next = new Map<string, boolean>();
-	for (const genre of genreStorage.genres.keys()) {
-		next.set(genre, false);
-	}
-	genreStorage.genres = next;
+	genreStorage.genres = createGenreMap(genreStorage.genres.keys());
 };

@@ -3,11 +3,8 @@ import { useCallback } from "react";
 import { fakeWaiter } from "~/libs/fake-waiter";
 import { useInputDebounce } from "~/libs/input-debounce";
 
-import {
-	emptyQueryRegistry,
-	isEmptyResultError,
-	normalizeQuery,
-} from "./EmptyQueryRegistry";
+import { emptyQueryRegistry, isEmptyResultError } from "./EmptyQueryRegistry";
+import { normalizeQuery } from "./utils/normalizeQuery";
 
 const shouldSkipRequest = (value: string) =>
 	emptyQueryRegistry.shouldSkip(value);

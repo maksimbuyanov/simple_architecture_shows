@@ -1,5 +1,4 @@
-/** Единая нормализация ключа запроса для реестра и дедупликации в дебаунсе */
-export const normalizeQuery = (query: string) => query.trim().toLowerCase();
+import { normalizeQuery } from "./utils/normalizeQuery";
 
 export const EMPTY_RESULT_ERROR_CODE = "empty";
 

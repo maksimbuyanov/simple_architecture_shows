@@ -6,13 +6,15 @@ import {
 } from "~/libs/backend-client";
 import { authSessionStorage, userStorage } from "~/storages/user";
 
+import { normalizeEmail } from "../utils/normalizeEmail";
+
 /**
  * Вход по email: backend открывает сессию, клиент запоминает её id
  * для восстановления и кладёт пользователя в хранилище.
  * Флаги перечитает useFeatureFlags по изменению user.
  */
 export const login = async (input: string): Promise<BackendResult<User>> => {
-	const email = input.trim().toLowerCase();
+	const email = normalizeEmail(input);
 	if (email.length === 0) {
 		return {
 			ok: false,

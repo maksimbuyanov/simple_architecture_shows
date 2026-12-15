@@ -8,16 +8,14 @@ import { fakeWaiter } from "~/libs/fake-waiter";
 import { showError, showSuccess } from "~/libs/notifications";
 import { useCanEditFlags } from "~/logic/useCanEditFlags";
 
-import {
-	cloneSettings,
-	collectChanges,
-	formatSaveFailures,
-	toFlagViewModels,
-} from "./settings";
 import { loadFlagSettings } from "./tasks/load-flag-settings";
 import { saveFlagSettings } from "./tasks/save-flag-settings";
 import { updateDraft } from "./tasks/update-draft";
 import { FLAG_GROUPS } from "./types";
+import { cloneSettings } from "./utils/cloneSettings";
+import { collectChanges } from "./utils/collectChanges";
+import { formatSaveFailures } from "./utils/formatSaveFailures";
+import { toFlagViewModels } from "./utils/toFlagViewModels";
 
 export const usePresenter = () => {
 	const canManage = useCanEditFlags();

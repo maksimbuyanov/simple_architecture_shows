@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { notifyFavoriteToggle } from "~/pages/shows-search/logic/favorite-toggle-notification";
 import { useShowCardVariant } from "~/pages/shows-search/logic/useShowCardVariant";
+import { formatPremiereYear } from "~/pages/shows-search/logic/utils/formatPremiereYear";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 import { toggleFavorite } from "~/pages/shows-search/tasks/toggle-favorite";
 import { userStorage } from "~/storages/user";
@@ -34,7 +35,7 @@ export function usePresenter({ show }: ShowCardProps) {
 		name: show.name,
 		image: show.image?.medium,
 		rating: show.rating.average,
-		year: show.premiered?.slice(0, 4) ?? "—",
+		year: formatPremiereYear(show.premiered),
 		status: show.status,
 		summary: stripHtml(show.summary) || "Описание отсутствует",
 		isFavorite: canToggleFavorite && favoriteIds.has(show.id),

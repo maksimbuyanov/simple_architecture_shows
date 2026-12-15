@@ -1,7 +1,7 @@
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
 
-import { normalizeQuery } from "../EmptyQueryRegistry";
+import { normalizeQuery } from "../utils/normalizeQuery";
 import { applyGenre } from "./apply-genre";
 import { clearGenres } from "./clear-genres";
 import { rememberSuccessfulSearch } from "./remember-successful-search";
