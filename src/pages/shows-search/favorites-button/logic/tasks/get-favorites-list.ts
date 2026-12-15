@@ -1,0 +1,15 @@
+import { backendClient } from "~/libs/backend-client";
+import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
+export type GetFavoritesListResult = { ok: true } | { ok: false; error: Error };
+
+/** Загружает список избранного и обновляет снимок для drawer */
+export const getFavoritesList = async (): Promise<GetFavoritesListResult> => {
+	const list = await backendClient.getFavorites();
+
+	if (!list.ok) {
+		return { ok: false, error: list.error };
+	}
+
+	favoriteStorage.shows = list.data;
+	return { ok: true };
+};
