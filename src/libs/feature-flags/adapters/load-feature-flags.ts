@@ -6,7 +6,7 @@ import { featureFlagStorage } from "./feature-flag-storage";
 /**
  * Полная загрузка публичных флагов для конкретного пользователя (или гостя).
  * Снимок заменяется целиком: значения флагов зависят от аудитории.
- * Точечные обновления приходят через applyFeatureFlagChange → updateFeatureFlag.
+ * Точечные обновления приходят через applyFeatureFlagMessage → applyFeatureFlagChange → updateFeatureFlag.
  * loadedFor запоминает, для кого загружено, чтобы не делать повторный
  * запрос после явной загрузки в login.
  */
