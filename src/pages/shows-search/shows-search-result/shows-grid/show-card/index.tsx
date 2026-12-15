@@ -9,9 +9,9 @@ import {
 	Title,
 	Tooltip,
 } from "~/libs/ui";
+import { PosterCard } from "~/pages/shows-search/components/poster-card";
 
 import { usePresenter } from "./logic/usePresenter";
-import { PosterCard } from "./poster-card";
 import type { ShowCardProps } from "./types";
 
 export function ShowCard(props: ShowCardProps) {

@@ -61,4 +61,25 @@ describe("applyFeatureFlagChange", () => {
 
 		expect(featureFlagStorage.flags.has("unknown")).toBe(false);
 	});
+
+	it("меняет только свой флаг и сохраняет остальные", () => {
+		const optimistic: FeatureFlag = {
+			name: "shows.favoritesOptimistic",
+			value: "off",
+		};
+		featureFlagStorage.flags = new Map([
+			[flag.name, flag],
+			[optimistic.name, optimistic],
+		]);
+
+		applyFeatureFlagChange("shows.cardStyle", "poster", "guest");
+
+		expect(featureFlagStorage.flags.get("shows.cardStyle")?.value).toBe(
+			"poster",
+		);
+		expect(featureFlagStorage.flags.get("shows.favoritesOptimistic")).toBe(
+			optimistic,
+		);
+		expect(featureFlagStorage.loadedFor).toBeNull();
+	});
 });

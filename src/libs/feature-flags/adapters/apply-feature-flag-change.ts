@@ -4,6 +4,7 @@ import type {
 } from "~/backend/contract/entities";
 
 import { featureFlagStorage } from "./feature-flag-storage";
+import { updateFeatureFlag } from "./update-feature-flag";
 
 /**
  * Применить push-событие backend к публичному стору.
@@ -26,13 +27,9 @@ export const applyFeatureFlagChange = (
 		return;
 	}
 
-	const current = featureFlagStorage.flags.get(name);
-	if (!current) {
+	if (!featureFlagStorage.flags.has(name)) {
 		return;
 	}
 
-	featureFlagStorage.flags = new Map(featureFlagStorage.flags).set(name, {
-		...current,
-		value,
-	});
+	updateFeatureFlag({ name, value });
 };

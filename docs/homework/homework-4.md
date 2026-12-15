@@ -306,4 +306,7 @@ setFlag(params: SetFeatureFlagParams): Promise<BackendResult<FeatureFlagSetting>
 - [ ] **Проверить необходимость `searchRequestGuard`.** Оценить, можно ли отказаться от общего guard'а поиска (например, в пользу request id или `AbortSignal` на уровне транспорта) и убрать ручную синхронизацию поиска, пагинации и жанров. Сейчас он лежит в `src/pages/shows-search/search-request-guard.ts`.
 - [ ] **Переименовать `src/modules` → `src/pages`.** Оценить, насколько имя `pages` точнее отражает смысл (страницы/фичи), обновить импорты, конфиг `module-isolation`, архитектурные проверки, документацию и `AGENTS.md`; решить, остаётся ли термин «модуль» концепцией или тоже переименовывается.
 
+- [ ] **Частичное обновление флагов в `loadFeatureFlags`.** Сейчас `loadFeatureFlags` всегда загружает весь список (`flags.list`) и целиком заменяет `Map` в `featureFlagStorage`. Обновление может прийти по одному конкретному флагу — нужно менять только его значение, не перезаписывая остальные; продумать формат частичного обновления стора и его связь с `loadedFor`.
+- [ ] **Точечный селектор для `useShowCardVariant`.** Сейчас хук подписан на весь стор флагов (`featureFlagStorage.useFlags()`) и перерендеривается при изменении любого флага. Нужен селектор только по `shows.cardStyle`, например производное значение через `useSyncExternalStore`: `flags.get(SHOWS_CARD_STYLE_FLAG)?.value === "poster" ? "poster" : "classic"`. Карточки должны перерендериваться только при смене своего флага.
+
 :rocket: Enjoy! Да прибудет с вами сила! :fire:

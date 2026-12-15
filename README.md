@@ -54,23 +54,32 @@ localStorage.removeItem("backend.failEvery"); // выключить (по умо
 - Счётчик запросов живёт в памяти Service Worker и сбрасывается при его
   перезапуске.
 
-## GitHub Pages (preview)
+## GitHub Pages
 
 Проект публикуется по подпути `/<repo>/`, поэтому для сборки задаётся
 `PUBLIC_BASE_PATH`; в dev и обычном `npm run build` база остаётся `/`.
+Локально: `npm run build:pages` — собирает `dist/`, добавляет `404.html`
+(SPA-fallback для прямых ссылок вроде `/<repo>/login`) и `.nojekyll`.
 
-```bash
-npm run build:pages
-```
+### Деплой через GitHub Actions
 
-Скрипт собирает `dist/`, добавляет `404.html` (SPA-fallback для прямых
-ссылок вроде `/<repo>/login`) и `.nojekyll` (чтобы GitHub Pages не трогал
-файлы через Jekyll). Ветка `preview` содержит только содержимое `dist/`
-в корне. Настройки Pages в интерфейсе GitHub:
+Пуш в `main` (или ручной запуск) запускает workflow
+`.github/workflows/deploy-pages.yml`, который собирает сайт и выкладывает
+`dist/`.
 
-- Source: **Deploy from a branch**
-- Branch: `preview`
-- Folder: `/ (root)`
+1. Settings → Secrets and variables → Actions → New repository secret:
+   `TMDB_API_KEY` = ключ TMDB.
+2. Settings → Pages → Source: **GitHub Actions**.
+3. Пуш в `main` или Actions → Deploy to GitHub Pages → Run workflow.
+
+Ключ берётся из секрета на этапе сборки и не попадает в git-историю.
+
+⚠️ GitHub Pages — статический хостинг: собранный `sw.js` всё равно содержит
+ключ, потому что уходит в браузер. Любой посетитель может его извлечь — это
+ограничение статики, а не сборки. Секрет защищает репозиторий и историю git,
+но не сам сайт. Чтобы ключ вообще не попадал в браузер, нужен серверный
+прокси (например, Cloudflare Worker), который добавляет ключ на своей
+стороне.
 
 Если репозиторий переименован, обновите `PUBLIC_BASE_PATH` в скрипте
 `build:pages`.

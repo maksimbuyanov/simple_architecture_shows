@@ -1,7 +1,7 @@
 import { SimpleGrid } from "~/libs/ui";
+import { PosterCardStyles } from "~/pages/shows-search/components/poster-card-styles";
 
 import { usePresenter } from "./logic/usePresenter";
-import { PosterCardStyles } from "./poster-card-styles";
 import { ShowCard } from "./show-card";
 import type { ShowsGridProps } from "./types";
 

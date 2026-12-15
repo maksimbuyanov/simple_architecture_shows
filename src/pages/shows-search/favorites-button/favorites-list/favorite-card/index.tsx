@@ -1,12 +1,15 @@
 import { ActionIcon, Card, Group, Image, Text, Title } from "~/libs/ui";
+import { PosterCard } from "~/pages/shows-search/components/poster-card";
 
 import { usePresenter } from "./logic/usePresenter";
 import type { FavoriteCardProps } from "./types";
 
 export function FavoriteCard(props: FavoriteCardProps) {
 	const {
+		variant,
 		name,
 		image,
+		summary,
 		rating,
 		year,
 		isFavorite,
@@ -14,6 +17,20 @@ export function FavoriteCard(props: FavoriteCardProps) {
 		canToggleFavorite,
 		onToggle,
 	} = usePresenter(props);
+
+	if (variant === "poster") {
+		return (
+			<PosterCard
+				name={name}
+				image={image}
+				summary={summary}
+				isFavorite={isFavorite}
+				isPending={isPending}
+				canToggleFavorite={canToggleFavorite}
+				onToggle={onToggle}
+			/>
+		);
+	}
 
 	return (
 		<Card shadow="sm" padding="md" radius="md" withBorder>

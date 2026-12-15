@@ -1,11 +1,17 @@
 import { Center, Drawer, Loader, SimpleGrid, Text } from "~/libs/ui";
+import { PosterCardStyles } from "~/pages/shows-search/components/poster-card-styles";
 
 import { FavoriteCard } from "./favorite-card";
 import { usePresenter } from "./logic/usePresenter";
 import type { FavoritesListProps } from "./types";
 
+const COLUMNS = {
+	classic: { base: 1, sm: 2 },
+	poster: { base: 2, sm: 3, lg: 4 },
+};
+
 export function FavoritesList(props: FavoritesListProps) {
-	const { shows } = usePresenter();
+	const { shows, variant } = usePresenter();
 
 	return (
 		<Drawer
@@ -26,11 +32,14 @@ export function FavoritesList(props: FavoritesListProps) {
 				</Text>
 			)}
 			{!props.loading && shows.length > 0 && (
-				<SimpleGrid cols={{ base: 1, sm: 2 }}>
-					{shows.map((show) => (
-						<FavoriteCard key={show.id} show={show} />
-					))}
-				</SimpleGrid>
+				<>
+					{variant === "poster" && <PosterCardStyles />}
+					<SimpleGrid cols={COLUMNS[variant]}>
+						{shows.map((show) => (
+							<FavoriteCard key={show.id} show={show} />
+						))}
+					</SimpleGrid>
+				</>
 			)}
 		</Drawer>
 	);

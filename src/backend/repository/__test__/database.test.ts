@@ -9,6 +9,7 @@ import { DB_NAME, DB_VERSION, migrateSchema } from "../database";
 const STORE_CACHE = "cache";
 const STORE_FAVORITES = "favorites";
 const STORE_FLAGS = "flags";
+const STORE_SESSIONS = "sessions";
 const INDEX_EMAIL = "email";
 
 function makeShow(id: number): Show {
@@ -95,6 +96,32 @@ function readIdsByEmail(db: IDBDatabase, email: string): Promise<number[]> {
 	});
 }
 
+function putToStore(
+	db: IDBDatabase,
+	storeName: string,
+	record: unknown,
+): Promise<void> {
+	return new Promise((resolve, reject) => {
+		const transaction = db.transaction(storeName, "readwrite");
+		transaction.objectStore(storeName).put(record);
+		transaction.oncomplete = () => resolve();
+		transaction.onerror = () => reject(transaction.error);
+	});
+}
+
+function readFromStore<T>(
+	db: IDBDatabase,
+	storeName: string,
+	key: IDBValidKey,
+): Promise<T | undefined> {
+	return new Promise((resolve, reject) => {
+		const transaction = db.transaction(storeName, "readonly");
+		const request = transaction.objectStore(storeName).get(key);
+		request.onsuccess = () => resolve(request.result as T | undefined);
+		request.onerror = () => reject(request.error);
+	});
+}
+
 beforeEach(async () => {
 	await deleteDatabase();
 });
@@ -124,7 +151,7 @@ describe("database — миграция схемы", () => {
 		expect(await readIdsByEmail(db, "a@example.com")).toEqual([]);
 	});
 
-	it("v2 без индекса email → актуальная: добавляет индекс, сохраняя избранное", async () => {
+	it("v2 без индекса email → актуальная: добавляет индекс и сбрасывает TVmaze-избранное", async () => {
 		const v2 = await openRaw(2, (db) => {
 			db.createObjectStore(STORE_FAVORITES, { keyPath: ["email", "id"] });
 		});
@@ -142,10 +169,10 @@ describe("database — миграция схемы", () => {
 			.objectStore(STORE_FAVORITES);
 
 		expect(() => store.index(INDEX_EMAIL)).not.toThrow();
-		expect(await readIdsByEmail(db, "a@example.com")).toEqual([1]);
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([]);
 	});
 
-	it("v2 с индексом email → актуальная: не дублирует индекс и не теряет данные", async () => {
+	it("v2 с индексом email → актуальная: не дублирует индекс и сбрасывает избранное", async () => {
 		const v2 = await openRaw(2, (db) => {
 			const store = db.createObjectStore(STORE_FAVORITES, {
 				keyPath: ["email", "id"],
@@ -162,10 +189,10 @@ describe("database — миграция схемы", () => {
 
 		const db = await openMigrated();
 
-		expect(await readIdsByEmail(db, "a@example.com")).toEqual([7]);
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([]);
 	});
 
-	it("v3 → актуальная: добавляет flags и сохраняет избранное", async () => {
+	it("v3 → актуальная: добавляет flags и сбрасывает TVmaze-избранное", async () => {
 		const v3 = await openRaw(3, (db) => {
 			db.createObjectStore(STORE_CACHE, { keyPath: "key" });
 			const store = db.createObjectStore(STORE_FAVORITES, {
@@ -184,15 +211,77 @@ describe("database — миграция схемы", () => {
 		const db = await openMigrated();
 
 		expect(db.objectStoreNames.contains(STORE_FLAGS)).toBe(true);
-		expect(await readIdsByEmail(db, "a@example.com")).toEqual([5]);
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([]);
 	});
 
-	it("свежая БД: создаёт cache, favorites с индексом email и flags", async () => {
+	it("v4 → актуальная: сбрасывает избранное, сохраняя cache и flags", async () => {
+		const v4 = await openRaw(4, (db) => {
+			db.createObjectStore(STORE_CACHE, { keyPath: "key" });
+			const favorites = db.createObjectStore(STORE_FAVORITES, {
+				keyPath: ["email", "id"],
+			});
+			favorites.createIndex(INDEX_EMAIL, "email");
+			db.createObjectStore(STORE_FLAGS, { keyPath: "name" });
+		});
+		await putRecord(v4, {
+			email: "a@example.com",
+			id: 42,
+			show: makeShow(42),
+			addedAt: 1,
+		});
+		await putToStore(v4, STORE_CACHE, {
+			key: "tmdb:discover:1",
+			payload: [],
+			timestamp: 1,
+		});
+		await putToStore(v4, STORE_FLAGS, {
+			name: "shows.cardStyle",
+			values: { authenticated: "poster", guest: "classic" },
+		});
+		v4.close();
+
+		const db = await openMigrated();
+
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([]);
+		expect(db.objectStoreNames.contains(STORE_SESSIONS)).toBe(true);
+		expect(
+			await readFromStore(db, STORE_CACHE, "tmdb:discover:1"),
+		).toMatchObject({ key: "tmdb:discover:1" });
+		expect(
+			await readFromStore(db, STORE_FLAGS, "shows.cardStyle"),
+		).toMatchObject({ name: "shows.cardStyle" });
+	});
+
+	it("v5 → актуальная: добавляет sessions и сохраняет избранное, cache и flags", async () => {
+		const v5 = await openRaw(5, (db) => {
+			db.createObjectStore(STORE_CACHE, { keyPath: "key" });
+			const favorites = db.createObjectStore(STORE_FAVORITES, {
+				keyPath: ["email", "id"],
+			});
+			favorites.createIndex(INDEX_EMAIL, "email");
+			db.createObjectStore(STORE_FLAGS, { keyPath: "name" });
+		});
+		await putRecord(v5, {
+			email: "a@example.com",
+			id: 42,
+			show: makeShow(42),
+			addedAt: 1,
+		});
+		v5.close();
+
+		const db = await openMigrated();
+
+		expect(db.objectStoreNames.contains(STORE_SESSIONS)).toBe(true);
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([42]);
+	});
+
+	it("свежая БД: создаёт cache, favorites с индексом email, flags и sessions", async () => {
 		const db = await openMigrated();
 
 		expect(db.objectStoreNames.contains(STORE_CACHE)).toBe(true);
 		expect(db.objectStoreNames.contains(STORE_FAVORITES)).toBe(true);
 		expect(db.objectStoreNames.contains(STORE_FLAGS)).toBe(true);
+		expect(db.objectStoreNames.contains(STORE_SESSIONS)).toBe(true);
 		const store = db
 			.transaction(STORE_FAVORITES, "readonly")
 			.objectStore(STORE_FAVORITES);
