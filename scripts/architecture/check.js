@@ -15,6 +15,7 @@ import { checkPageIsolation } from "./rules/page-isolation.js";
 import { checkPresenter } from "./rules/presenter.js";
 import { checkPresenterHandlers } from "./rules/presenter-handlers.js";
 import { checkTasks } from "./rules/tasks.js";
+import { checkUtils } from "./rules/utils.js";
 import { checkViewTasks } from "./rules/view-tasks.js";
 
 const checks = [
@@ -28,6 +29,7 @@ const checks = [
 	["view-tasks", checkViewTasks],
 	["page-isolation", checkPageIsolation],
 	["libs", checkLibs],
+	["utils", checkUtils],
 	["imports", checkImports],
 	["import-paths", checkImportPaths],
 	["import-groups", checkImportGroups],
