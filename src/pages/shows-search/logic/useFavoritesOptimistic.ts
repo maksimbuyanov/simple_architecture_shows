@@ -6,6 +6,8 @@ import { featureFlagStorage } from "~/libs/feature-flags";
  * `shows.favoritesOptimistic`.
  */
 export const useFavoritesOptimistic = (): boolean => {
-	const flags = featureFlagStorage.useFlags();
-	return flags.get(SHOWS_FAVORITES_OPTIMISTIC_FLAG)?.value === "on";
+	const value = featureFlagStorage.useFlagValue(
+		SHOWS_FAVORITES_OPTIMISTIC_FLAG,
+	);
+	return value === "on";
 };

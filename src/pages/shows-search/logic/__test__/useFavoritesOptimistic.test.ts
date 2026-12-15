@@ -3,7 +3,10 @@ import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { FeatureFlag } from "~/backend/contract/entities";
-import { SHOWS_FAVORITES_OPTIMISTIC_FLAG } from "~/backend/contract/feature-flags";
+import {
+	SHOWS_CARD_STYLE_FLAG,
+	SHOWS_FAVORITES_OPTIMISTIC_FLAG,
+} from "~/backend/contract/feature-flags";
 import { featureFlagStorage } from "~/libs/feature-flags";
 
 import { useFavoritesOptimistic } from "../useFavoritesOptimistic";
@@ -58,5 +61,34 @@ describe("useFavoritesOptimistic", () => {
 			]);
 		});
 		expect(result.current).toBe(true);
+	});
+
+	it("не перерисовывается при смене чужого флага", () => {
+		featureFlagStorage.flags = new Map([
+			[SHOWS_FAVORITES_OPTIMISTIC_FLAG, optimisticFlag("off")],
+			[
+				SHOWS_CARD_STYLE_FLAG,
+				{ name: SHOWS_CARD_STYLE_FLAG, value: "classic" },
+			],
+		]);
+		let renders = 0;
+		const { result } = renderHook(() => {
+			renders += 1;
+			return useFavoritesOptimistic();
+		});
+		expect(renders).toBe(1);
+
+		act(() => {
+			featureFlagStorage.flags = new Map([
+				[SHOWS_FAVORITES_OPTIMISTIC_FLAG, optimisticFlag("off")],
+				[
+					SHOWS_CARD_STYLE_FLAG,
+					{ name: SHOWS_CARD_STYLE_FLAG, value: "poster" },
+				],
+			]);
+		});
+
+		expect(renders).toBe(1);
+		expect(result.current).toBe(false);
 	});
 });

@@ -9,6 +9,6 @@ import { userStorage } from "../storages/user";
  */
 export const useCanEditFlags = (): boolean => {
 	const user = userStorage.useUser();
-	const flags = featureFlagStorage.useFlags();
-	return Boolean(user) && flags.get(IS_ADMIN_FLAG)?.value === true;
+	const isAdmin = featureFlagStorage.useFlagValue(IS_ADMIN_FLAG);
+	return Boolean(user) && isAdmin === true;
 };
