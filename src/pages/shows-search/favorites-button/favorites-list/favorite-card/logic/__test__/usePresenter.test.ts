@@ -2,7 +2,10 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SHOWS_FAVORITES_OPTIMISTIC_FLAG } from "~/backend/contract/feature-flags";
+import {
+	SHOWS_CARD_STYLE_FLAG,
+	SHOWS_FAVORITES_OPTIMISTIC_FLAG,
+} from "~/backend/contract/feature-flags";
 import { featureFlagStorage } from "~/libs/feature-flags";
 import { makeShow } from "~/pages/shows-search/logic/__test__/test-fixtures";
 import { notifyFavoriteToggle } from "~/pages/shows-search/logic/favorite-toggle-notification";
@@ -93,5 +96,15 @@ describe("favorite card presenter", () => {
 		});
 
 		expect(mockedToggleFavorite).toHaveBeenCalledWith(show.id, true);
+	});
+
+	it("берёт вариант карточки из фича-флага", () => {
+		featureFlagStorage.flags = new Map([
+			[SHOWS_CARD_STYLE_FLAG, { name: SHOWS_CARD_STYLE_FLAG, value: "poster" }],
+		]);
+
+		const { result } = renderHook(() => usePresenter({ show }));
+
+		expect(result.current.variant).toBe("poster");
 	});
 });

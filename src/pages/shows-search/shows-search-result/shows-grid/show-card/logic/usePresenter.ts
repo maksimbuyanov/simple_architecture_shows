@@ -6,9 +6,9 @@ import { useShowCardVariant } from "~/pages/shows-search/logic/useShowCardVarian
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 import { toggleFavorite } from "~/pages/shows-search/tasks/toggle-favorite";
 import { userStorage } from "~/storages/user";
+import { stripHtml } from "~/utils/html/strip-html";
 
 import type { ShowCardProps } from "../types";
-import { stripHtml } from "./utils/stripHtml";
 
 export function usePresenter({ show }: ShowCardProps) {
 	const variant = useShowCardVariant();
