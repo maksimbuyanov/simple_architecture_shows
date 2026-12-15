@@ -1,3 +1,4 @@
+import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -25,9 +26,9 @@ vi.mock("~/backend/repository/flags-repository", () => ({
 const FLAG = SHOWS_CARD_STYLE_FLAG;
 const OPTIMISTIC_FLAG = SHOWS_FAVORITES_OPTIMISTIC_FLAG;
 
-beforeEach(() => {
+beforeEach(async () => {
 	flagsStore.clear();
-	resetSession();
+	await resetSession();
 });
 
 describe("listFlags", () => {
@@ -87,7 +88,7 @@ describe("getFlagSettings", () => {
 			code: "UNAUTHORIZED",
 		});
 
-		resetSession();
+		await resetSession();
 		await expect(getFlagSettings()).rejects.toMatchObject({
 			code: "UNAUTHORIZED",
 		});
@@ -109,7 +110,7 @@ describe("setFlag", () => {
 			guest: "poster",
 		});
 
-		resetSession();
+		await resetSession();
 		expect((await listFlags())[0].value).toBe("poster");
 
 		await login({ email: "user@example.com" });
@@ -120,7 +121,7 @@ describe("setFlag", () => {
 		await login({ email: ADMIN_EMAIL });
 		await setFlag({ name: FLAG, value: "poster", group: "authenticated" });
 
-		resetSession();
+		await resetSession();
 		await login({ email: "user@example.com" });
 
 		expect((await listFlags())[0].value).toBe("poster");

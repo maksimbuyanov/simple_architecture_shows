@@ -3,16 +3,18 @@
  * Схема спроектирована как будущие таблицы серверной БД:
  *   cache      — ключ запроса → данные + метка времени;
  *   favorites  — (email, id шоу) → данные шоу + дата добавления;
- *   flags      — имя флага → значения по аудиториям.
+ *   flags      — имя флага → значения по аудиториям;
+ *   sessions   — текущая серверная сессия.
  * Доступ к хранилищу — только через репозитории этого слоя.
  */
 
 export const DB_NAME = "tv-shows-explorer";
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 
 export const STORE_CACHE = "cache";
 export const STORE_FAVORITES = "favorites";
 export const STORE_FLAGS = "flags";
+export const STORE_SESSIONS = "sessions";
 export const INDEX_FAVORITES_EMAIL = "email";
 
 let databasePromise: Promise<IDBDatabase> | null = null;
@@ -35,7 +37,9 @@ export function getDatabase(): Promise<IDBDatabase> {
  *   сохраняя уже персональные записи;
  * - v3 → v4: добавляем таблицу flags для значений по аудиториям;
  * - v4 → v5: сбрасываем избранное — id TVmaze и TMDB несовместимы,
- *   старые записи могли бы «прилипнуть» к чужим шоу с тем же id.
+ *   старые записи могли бы «прилипнуть» к чужим шоу с тем же id;
+ * - v5 → v6: добавляем таблицу sessions, чтобы сессия переживала
+ *   перезапуск Service Worker.
  */
 export function migrateSchema(
 	db: IDBDatabase,
@@ -59,6 +63,7 @@ export function migrateSchema(
 	}
 
 	ensureFlagsStore(db);
+	ensureSessionsStore(db);
 
 	// При апгрейде с v1 favorites уже пересоздан пустым — чистим только с v2+
 	if (oldVersion >= 2 && oldVersion < 5) {
@@ -70,6 +75,13 @@ export function migrateSchema(
 function ensureFlagsStore(db: IDBDatabase): void {
 	if (!db.objectStoreNames.contains(STORE_FLAGS)) {
 		db.createObjectStore(STORE_FLAGS, { keyPath: "name" });
+	}
+}
+
+/** Таблица sessions: текущая сессия backend */
+function ensureSessionsStore(db: IDBDatabase): void {
+	if (!db.objectStoreNames.contains(STORE_SESSIONS)) {
+		db.createObjectStore(STORE_SESSIONS, { keyPath: "key" });
 	}
 }
 

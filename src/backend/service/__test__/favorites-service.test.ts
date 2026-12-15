@@ -1,3 +1,4 @@
+import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Show } from "~/backend/contract/entities";
@@ -45,7 +46,7 @@ const show: Show = {
 
 beforeEach(async () => {
 	vi.clearAllMocks();
-	resetSession();
+	await resetSession();
 	await login({ email: "  User@Example.com " });
 	mockedPut.mockResolvedValue(undefined);
 	mockedDelete.mockResolvedValue(undefined);
@@ -96,8 +97,8 @@ describe("getFavorites", () => {
 });
 
 describe("гость", () => {
-	beforeEach(() => {
-		resetSession();
+	beforeEach(async () => {
+		await resetSession();
 	});
 
 	it("не может добавить шоу в избранное", async () => {

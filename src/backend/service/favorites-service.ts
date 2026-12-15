@@ -17,8 +17,8 @@ import { resolveShow } from "./shows-service";
  * Без авторизации операции запрещены на уровне backend, а не только UI.
  */
 
-function requireEmail(): string {
-	const user = getCurrentUser();
+async function requireEmail(): Promise<string> {
+	const user = await getCurrentUser();
 	if (!user) {
 		throw new BackendError("UNAUTHORIZED", "Требуется авторизация");
 	}
@@ -29,10 +29,8 @@ function requireEmail(): string {
  * Идемпотентно: повторное добавление просто обновляет запись.
  * Данные шоу берём из собственного кеша — клиент присылает только id.
  */
-export async function addFavorite(
-	params: AddFavoriteParams,
-): Promise<null> {
-	const email = requireEmail();
+export async function addFavorite(params: AddFavoriteParams): Promise<null> {
+	const email = await requireEmail();
 	const show = await resolveShow(params.id);
 	if (!show) {
 		throw new Error(
@@ -47,13 +45,13 @@ export async function addFavorite(
 export async function deleteFavorite(
 	params: DeleteFavoriteParams,
 ): Promise<null> {
-	const email = requireEmail();
+	const email = await requireEmail();
 	await deleteFavoriteRecord(email, params.id);
 	return null;
 }
 
 export async function getFavorites(): Promise<Show[]> {
-	const email = requireEmail();
+	const email = await requireEmail();
 	const records = await getAllFavorites(email);
 	return records.map((record) => record.show);
 }

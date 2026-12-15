@@ -79,7 +79,7 @@ function requireAdmin(user: User | null): void {
  * Без options и без admin.editFlags: на клиенте только имя и значение.
  */
 export async function listFlags(): Promise<FeatureFlag[]> {
-	const user = getCurrentUser();
+	const user = await getCurrentUser();
 	const group = getUserGroup(user);
 
 	const flags = await Promise.all(
@@ -98,7 +98,7 @@ export async function listFlags(): Promise<FeatureFlag[]> {
 
 /** Настройки для админки: опции и значения по всем аудиториям */
 export async function getFlagSettings(): Promise<FeatureFlagSetting[]> {
-	requireAdmin(getCurrentUser());
+	requireAdmin(await getCurrentUser());
 
 	return Promise.all(
 		FLAG_REGISTRY.map(async (definition) => ({
@@ -113,7 +113,7 @@ export async function getFlagSettings(): Promise<FeatureFlagSetting[]> {
 export async function setFlag(
 	params: SetFeatureFlagParams,
 ): Promise<FeatureFlagSetting> {
-	requireAdmin(getCurrentUser());
+	requireAdmin(await getCurrentUser());
 
 	const definition = FLAG_REGISTRY.find((flag) => flag.name === params.name);
 	if (!definition) {

@@ -9,6 +9,7 @@ import { DB_NAME, DB_VERSION, migrateSchema } from "../database";
 const STORE_CACHE = "cache";
 const STORE_FAVORITES = "favorites";
 const STORE_FLAGS = "flags";
+const STORE_SESSIONS = "sessions";
 const INDEX_EMAIL = "email";
 
 function makeShow(id: number): Show {
@@ -242,6 +243,7 @@ describe("database — миграция схемы", () => {
 		const db = await openMigrated();
 
 		expect(await readIdsByEmail(db, "a@example.com")).toEqual([]);
+		expect(db.objectStoreNames.contains(STORE_SESSIONS)).toBe(true);
 		expect(
 			await readFromStore(db, STORE_CACHE, "tmdb:discover:1"),
 		).toMatchObject({ key: "tmdb:discover:1" });
@@ -250,12 +252,36 @@ describe("database — миграция схемы", () => {
 		).toMatchObject({ name: "shows.cardStyle" });
 	});
 
-	it("свежая БД: создаёт cache, favorites с индексом email и flags", async () => {
+	it("v5 → актуальная: добавляет sessions и сохраняет избранное, cache и flags", async () => {
+		const v5 = await openRaw(5, (db) => {
+			db.createObjectStore(STORE_CACHE, { keyPath: "key" });
+			const favorites = db.createObjectStore(STORE_FAVORITES, {
+				keyPath: ["email", "id"],
+			});
+			favorites.createIndex(INDEX_EMAIL, "email");
+			db.createObjectStore(STORE_FLAGS, { keyPath: "name" });
+		});
+		await putRecord(v5, {
+			email: "a@example.com",
+			id: 42,
+			show: makeShow(42),
+			addedAt: 1,
+		});
+		v5.close();
+
+		const db = await openMigrated();
+
+		expect(db.objectStoreNames.contains(STORE_SESSIONS)).toBe(true);
+		expect(await readIdsByEmail(db, "a@example.com")).toEqual([42]);
+	});
+
+	it("свежая БД: создаёт cache, favorites с индексом email, flags и sessions", async () => {
 		const db = await openMigrated();
 
 		expect(db.objectStoreNames.contains(STORE_CACHE)).toBe(true);
 		expect(db.objectStoreNames.contains(STORE_FAVORITES)).toBe(true);
 		expect(db.objectStoreNames.contains(STORE_FLAGS)).toBe(true);
+		expect(db.objectStoreNames.contains(STORE_SESSIONS)).toBe(true);
 		const store = db
 			.transaction(STORE_FAVORITES, "readonly")
 			.objectStore(STORE_FAVORITES);

@@ -34,7 +34,7 @@ Worker; UI не знает, кто реализует контракт.
 - `auth.login` открывает сессию и возвращает её id; клиент хранит этот id в `localStorage`, а пользователя — в `userStorage`.
 - При старте приложения `restoreSession` вызывает `auth.restore(sessionId)`. Если backend отвечает `UNAUTHORIZED` (сессии нет, она истекла или id чужой), клиент забывает сессию и продолжает гостем.
 - При временной ошибке (`INTERNAL`, недоступность Service Worker) `restoreSession` сохраняет id сессии и остаётся гостем — сессию можно восстановить следующей перезагрузкой.
-- Сессия живёт в памяти Service Worker и имеет TTL (7 дней); это осознанное ограничение — сессии теряются при перезапуске Service Worker (подробнее в [backend.md](./backend.md)). Автовход по email больше не используется.
+- Сессия хранится в IndexedDB backend и имеет TTL (7 дней); она переживает перезапуск Service Worker и перезагрузку страницы (подробнее в [backend.md](./backend.md)). Автовход по email больше не используется.
 - `login` живёт в `src/pages/auth/logic/tasks`, `restoreSession`/`invalidateSession` — в `src/tasks`, `logout` — в `src/pages/shows-search/user-menu/logic/tasks`; компоненты вызывают их через презентеры.
 - После входа email показывается в шапке. `logout` — фасад из `endSession` (закрыть сессию на backend) и `cleanStorages` (id сессии, `userStorage`, кеш избранного); по продуктовому решению презентер после выхода остаётся на текущей странице.
 - Форма входа использует нативные подсказки браузера (`name="email"` + `autocomplete="email"`); собственная история входов не хранится.
