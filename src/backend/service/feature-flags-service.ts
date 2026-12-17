@@ -12,6 +12,7 @@ import {
 	ADMIN_EMAIL,
 	IS_ADMIN_FLAG,
 	SHOWS_CARD_STYLE_FLAG,
+	SHOWS_FAVORITES_OPTIMISTIC_FLAG,
 } from "../contract/feature-flags";
 import { getFlagRecord, putFlagRecord } from "../repository/flags-repository";
 import { getCurrentUser } from "./auth-service";
@@ -33,6 +34,11 @@ const FLAG_REGISTRY: readonly FlagDefinition[] = [
 		name: SHOWS_CARD_STYLE_FLAG,
 		options: ["classic", "poster"],
 		defaultValue: "classic",
+	},
+	{
+		name: SHOWS_FAVORITES_OPTIMISTIC_FLAG,
+		options: ["off", "on"],
+		defaultValue: "off",
 	},
 ];
 
@@ -73,7 +79,7 @@ function requireAdmin(user: User | null): void {
  * Без options и без admin.editFlags: на клиенте только имя и значение.
  */
 export async function listFlags(): Promise<FeatureFlag[]> {
-	const user = getCurrentUser();
+	const user = await getCurrentUser();
 	const group = getUserGroup(user);
 
 	const flags = await Promise.all(
@@ -92,7 +98,7 @@ export async function listFlags(): Promise<FeatureFlag[]> {
 
 /** Настройки для админки: опции и значения по всем аудиториям */
 export async function getFlagSettings(): Promise<FeatureFlagSetting[]> {
-	requireAdmin(getCurrentUser());
+	requireAdmin(await getCurrentUser());
 
 	return Promise.all(
 		FLAG_REGISTRY.map(async (definition) => ({
@@ -107,7 +113,7 @@ export async function getFlagSettings(): Promise<FeatureFlagSetting[]> {
 export async function setFlag(
 	params: SetFeatureFlagParams,
 ): Promise<FeatureFlagSetting> {
-	requireAdmin(getCurrentUser());
+	requireAdmin(await getCurrentUser());
 
 	const definition = FLAG_REGISTRY.find((flag) => flag.name === params.name);
 	if (!definition) {

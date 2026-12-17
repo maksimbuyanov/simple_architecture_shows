@@ -1,4 +1,9 @@
-import type { FeatureFlag } from "~/backend/contract/entities";
+import { useSyncExternalStore } from "react";
+
+import type {
+	FeatureFlag,
+	FeatureFlagValue,
+} from "~/backend/contract/entities";
 import { BaseStorage, observable } from "~/libs/base-storage";
 
 /**
@@ -8,7 +13,13 @@ import { BaseStorage, observable } from "~/libs/base-storage";
 export class FeatureFlags extends BaseStorage {
 	@observable
 	accessor flags: ReadonlyMap<string, FeatureFlag> = new Map();
-	useFlags = this.createHook(() => this.flags);
+
+	/**
+	 * Точечная подписка на значение одного флага: компонент
+	 * перерисовывается только при изменении этого значения.
+	 */
+	useFlagValue = (name: string): FeatureFlagValue | undefined =>
+		useSyncExternalStore(this.subscribe, () => this.flags.get(name)?.value);
 
 	/**
 	 * Для кого загружены флаги: undefined — ещё не загружали,

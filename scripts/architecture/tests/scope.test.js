@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { DEFAULT_START_PATH, parseCheckArguments } from "../lib/common.js";
-import { checkFolderNames } from "../rules/folder-names.js";
+import { checkFolderNames } from "../rules/folder-names/folder-names.js";
 import { createProject, writeFixture } from "./fixtures.js";
 
 test("scope: по умолчанию используется src/pages", () => {

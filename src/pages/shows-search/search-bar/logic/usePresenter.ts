@@ -1,8 +1,12 @@
 import type { ChangeEvent } from "react";
 
+import { searchStorage } from "~/pages/shows-search/storages/shows";
+
 import type { SearchBarProps } from "../types";
 
-export const usePresenter = ({ loading, onChange, value }: SearchBarProps) => {
+export const usePresenter = ({ onChange, value }: SearchBarProps) => {
+	const status = searchStorage.useStatus();
+
 	return {
 		value: value ?? "",
 		onChange: (e: ChangeEvent<HTMLInputElement>) => {
@@ -11,6 +15,6 @@ export const usePresenter = ({ loading, onChange, value }: SearchBarProps) => {
 		onReset: () => {
 			onChange("");
 		},
-		loading,
+		loading: status === "loading",
 	};
 };

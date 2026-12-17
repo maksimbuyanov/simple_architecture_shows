@@ -21,6 +21,7 @@ import type {
 import { BackendCommands } from "~/backend/contract/messages";
 
 import { ApiError, AuthError } from "../core/errors";
+import { subscribeToServerMessages } from "../core/server-messages";
 import { type BackendResult, notifyUnauthorized } from "../core/transport";
 
 /**
@@ -117,6 +118,8 @@ async function call<C extends BackendCommand>(
 }
 
 export const backendClient = {
+	onMessage: (listener: (message: unknown) => void): (() => void) =>
+		subscribeToServerMessages(listener),
 	getShows: (
 		params: GetShowsParams,
 	): Promise<BackendResult<PaginatedResult<Show>>> =>
