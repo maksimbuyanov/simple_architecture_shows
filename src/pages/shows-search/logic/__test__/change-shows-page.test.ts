@@ -60,4 +60,30 @@ describe("changeShowsPage", () => {
 
 		expect(mockedSearch).toHaveBeenCalledWith("", [], 2);
 	});
+
+	it("новый поиск отменяет незавершённую смену страницы", async () => {
+		await changeSearchQuery("dark");
+		mockedSearch.mockClear();
+
+		let resolvePage!: (value: Awaited<ReturnType<typeof searchShows>>) => void;
+		mockedSearch.mockReturnValueOnce(
+			new Promise((resolve) => {
+				resolvePage = resolve;
+			}),
+		);
+		const pendingPage = changeShowsPage(2);
+
+		mockedSearch.mockResolvedValueOnce({
+			ok: true,
+			data: makePage([makeShow(5)]),
+		});
+		mockedGenres.mockResolvedValueOnce({ ok: true, data: ["Drama"] });
+		await changeSearchQuery("light");
+
+		resolvePage({ ok: true, data: makePage([makeShow(9)], 2) });
+
+		await expect(pendingPage).resolves.toEqual({ ok: true, stale: true });
+		expect(searchStorage.result?.items[0].id).toBe(5);
+		expect(searchStorage.lastSuccessful?.queryKey).toBe("light");
+	});
 });

@@ -317,8 +317,8 @@ parent-component/
 называть файл с несколькими функциями как одну из них. Имена файлов в общем
 `src/utils` проверяются по тем же правилам.
 
-В `src/utils/` по-прежнему живут общие инфраструктурные примитивы вне модулей и
-`libs` (например, `request-guard`). Ошибки клиента API живут в
+В `src/utils/` живут общие утилиты вне фич (например, `fakeWaiter`).
+Ошибки клиента API живут в
 `libs/backend-client/core/errors`, декоратор `observable` — в
 `libs/base-storage/adapters/observable`.
 

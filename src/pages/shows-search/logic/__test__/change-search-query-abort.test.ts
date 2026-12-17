@@ -45,4 +45,28 @@ describe("changeSearchQuery — отмена", () => {
 		expect(searchStorage.query).toBe("");
 		expect(searchStorage.result).toBeNull();
 	});
+
+	it("новый поисковый запрос отменяет предыдущий", async () => {
+		let resolveFirst!: (value: BackendResult<PaginatedResult<Show>>) => void;
+		mockedSearch.mockReturnValueOnce(
+			new Promise((resolve) => {
+				resolveFirst = resolve;
+			}),
+		);
+
+		const first = changeSearchQuery("dark");
+		mockedSearch.mockResolvedValueOnce({
+			ok: true,
+			data: makePage([makeShow(2)]),
+		});
+		mockedGenres.mockResolvedValueOnce({ ok: true, data: ["Drama"] });
+		const second = changeSearchQuery("light");
+
+		resolveFirst({ ok: true, data: makePage([makeShow(1)]) });
+
+		await expect(first).resolves.toEqual({ ok: true, stale: true });
+		await expect(second).resolves.toEqual({ ok: true });
+		expect(searchStorage.query).toBe("light");
+		expect(searchStorage.result?.items[0].id).toBe(2);
+	});
 });

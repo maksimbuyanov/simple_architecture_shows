@@ -1,5 +1,5 @@
+import { beginSearchRequest } from "~/pages/shows-search/logic/search-request";
 import { normalizeQuery } from "~/pages/shows-search/logic/utils/normalizeQuery";
-import { searchRequestGuard } from "~/pages/shows-search/search-request-guard";
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
 import { rememberSuccessfulSearch } from "~/pages/shows-search/tasks/remember-successful-search";
@@ -29,9 +29,9 @@ export const changeGenreFilter = async (
 		applyGenre(genre, checked);
 	}
 
-	const requestId = searchRequestGuard.begin();
+	const requestSignal = beginSearchRequest();
 	const shows = await searchShows(query, genreStorage.selected, 1);
-	if (!searchRequestGuard.isCurrent(requestId)) {
+	if (requestSignal.aborted) {
 		return { ok: true, stale: true };
 	}
 	if (!shows.ok) {

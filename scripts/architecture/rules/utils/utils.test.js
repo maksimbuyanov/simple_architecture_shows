@@ -114,11 +114,7 @@ it("works", () => expect(normalizeQuery(" a ")).toBe("a"));`,
 
 test("utils: разрешает общий примитив в src/utils", (t) => {
 	const root = createProject(t);
-	writeFixture(
-		root,
-		"src/utils/request-guard/request-guard.ts",
-		`export class RequestGuard {}`,
-	);
+	writeFixture(root, "src/utils/retry/retry.ts", `export class RetryPolicy {}`);
 
 	assert.deepEqual(checkUtils(root), []);
 });

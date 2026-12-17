@@ -93,4 +93,28 @@ describe("changeGenreFilter", () => {
 		expect(mockedSearch).not.toHaveBeenCalled();
 		expect(searchStorage.result).toBeNull();
 	});
+
+	it("новый запрос отменяет незавершённую смену жанра", async () => {
+		setSearchContext();
+		mockedSearch.mockClear();
+
+		let resolveGenre!: (value: Awaited<ReturnType<typeof searchShows>>) => void;
+		mockedSearch.mockReturnValueOnce(
+			new Promise((resolve) => {
+				resolveGenre = resolve;
+			}),
+		);
+		const pendingGenre = changeGenreFilter("Drama", true);
+
+		mockedSearch.mockResolvedValueOnce({
+			ok: true,
+			data: makePage([makeShow(5)]),
+		});
+		await changeGenreFilter("Comedy", true);
+
+		resolveGenre({ ok: true, data: makePage([makeShow(9)]) });
+
+		await expect(pendingGenre).resolves.toEqual({ ok: true, stale: true });
+		expect(searchStorage.result?.items[0].id).toBe(5);
+	});
 });
