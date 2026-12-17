@@ -8,6 +8,11 @@
 (`scripts/architecture/`) можно вынести в отдельный пакет и подключить в другом
 домене. Точки, которые для этого нужно параметризовать, перечислены в конце.
 
+Каждое правило лежит в отдельной папке `scripts/architecture/rules/<name>/`:
+скрипт `<name>.js`, тест `<name>.test.js` и `README.md` с описанием правила,
+алгоритмом и примерами. Общее устройство проверок и контракты общих функций
+описаны в [scripts/architecture/README.md](../../scripts/architecture/README.md).
+
 ## Общие правила
 
 - Названия папок — **kebab-case**.
@@ -131,11 +136,12 @@ location/
 - Движение вверх к корню проекта оформляется алиасом `~`; относительный путь используется для текущей/соседней папки и для спуска — но только до публичного входа дочернего компонента.
 - Соседние компоненты могут использовать общий компонент, лежащий на их уровне (`components/table-component`).
 - Приватные `logic/tasks` доступны только своему компоненту; снаружи — публичные `tasks/` на общем уровне или app-level task.
+- `logic/` компонента — его приватное пространство: импортировать её может только `Component/index.tsx` и только относительным путём. Импорты внутри того же `logic/` новыми правилами не ограничиваются; импорт из чужого `logic/` запрещён. Это проверяет `logic-isolation` (см. [описание правила](../../scripts/architecture/rules/logic-isolation/README.md)).
 - `app/` не импортирует приватные tasks страниц.
 - Супер-общие хранилища (например, `user`) живут в `src/storages/` и доступны всем, не создавая импортов между страницами.
 - Общее для нескольких страниц — в `utils/` или `storages/`; композиция страниц — в `app/`.
 - Общие хуки — в `src/logic/`, общие tasks — в `src/tasks/`; они не принадлежат страницам и импортируются через `~/logic/...` и `~/tasks/...`.
-- Проверки: `npm run lint:arch:page-isolation`, `npm run lint:arch:child-internals`. Правило `child-internals` можно запустить отдельно на файл/папку: `node scripts/architecture/rules/child-internals.js src/pages`.
+- Проверки: `npm run lint:arch:page-isolation`, `npm run lint:arch:child-internals`, `npm run lint:arch:logic-isolation`. Правило `child-internals` можно запустить отдельно на файл/папку: `node scripts/architecture/rules/child-internals/child-internals.js src/pages`.
 
 ## UI-компонент
 
@@ -251,11 +257,11 @@ parent-component/
   import { itemsStorage } from "~/pages/search/storages/items";
   import type { Item } from "~/pages/search/types";
   ```
-- Проверка лежит в `scripts/architecture/rules/import-paths.js`. Скрипт принимает конкретные файлы, список файлов или папку и рекурсивно проверяет всё внутри; в этом репозитории проверка подключена как `npm run lint:arch:import-paths`:
+- Проверка лежит в `scripts/architecture/rules/import-paths/import-paths.js`. Скрипт принимает конкретные файлы, список файлов или папку и рекурсивно проверяет всё внутри; в этом репозитории проверка подключена как `npm run lint:arch:import-paths`:
   ```bash
-  node scripts/architecture/rules/import-paths.js src/main.tsx
-  node scripts/architecture/rules/import-paths.js src/pages src/backend
-  node scripts/architecture/rules/import-paths.js --path src
+  node scripts/architecture/rules/import-paths/import-paths.js src/main.tsx
+  node scripts/architecture/rules/import-paths/import-paths.js src/pages src/backend
+  node scripts/architecture/rules/import-paths/import-paths.js --path src
   ```
 
 ### Группировка импортов
@@ -277,7 +283,7 @@ import { itemsStorage } from "~/pages/search/storages/items";
 import { localHelper } from "./local-helper";
 ```
 
-Проверка лежит в `scripts/architecture/rules/import-groups.js` и подключена как `npm run lint:arch:import-groups`. Скрипт принимает файл, список файлов или папку, как и остальные архитектурные проверки.
+Проверка лежит в `scripts/architecture/rules/import-groups/import-groups.js` и подключена как `npm run lint:arch:import-groups`. Скрипт принимает файл, список файлов или папку, как и остальные архитектурные проверки.
 
 `organizeImports` в `biome.json` настроен на те же три группы, поэтому `npm run check` не ломает правило, а сам расставляет пустые строки и порядок групп.
 
@@ -295,7 +301,7 @@ import { localHelper } from "./local-helper";
 
 Частично это уже сделано: правило `page-isolation` вынесло корень страниц,
 имя index-файла, алиас, папку приватных tasks и список общих слоёв в конфиг
-`DEFAULT_CONFIG` (`scripts/architecture/rules/page-isolation.js`); проверка
+`DEFAULT_CONFIG` (`scripts/architecture/rules/page-isolation/page-isolation.js`); проверка
 принимает переопределение этих значений.
 
 Доменные сущности, команды backend, схемы хранения и правила авторизации в
