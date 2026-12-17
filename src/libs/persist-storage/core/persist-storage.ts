@@ -28,7 +28,7 @@ function isStorageError(error: unknown): boolean {
  * Ошибки доступа к хранилищу не пробрасываются: чтение возвращает null,
  * запись — false. Для нестроковых типов передаётся свой кодек (например, jsonCodec).
  */
-export class LocalStorageStore<T = string> {
+export class PersistStorage<T = string> {
 	private readonly key: string;
 	private readonly codec: StorageCodec<T>;
 

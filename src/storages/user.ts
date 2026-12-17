@@ -1,14 +1,12 @@
 import type { User } from "../backend/contract/entities";
 import { BaseStorage, observable } from "../libs/base-storage";
-import { LocalStorageStore } from "../libs/local-storage";
+import { PersistStorage } from "../libs/persist-storage";
 
 /** Ключ id серверной сессии для восстановления после перезагрузки */
 export const AUTH_SESSION_STORAGE_KEY = "auth.sessionId";
 
 /** Единый инстанс хранилища сессии */
-export const authSessionStorage = new LocalStorageStore(
-	AUTH_SESSION_STORAGE_KEY,
-);
+export const authSessionStorage = new PersistStorage(AUTH_SESSION_STORAGE_KEY);
 
 /**
  * Супер-общий пользователь: нужен и странице логина, и глубоким виджетам.

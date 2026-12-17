@@ -79,6 +79,10 @@
 Примеры модулей: `location`, `keyboard-manager`, `storage`, `push-notifications`,
 обёртка над библиотекой графиков.
 
+Имя модуля называет роль или возможность, а не конкретный инструмент под капотом:
+`persist-storage`, а не `local-storage`; `ui`, а не `mantine`. Конкретная
+реализация (`localStorage`, IndexedDB, Mantine и т.п.) остаётся внутри `libs`.
+
 ### Структура модуля
 
 ```

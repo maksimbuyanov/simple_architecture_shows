@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { LocalStorageStore } from "../local-storage-store";
+import { PersistStorage } from "../persist-storage";
 
 function storageError(name: "SecurityError" | "QuotaExceededError") {
 	return new DOMException("storage unavailable", name);
@@ -11,13 +11,13 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-describe("LocalStorageStore", () => {
+describe("PersistStorage", () => {
 	it("get возвращает null при SecurityError", () => {
 		vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
 			throw storageError("SecurityError");
 		});
 
-		expect(new LocalStorageStore("k").get()).toBeNull();
+		expect(new PersistStorage("k").get()).toBeNull();
 	});
 
 	it("set возвращает false при QuotaExceededError", () => {
@@ -25,7 +25,7 @@ describe("LocalStorageStore", () => {
 			throw storageError("QuotaExceededError");
 		});
 
-		expect(new LocalStorageStore("k").set("v")).toBe(false);
+		expect(new PersistStorage("k").set("v")).toBe(false);
 	});
 
 	it("remove не бросает при SecurityError", () => {
@@ -33,11 +33,11 @@ describe("LocalStorageStore", () => {
 			throw storageError("SecurityError");
 		});
 
-		expect(() => new LocalStorageStore("k").remove()).not.toThrow();
+		expect(() => new PersistStorage("k").remove()).not.toThrow();
 	});
 
 	it("хранит и читает значение по своему ключу", () => {
-		const store = new LocalStorageStore("name");
+		const store = new PersistStorage("name");
 
 		expect(store.set("hello")).toBe(true);
 		expect(store.get()).toBe("hello");
