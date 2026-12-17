@@ -81,7 +81,7 @@ npm test
   - `CallExpression`, где callee — `Import` или `Identifier` с именем
     `require`, а первый аргумент — `StringLiteral`;
   - `ImportExpression` со строковым `source`.
-  Возвращает `{ specifier, node, literal }`; `node` — узел импорта/вызова.
+    Возвращает `{ specifier, node, literal }`; `node` — узел импорта/вызова.
 - `getComponentDeclarations(sourceFile)`:
   - идёт только по `sourceFile.program.body`;
   - разворачивает `ExportNamedDeclaration` / `ExportDefaultDeclaration`;
@@ -111,6 +111,7 @@ npm test
 ## Тестовые фикстуры
 
 `tests/fixtures.js`:
+
 - `createProject(t)` — создаёт временную папку с `src` внутри и удаляет её
   после теста через `t.after`.
 - `writeFixture(root, file, content = "")` — создаёт файл с содержимым

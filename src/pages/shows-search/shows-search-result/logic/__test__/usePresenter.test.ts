@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	makePage,
 	makeShow,
-} from "~/pages/shows-search/logic/__test__/test-fixtures";
+} from "~/pages/shows-search/__test__/test-fixtures";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
 
 import { usePresenter } from "../usePresenter";

@@ -1,16 +1,11 @@
 import { useCallback } from "react";
 
-import { fakeWaiter } from "~/libs/fake-waiter";
 import { useInputDebounce } from "~/libs/input-debounce";
+import { fakeWaiter } from "~/utils/fakeWaiter";
 
-import {
-	emptyQueryRegistry,
-	isEmptyResultError,
-	normalizeQuery,
-} from "./EmptyQueryRegistry";
-
-const shouldSkipRequest = (value: string) =>
-	emptyQueryRegistry.shouldSkip(value);
+import { emptyQueryRegistry, isEmptyResultError } from "./EmptyQueryRegistry";
+import { normalizeQuery } from "./utils/normalizeQuery";
+import { shouldSkipRequest } from "./utils/shouldSkipRequest";
 
 /**
  * Поиск с дебаунсом: пустые ветки не ходят в сеть повторно,
@@ -38,10 +33,15 @@ export const useDebounceSearch = <T>(
 		[query],
 	);
 
+	const shouldSkip = useCallback(
+		(value: string) => shouldSkipRequest(value, emptyQueryRegistry),
+		[],
+	);
+
 	const { input, state, onChange } = useInputDebounce({
 		run,
 		initialValue: "",
-		shouldSkip: shouldSkipRequest,
+		shouldSkip,
 		normalize: normalizeQuery,
 	});
 

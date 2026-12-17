@@ -16,7 +16,7 @@ vi.mock("~/libs/notifications", () => ({
 	showError: vi.fn(),
 	showSuccess: vi.fn(),
 }));
-vi.mock("~/libs/fake-waiter", () => ({
+vi.mock("~/utils/fakeWaiter", () => ({
 	fakeWaiter: (promise: Promise<unknown>) => promise,
 }));
 vi.mock("../tasks/load-flag-settings", () => ({

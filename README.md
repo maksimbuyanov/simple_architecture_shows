@@ -28,7 +28,7 @@ src/
   modules/      — страницы и фичи (shows-search, auth)
   storages/     — супер-общие сторы (user)
   tasks/        — общие кросс-фичевые tasks
-  utils/        — общие инфраструктурные примитивы (request-guard)
+  utils/        — общие утилиты вне фич (fakeWaiter)
 docs/
   architecture/ — переиспользуемые архитектурные правила
   project/      — документация домена, backend, авторизации

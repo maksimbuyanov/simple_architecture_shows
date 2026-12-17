@@ -15,7 +15,7 @@
 - загрузка избранного страницы — `src/pages/shows-search/logic/useFavoritesData.ts`;
 - запуск сессии/401 на старте — `src/app/logic/usePresenter.ts`.
 
-Сейчас `getAllFavorite` вызывается только на странице `shows-search`, `restoreSession` и `onUnauthorized` — на старте приложения. `logout` лежит в `shows-search/user-menu`, `onUnauthorized` — в `src/logic`.
+Сейчас `loadFavoriteIds` вызывается только на странице `shows-search`, `restoreSession` и `onUnauthorized` — на старте приложения. `logout` лежит в `shows-search/user-menu`, `onUnauthorized` — в `src/logic`.
 
 > Вопрос: если logout-таска (или `onUnauthorized`) находится на общем/app-уровне, должны ли они импортировать сам store `favorites` для очистки — или импортировать публичную таску очистки, которая знает про store?
 

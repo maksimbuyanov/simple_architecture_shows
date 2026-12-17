@@ -21,7 +21,7 @@ vi.mock("~/libs/backend-client", async (importOriginal) => {
 	};
 });
 
-vi.mock("~/libs/fake-waiter", () => ({
+vi.mock("~/utils/fakeWaiter", () => ({
 	fakeWaiter: (promise: Promise<unknown>) => promise,
 }));
 

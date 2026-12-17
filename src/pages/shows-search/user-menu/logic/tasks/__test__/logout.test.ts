@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { backendClient } from "~/libs/backend-client";
-import { makeShow } from "~/pages/shows-search/logic/__test__/test-fixtures";
+import { makeShow } from "~/pages/shows-search/__test__/test-fixtures";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/storages/user";
 

@@ -1,11 +1,11 @@
-import { searchRequestGuard } from "~/pages/shows-search/search-request-guard";
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
 import { rememberSuccessfulSearch } from "~/pages/shows-search/tasks/remember-successful-search";
 import { searchShows } from "~/pages/shows-search/tasks/search-shows";
 import type { ShowsActionResult } from "~/pages/shows-search/tasks/types";
 
-import { normalizeQuery } from "../EmptyQueryRegistry";
+import { beginSearchRequest } from "../search-request";
+import { normalizeQuery } from "../utils/normalizeQuery";
 import { fetchGenres } from "./fetch-genres";
 import { replaceGenres } from "./replace-genres";
 import { restoreSuccessfulSearch } from "./restore-successful-search";
@@ -20,8 +20,9 @@ export const changeSearchQuery = async (
 	signal?: AbortSignal,
 ): Promise<ShowsActionResult> => {
 	const query = input.trim();
-	const requestId = searchRequestGuard.begin();
-	if (signal?.aborted) {
+	const requestSignal = beginSearchRequest();
+	const isStale = () => requestSignal.aborted || Boolean(signal?.aborted);
+	if (isStale()) {
 		return { ok: true, stale: true };
 	}
 
@@ -32,7 +33,7 @@ export const changeSearchQuery = async (
 	}
 
 	const shows = await searchShows(query, [], 1);
-	if (signal?.aborted || !searchRequestGuard.isCurrent(requestId)) {
+	if (isStale()) {
 		return { ok: true, stale: true };
 	}
 	if (!shows.ok) {
@@ -59,7 +60,7 @@ export const changeSearchQuery = async (
 	}
 
 	const genres = await fetchGenres(query);
-	if (signal?.aborted || !searchRequestGuard.isCurrent(requestId)) {
+	if (isStale()) {
 		return { ok: true, stale: true };
 	}
 	if (!genres.ok) {

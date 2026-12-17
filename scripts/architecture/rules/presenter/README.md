@@ -97,8 +97,11 @@ node }`; для переменных `node` — `VariableDeclarator`, для ф�
 - узел, для которого выполнены `hasLogicDeclaration` или `hasLogicCall`.
 
 `IfStatement` в список не входит; условный рендеринг и `return` разрешены.
-Обход прекращается на первом найденном логическом узле. При обходе пропускаются
-служебные ключи `loc`, `start`, `end`, `range`, `tokens`, `comments`.
+Отдельное исключение: `ExpressionStatement`, который является только вызовом
+`usePresenter()` или `presenter()` (headless-компонент вида
+`usePresenter(); return null;`), логикой не считается. Обход прекращается на
+первом найденном логическом узле. При обходе пропускаются служебные ключи `loc`,
+`start`, `end`, `range`, `tokens`, `comments`.
 
 ## Поиск helper-функции
 

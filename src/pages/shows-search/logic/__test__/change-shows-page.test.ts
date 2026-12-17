@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+	makePage,
+	makeShow,
+	resetStores,
+} from "~/pages/shows-search/__test__/test-fixtures";
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
 import { searchShows } from "~/pages/shows-search/tasks/search-shows";
@@ -7,7 +12,6 @@ import { searchShows } from "~/pages/shows-search/tasks/search-shows";
 import { changeSearchQuery } from "../tasks/change-search-query";
 import { changeShowsPage } from "../tasks/change-shows-page";
 import { fetchGenres } from "../tasks/fetch-genres";
-import { makePage, makeShow, resetStores } from "./test-fixtures";
 
 vi.mock("~/pages/shows-search/tasks/search-shows", () => ({
 	searchShows: vi.fn(),
@@ -55,5 +59,31 @@ describe("changeShowsPage", () => {
 		await changeShowsPage(2);
 
 		expect(mockedSearch).toHaveBeenCalledWith("", [], 2);
+	});
+
+	it("новый поиск отменяет незавершённую смену страницы", async () => {
+		await changeSearchQuery("dark");
+		mockedSearch.mockClear();
+
+		let resolvePage!: (value: Awaited<ReturnType<typeof searchShows>>) => void;
+		mockedSearch.mockReturnValueOnce(
+			new Promise((resolve) => {
+				resolvePage = resolve;
+			}),
+		);
+		const pendingPage = changeShowsPage(2);
+
+		mockedSearch.mockResolvedValueOnce({
+			ok: true,
+			data: makePage([makeShow(5)]),
+		});
+		mockedGenres.mockResolvedValueOnce({ ok: true, data: ["Drama"] });
+		await changeSearchQuery("light");
+
+		resolvePage({ ok: true, data: makePage([makeShow(9)], 2) });
+
+		await expect(pendingPage).resolves.toEqual({ ok: true, stale: true });
+		expect(searchStorage.result?.items[0].id).toBe(5);
+		expect(searchStorage.lastSuccessful?.queryKey).toBe("light");
 	});
 });

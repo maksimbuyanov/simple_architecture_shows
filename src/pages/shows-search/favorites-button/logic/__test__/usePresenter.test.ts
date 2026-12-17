@@ -8,18 +8,18 @@ import { showError } from "~/libs/notifications";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 import { userStorage } from "~/storages/user";
 
-import type { GetFavoritesListResult } from "../tasks/get-favorites-list";
-import { getFavoritesList } from "../tasks/get-favorites-list";
+import type { LoadFavoritesListResult } from "../tasks/load-favorites-list";
+import { loadFavoritesList } from "../tasks/load-favorites-list";
 import { usePresenter } from "../usePresenter";
 
 vi.mock("~/libs/notifications", () => ({
 	showError: vi.fn(),
 }));
-vi.mock("../tasks/get-favorites-list", () => ({
-	getFavoritesList: vi.fn(),
+vi.mock("../tasks/load-favorites-list", () => ({
+	loadFavoritesList: vi.fn(),
 }));
 
-const mockedGetFavoritesList = vi.mocked(getFavoritesList);
+const mockedLoadFavoritesList = vi.mocked(loadFavoritesList);
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -29,8 +29,8 @@ beforeEach(() => {
 
 describe("favorites button presenter", () => {
 	it("держит загрузку на время запроса и выключает её после ответа", async () => {
-		let resolveList!: (value: GetFavoritesListResult) => void;
-		mockedGetFavoritesList.mockReturnValue(
+		let resolveList!: (value: LoadFavoritesListResult) => void;
+		mockedLoadFavoritesList.mockReturnValue(
 			new Promise((resolve) => {
 				resolveList = resolve;
 			}),
@@ -55,7 +55,7 @@ describe("favorites button presenter", () => {
 	});
 
 	it("показывает тост, если список не загрузился", async () => {
-		mockedGetFavoritesList.mockResolvedValue({
+		mockedLoadFavoritesList.mockResolvedValue({
 			ok: false,
 			error: new ApiError("boom"),
 		});
@@ -83,7 +83,7 @@ describe("favorites button presenter", () => {
 		act(() => result.current.onOpen());
 
 		expect(result.current.opened).toBe(false);
-		expect(mockedGetFavoritesList).not.toHaveBeenCalled();
+		expect(mockedLoadFavoritesList).not.toHaveBeenCalled();
 	});
 
 	it("показывает счётчик из хранилища", () => {

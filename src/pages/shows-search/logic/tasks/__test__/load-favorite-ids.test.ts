@@ -5,7 +5,7 @@ import type { Show } from "~/backend/contract/entities";
 import { type BackendResult, backendClient } from "~/libs/backend-client";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 
-import { getAllFavorite } from "../get-all-favorite";
+import { loadFavoriteIds } from "../load-favorite-ids";
 
 vi.mock("~/libs/backend-client", () => ({
 	backendClient: { getFavorites: vi.fn() },
@@ -32,7 +32,7 @@ beforeEach(() => {
 	favoriteStorage.shows = [makeShow(1), makeShow(2)];
 });
 
-describe("getAllFavorite", () => {
+describe("loadFavoriteIds", () => {
 	it("сбрасывает снимок избранного до ответа backend", async () => {
 		let resolve!: (value: BackendResult<Show[]>) => void;
 		mockedGetFavorites.mockReturnValue(
@@ -41,7 +41,7 @@ describe("getAllFavorite", () => {
 			}),
 		);
 
-		const pending = getAllFavorite();
+		const pending = loadFavoriteIds();
 
 		expect(favoriteStorage.ids.size).toBe(0);
 		expect(favoriteStorage.shows).toHaveLength(0);

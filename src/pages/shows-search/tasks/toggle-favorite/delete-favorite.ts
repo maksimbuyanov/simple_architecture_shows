@@ -1,6 +1,6 @@
 import { backendClient } from "~/libs/backend-client";
-import { fakeWaiter } from "~/libs/fake-waiter";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
+import { fakeWaiter } from "~/utils/fakeWaiter";
 
 import type { ToggleFavoriteResult } from "./types";
 

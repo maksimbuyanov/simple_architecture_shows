@@ -1,6 +1,6 @@
 type FilesOrFolder = {
 	someFunction?: File;
-	anotherFunction?: { index: File; helper: File; type: File };
+	anotherFunction?: { index: File; "helper-name"?: File; type?: File };
 };
 
 type Logic = {
@@ -32,6 +32,13 @@ type Flow = {
 
 type Feature = Component; // Обособленный функционал который переиспользуется между страницами
 
+type Lib = {
+	index: File;
+	core?: FilesOrFolder;
+	utils?: FilesOrFolder;
+	adapters?: FilesOrFolder;
+};
+
 type Src = {
 	App: { index: File; css: File; providers: File[] };
 	routes: (Component | Flow)[];
@@ -39,5 +46,5 @@ type Src = {
 	storages?: Component["storage"];
 	utils?: Component["utils"];
 	tasks?: Component["tasks"];
-	libs: { core: FilesOrFolder; adapters: FilesOrFolder; index: File }[];
+	libs: Lib[];
 };

@@ -3,19 +3,22 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "~/libs/backend-client";
+import {
+	makePage,
+	makeShow,
+	resetStores,
+} from "~/pages/shows-search/__test__/test-fixtures";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
 
 import { changeSearchQuery } from "../tasks/change-search-query";
 import { changeShowsPage } from "../tasks/change-shows-page";
 import { usePresenter } from "../usePresenter";
-import { makePage, makeShow, resetStores } from "./test-fixtures";
 
 vi.mock("~/libs/notifications", () => ({
 	showError: vi.fn(),
 }));
 vi.mock("../tasks/change-search-query", () => ({ changeSearchQuery: vi.fn() }));
 vi.mock("../tasks/change-shows-page", () => ({ changeShowsPage: vi.fn() }));
-vi.mock("../useFavoritesData", () => ({ useFavoritesData: vi.fn() }));
 
 const mockedSearch = vi.mocked(changeSearchQuery);
 const mockedPage = vi.mocked(changeShowsPage);

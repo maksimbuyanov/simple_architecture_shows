@@ -153,9 +153,13 @@ function findComponentLogic(component) {
 				!isMapCall(node) &&
 				!inlineHandlerCalls.has(node);
 
+			const isPresenterStatement =
+				node.type === "ExpressionStatement" &&
+				isPresenterCall(node.expression);
+
 			if (
 				node.type === "FunctionDeclaration" ||
-				LOGIC_STATEMENTS.has(node.type) ||
+				(LOGIC_STATEMENTS.has(node.type) && !isPresenterStatement) ||
 				["AssignmentExpression", "NewExpression", "UpdateExpression"].includes(
 					node.type,
 				) ||

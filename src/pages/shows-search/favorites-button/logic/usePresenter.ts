@@ -4,7 +4,7 @@ import { showError } from "~/libs/notifications";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 import { userStorage } from "~/storages/user";
 
-import { getFavoritesList } from "./tasks/get-favorites-list";
+import { loadFavoritesList } from "./tasks/load-favorites-list";
 
 export const usePresenter = () => {
 	const user = userStorage.useUser();
@@ -24,7 +24,7 @@ export const usePresenter = () => {
 			}
 			setOpened(true);
 			setLoading(true);
-			void getFavoritesList()
+			void loadFavoritesList()
 				.then((result) => {
 					if (result.ok) {
 						return;

@@ -4,7 +4,7 @@ import { showError } from "~/libs/notifications";
 import { userStorage } from "~/storages/user";
 
 import { clearFavorites } from "../tasks/clear-favorites";
-import { getAllFavorite } from "./tasks/get-all-favorite";
+import { loadFavoriteIds } from "./tasks/load-favorite-ids";
 
 /**
  * Избранное страницы каталога. Снимок живёт только пока страница открыта:
@@ -22,7 +22,7 @@ export const useFavoritesData = () => {
 			return;
 		}
 
-		void getAllFavorite().then((result) => {
+		void loadFavoriteIds().then((result) => {
 			if (result.ok) {
 				return;
 			}

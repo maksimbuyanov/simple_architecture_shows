@@ -137,3 +137,36 @@ test("libs: запрещает core импортировать adapters друг
 	assert.equal(diagnostics.length, 1);
 	assert.match(diagnostics[0].message, /adapters/);
 });
+
+test("libs: разрешает utils использовать core и adapters", (t) => {
+	const root = createProject(t);
+	writeFixture(root, "src/libs/location/core/get-current-coordinates.ts");
+	writeFixture(root, "src/libs/location/adapters/use-get-current-address.ts");
+	writeFixture(
+		root,
+		"src/libs/location/utils/format-address.ts",
+		`import { getCurrentCoordinates } from "../core/get-current-coordinates";
+import { useGetCurrentAddress } from "../adapters/use-get-current-address";
+export const formatAddress = () => [getCurrentCoordinates, useGetCurrentAddress];`,
+	);
+
+	assert.deepEqual(checkLibs(root), []);
+});
+
+test("libs: разрешает adapters использовать utils", (t) => {
+	const root = createProject(t);
+	writeFixture(
+		root,
+		"src/libs/location/utils/format-address.ts",
+		`export const formatAddress = () => "address";`,
+	);
+	writeFixture(
+		root,
+		"src/libs/location/adapters/use-get-current-address.ts",
+		`import { formatAddress } from "../utils/format-address";
+import { useState } from "react";
+export const useGetCurrentAddress = () => [formatAddress, useState];`,
+	);
+
+	assert.deepEqual(checkLibs(root), []);
+});
