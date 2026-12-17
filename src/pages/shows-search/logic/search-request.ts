@@ -1,11 +1,8 @@
-let currentController: AbortController | null = null;
+import { createLatestRequest } from "~/utils/createLatestRequest";
 
 /**
- * Начинает новый поисковый запрос: поиск, пагинация и жанры отменяют друг друга.
- * Возвращённый signal отменяется при следующем вызове.
+ * Отдельная группа отмены для выдачи каталога: поиск, пагинация и жанры
+ * обновляют один и тот же результат и поэтому отменяют друг друга.
+ * Для параллельных сущностей нужна своя группа через createLatestRequest.
  */
-export const beginSearchRequest = (): AbortSignal => {
-	currentController?.abort();
-	currentController = new AbortController();
-	return currentController.signal;
-};
+export const beginSearchRequest = createLatestRequest();
