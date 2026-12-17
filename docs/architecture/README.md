@@ -8,6 +8,11 @@
 (`scripts/architecture/`) можно вынести в отдельный пакет и подключить в другом
 домене. Точки, которые для этого нужно параметризовать, перечислены в конце.
 
+Каждое правило лежит в отдельной папке `scripts/architecture/rules/<name>/`:
+скрипт `<name>.js`, тест `<name>.test.js` и `README.md` с описанием правила,
+алгоритмом и примерами. Общее устройство проверок и контракты общих функций
+описаны в [scripts/architecture/README.md](../../scripts/architecture/README.md).
+
 ## Общие правила
 
 - Названия папок — **kebab-case**.
@@ -49,7 +54,7 @@
 - Store не содержит логики: запросов, `async/await`, обработки ошибок, дедупликации, вычисления статусов загрузки.
 - Собственных методов-мутаторов (`addX`, `removeX`, `reset`, `setX`) у store нет: поле меняется присваиванием, операции живут в tasks.
 - Простые производные геттеры для чтения (например, `selected`) допустимы.
-- Состояние загрузки и ошибки живёт в презентере (или локальном состоянии компонента), а не в store.
+- Обычно состояние загрузки и ошибки живёт в презентере (или локальном состоянии компонента), а не в store. Исключение — статус загрузки, который читают несколько независимых веток: он может жить в store как поле-данные, а менять его должны презентеры, не tasks (пример — `searchStorage.status` для строки поиска, выдачи и жанрового фильтра). Флаги готовности данных (например, `genreStorage.ready`) — это данные: tasks выставляют их вместе с самими данными.
 - Запросы выполняют tasks; они же пишут данные в store.
 - Минимизация: хранить только данные, нужные нескольким веткам дерева или переживающие экран; не хранить то, что можно вывести.
 - Чем меньше данных и обращений к store, тем реже он меняется и тем меньше рисков для зависимых слоёв.
@@ -73,6 +78,10 @@
 своим backend, сторонним SDK) или сам по себе атомарен и готов к выносу в npm-пакет.
 Примеры модулей: `location`, `keyboard-manager`, `storage`, `push-notifications`,
 обёртка над библиотекой графиков.
+
+Имя модуля называет роль или возможность, а не конкретный инструмент под капотом:
+`persist-storage`, а не `local-storage`; `ui`, а не `mantine`. Конкретная
+реализация (`localStorage`, IndexedDB, Mantine и т.п.) остаётся внутри `libs`.
 
 ### Структура модуля
 
@@ -122,18 +131,21 @@ location/
   в tasks, презентере, сторе и т.д. Ограничений на слой-потребитель нет.
 - Проверка: `npm run lint:arch:libs`.
 
-## Модули и компоненты
+## Страницы и компоненты
 
-- Модуль — папка `src/modules/<name>`.
-- Файлы модуля не импортируют файлы другого модуля: ни через `~/modules/<other>`, ни относительным путём.
-- Внутри модуля компонент не импортирует внутренности соседнего компонента: только его публичный `index.tsx`. Если нужен вложенный компонент — вынесите общее на уровень выше.
+- Страница — папка `src/pages/<name>`.
+- Файлы страницы не импортируют файлы другой страницы: ни через `~/pages/<other>`, ни относительным путём.
+- Внутри страницы компонент не импортирует внутренности соседнего компонента: только его публичный `index.tsx`. Если нужен вложенный компонент — вынесите общее на уровень выше.
+- Родитель импортирует дочерний компонент только через его публичный `index.tsx`. Импорт во внутренности дочернего компонента (`logic/`, `tasks/`, `storages/`, `utils/`, `components/`) запрещён — и относительным путём, и через алиас, если он всё же ведёт вниз: если нужно общее, поднимите его на уровень выше или оформите публичный вход.
+- Движение вверх к корню проекта оформляется алиасом `~`; относительный путь используется для текущей/соседней папки и для спуска — но только до публичного входа дочернего компонента.
 - Соседние компоненты могут использовать общий компонент, лежащий на их уровне (`components/table-component`).
 - Приватные `logic/tasks` доступны только своему компоненту; снаружи — публичные `tasks/` на общем уровне или app-level task.
-- `app/` не импортирует приватные tasks модулей.
-- Супер-общие хранилища (например, `user`) живут в `src/storages/` и доступны всем, не создавая импортов между модулями.
-- Общее для нескольких модулей — в `utils/` или `storages/`; композиция модулей — в `app/`.
-- Общие хуки — в `src/logic/`, общие tasks — в `src/tasks/`; они не принадлежат модулям и импортируются через `~/logic/...` и `~/tasks/...`.
-- Проверка: `npm run lint:arch:module-isolation`.
+- `logic/` компонента — его приватное пространство: импортировать её может только `Component/index.tsx` и только относительным путём. Импорты внутри того же `logic/` новыми правилами не ограничиваются; импорт из чужого `logic/` запрещён. Это проверяет `logic-isolation` (см. [описание правила](../../scripts/architecture/rules/logic-isolation/README.md)).
+- `app/` не импортирует приватные tasks страниц.
+- Супер-общие хранилища (например, `user`) живут в `src/storages/` и доступны всем, не создавая импортов между страницами.
+- Общее для нескольких страниц — в `utils/` или `storages/`; композиция страниц — в `app/`.
+- Общие хуки — в `src/logic/`, общие tasks — в `src/tasks/`; они не принадлежат страницам и импортируются через `~/logic/...` и `~/tasks/...`.
+- Проверки: `npm run lint:arch:page-isolation`, `npm run lint:arch:child-internals`, `npm run lint:arch:logic-isolation`. Правило `child-internals` можно запустить отдельно на файл/папку: `node scripts/architecture/rules/child-internals/child-internals.js src/pages`.
 
 ## UI-компонент
 
@@ -229,7 +241,7 @@ parent-component/
 
 ## utils
 
-В `utils/` находятся общие инфраструктурные примитивы вне модулей и `libs`
+В `utils/` находятся общие инфраструктурные примитивы вне страниц и `libs`
 (например, `request-guard`). Ошибки клиента API живут в
 `libs/backend-client/core/errors`, декоратор `observable` — в
 `libs/base-storage/adapters/observable`.
@@ -246,14 +258,14 @@ parent-component/
   ```
 - Если файл находится выше соседней папки (путь с двумя и более `../`), импорт оформляется через алиас `~`:
   ```ts
-  import { itemsStorage } from "~/modules/search/storages/items";
-  import type { Item } from "~/modules/search/types";
+  import { itemsStorage } from "~/pages/search/storages/items";
+  import type { Item } from "~/pages/search/types";
   ```
-- Проверка лежит в `scripts/architecture/rules/import-paths.js`. Скрипт принимает конкретные файлы, список файлов или папку и рекурсивно проверяет всё внутри; в этом репозитории проверка подключена как `npm run lint:arch:import-paths`:
+- Проверка лежит в `scripts/architecture/rules/import-paths/import-paths.js`. Скрипт принимает конкретные файлы, список файлов или папку и рекурсивно проверяет всё внутри; в этом репозитории проверка подключена как `npm run lint:arch:import-paths`:
   ```bash
-  node scripts/architecture/rules/import-paths.js src/main.tsx
-  node scripts/architecture/rules/import-paths.js src/modules src/backend
-  node scripts/architecture/rules/import-paths.js --path src
+  node scripts/architecture/rules/import-paths/import-paths.js src/main.tsx
+  node scripts/architecture/rules/import-paths/import-paths.js src/pages src/backend
+  node scripts/architecture/rules/import-paths/import-paths.js --path src
   ```
 
 ### Группировка импортов
@@ -270,12 +282,12 @@ parent-component/
 import { useEffect } from "react";
 import { Button } from "some-ui-kit";
 
-import { itemsStorage } from "~/modules/search/storages/items";
+import { itemsStorage } from "~/pages/search/storages/items";
 
 import { localHelper } from "./local-helper";
 ```
 
-Проверка лежит в `scripts/architecture/rules/import-groups.js` и подключена как `npm run lint:arch:import-groups`. Скрипт принимает файл, список файлов или папку, как и остальные архитектурные проверки.
+Проверка лежит в `scripts/architecture/rules/import-groups/import-groups.js` и подключена как `npm run lint:arch:import-groups`. Скрипт принимает файл, список файлов или папку, как и остальные архитектурные проверки.
 
 `organizeImports` в `biome.json` настроен на те же три группы, поэтому `npm run check` не ломает правило, а сам расставляет пустые строки и порядок групп.
 
@@ -284,16 +296,16 @@ import { localHelper } from "./local-helper";
 Правила и скрипты не должны содержать доменных знаний. Сейчас в скриптах зашиты
 предположения, которые при выносе в пакет нужно сделать конфигом:
 
-- корень проверки (`src/modules` для правил компонентов и `src` для импортов);
+- корень проверки (`src/pages` для правил компонентов и `src` для импортов);
 - алиас (`~` → `src`) и состав групп импортов;
 - имена файлов компонента (`index.tsx`) и папок (`logic/`, `tasks/`);
 - корень и имена папок слоя `libs` (`src/libs`, `core/`, `adapters/`);
 - лимит длины файла (120 строк);
 - исключения по путям (например, `core`).
 
-Частично это уже сделано: правило `module-isolation` вынесло корень модулей,
+Частично это уже сделано: правило `page-isolation` вынесло корень страниц,
 имя index-файла, алиас, папку приватных tasks и список общих слоёв в конфиг
-`DEFAULT_CONFIG` (`scripts/architecture/rules/module-isolation.js`); проверка
+`DEFAULT_CONFIG` (`scripts/architecture/rules/page-isolation/page-isolation.js`); проверка
 принимает переопределение этих значений.
 
 Доменные сущности, команды backend, схемы хранения и правила авторизации в

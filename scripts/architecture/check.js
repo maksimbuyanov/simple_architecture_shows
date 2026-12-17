@@ -3,24 +3,28 @@ import {
 	printDiagnostics,
 	uniqueDiagnostics,
 } from "./lib/common.js";
-import { checkComponentStructure } from "./rules/component-structure.js";
-import { checkFileLength } from "./rules/file-length.js";
-import { checkFolderNames } from "./rules/folder-names.js";
-import { checkImportGroups } from "./rules/import-groups.js";
-import { checkImportPaths } from "./rules/import-paths.js";
-import { checkImports } from "./rules/imports.js";
-import { checkLibs } from "./rules/libs.js";
-import { checkLogicStructure } from "./rules/logic-structure.js";
-import { checkPageIsolation } from "./rules/page-isolation.js";
-import { checkPresenter } from "./rules/presenter.js";
-import { checkPresenterHandlers } from "./rules/presenter-handlers.js";
-import { checkTasks } from "./rules/tasks.js";
-import { checkViewTasks } from "./rules/view-tasks.js";
+import { checkChildInternals } from "./rules/child-internals/child-internals.js";
+import { checkComponentStructure } from "./rules/component-structure/component-structure.js";
+import { checkFileLength } from "./rules/file-length/file-length.js";
+import { checkFolderNames } from "./rules/folder-names/folder-names.js";
+import { checkImportGroups } from "./rules/import-groups/import-groups.js";
+import { checkImportPaths } from "./rules/import-paths/import-paths.js";
+import { checkImports } from "./rules/imports/imports.js";
+import { checkLibs } from "./rules/libs/libs.js";
+import { checkLogicIsolation } from "./rules/logic-isolation/logic-isolation.js";
+import { checkLogicStructure } from "./rules/logic-structure/logic-structure.js";
+import { checkPageIsolation } from "./rules/page-isolation/page-isolation.js";
+import { checkPresenter } from "./rules/presenter/presenter.js";
+import { checkPresenterHandlers } from "./rules/presenter-handlers/presenter-handlers.js";
+import { checkTasks } from "./rules/tasks/tasks.js";
+import { checkViewTasks } from "./rules/view-tasks/view-tasks.js";
 
 const checks = [
 	["folder-names", checkFolderNames],
 	["component-structure", checkComponentStructure],
+	["child-internals", checkChildInternals],
 	["logic-structure", checkLogicStructure],
+	["logic-isolation", checkLogicIsolation],
 	["file-length", checkFileLength],
 	["presenter", checkPresenter],
 	["presenter-handlers", checkPresenterHandlers],

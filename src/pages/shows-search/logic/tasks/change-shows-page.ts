@@ -1,11 +1,11 @@
+import { searchRequestGuard } from "~/pages/shows-search/search-request-guard";
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
+import { rememberSuccessfulSearch } from "~/pages/shows-search/tasks/remember-successful-search";
+import { searchShows } from "~/pages/shows-search/tasks/search-shows";
+import type { ShowsActionResult } from "~/pages/shows-search/tasks/types";
 
 import { normalizeQuery } from "../EmptyQueryRegistry";
-import { rememberSuccessfulSearch } from "./remember-successful-search";
-import { searchRequestGuard } from "./request-guard";
-import { searchShows } from "./search-shows";
-import type { ShowsActionResult } from "./types";
 
 /**
  * Смена страницы выдачи. Жанры не перезапрашиваются;
@@ -13,10 +13,9 @@ import type { ShowsActionResult } from "./types";
  */
 export const changeShowsPage = async (
 	page: number,
-	hasGenres: boolean,
 ): Promise<ShowsActionResult> => {
 	const query = searchStorage.query;
-	const selected = hasGenres ? genreStorage.selected : [];
+	const selected = genreStorage.ready ? genreStorage.selected : [];
 
 	const requestId = searchRequestGuard.begin();
 	const shows = await searchShows(query, selected, page);
@@ -28,7 +27,7 @@ export const changeShowsPage = async (
 	}
 
 	searchStorage.result = shows.data;
-	if (hasGenres) {
+	if (genreStorage.ready) {
 		rememberSuccessfulSearch({
 			query,
 			queryKey: normalizeQuery(query),

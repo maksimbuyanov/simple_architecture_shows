@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { checkImports } from "../rules/imports.js";
+import { checkImports } from "../rules/imports/imports.js";
 import { createProject, writeFixture } from "./fixtures.js";
 
 test("parser: разбирает декораторы и accessor", (t) => {
