@@ -19,7 +19,6 @@ vi.mock("~/libs/notifications", () => ({
 }));
 vi.mock("../tasks/change-search-query", () => ({ changeSearchQuery: vi.fn() }));
 vi.mock("../tasks/change-shows-page", () => ({ changeShowsPage: vi.fn() }));
-vi.mock("../useFavoritesData", () => ({ useFavoritesData: vi.fn() }));
 
 const mockedSearch = vi.mocked(changeSearchQuery);
 const mockedPage = vi.mocked(changeShowsPage);
