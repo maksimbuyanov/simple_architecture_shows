@@ -2,9 +2,14 @@
 
 ## Назначение
 
-`logic/` компонента — его приватное пространство. Импортировать файлы оттуда
-может только `Component/index.tsx`, и только относительным путём. Импорты
-внутри того же `logic/` не ограничиваются новыми правилами.
+`logic/` **дочернего компонента** — его приватное пространство. Импортировать
+файлы оттуда может только `Component/index.tsx` этого компонента, и только
+относительным путём. Импорты внутри того же `logic/` не ограничиваются новыми
+правилами.
+
+`logic/` **страницы** (`src/pages/<page>/logic/`) — общий page-level слой: его
+могут импортировать компоненты этой страницы. Это та же папка по имени, но не
+приватная логика одного компонента.
 
 Это правило не требует `logic/index.ts` и не реэкспортирует логику через
 `index.ts`. Речь именно о файле компонента `Component/index.tsx`.
@@ -13,10 +18,13 @@
 
 - Проверяется весь `src` (по умолчанию `startPath = "src"`), включая тестовые
   файлы.
-- **Logic-владелец** — ближайшая вверх папка с именем `logic`, у которой в
-  родительской папке есть `index.tsx` (имя настраивается). Если родитель
-  `index.tsx` не имеет, это не component logic (например, общий `src/logic`),
-  и цель не проверяется.
+- **Logic-владелец** — ближайшая вверх папка с именем `logic`. Владелец
+  проверяется, только если:
+  - у его родителя есть `index.tsx`;
+  - этот родитель не является корнем страницы
+    (папкой первого уровня внутри `pagesRoot`).
+    Если владельца проверить нельзя (например, `src/logic` или
+    `src/pages/shows-search/logic`), цель не проверяется.
 - **Локальный specifier** — `.`, `..`, `./...`, `../...`, `~`, `~/...`.
 - Относительный specifier — `.`, `..`, `./...`, `../...`.
 - `~` → `<root>/src`; `~/x` → `<root>/src/x`; относительный — от папки файла.
@@ -29,56 +37,63 @@
 2. Импорт собственного `logic/` из `Component/index.tsx` **относительным путём**:
 
 ```ts
-// src/pages/demo/index.tsx
-import { usePresenter } from "./logic/usePresenter";
+// src/pages/demo/components/child/index.tsx
+import { helper } from "./logic/helper";
 ```
 
-## Запрещено
-
-1. Импорт logic из других слоёв самого компонента:
+3. Импорт общего `logic/` страницы из компонента страницы:
 
 ```ts
-// src/pages/demo/tasks/save.ts
-import { usePresenter } from "../logic/usePresenter";
-
 // src/pages/demo/components/child/index.tsx
 import { usePresenter } from "../../logic/usePresenter";
 ```
 
-2. Импорт logic одного компонента из logic другого компонента:
+## Запрещено
+
+1. Импорт logic дочернего компонента из других слоёв этого компонента:
 
 ```ts
-// src/pages/demo/components/child/logic/helper.ts
-import { usePresenter } from "~/pages/demo/logic/usePresenter";
+// src/pages/demo/components/child/tasks/save.ts
+import { helper } from "../logic/helper";
+
+// src/pages/demo/components/child/components/grandchild/index.tsx
+import { helper } from "../../logic/helper";
 ```
 
-3. Импорт logic из index компонента через алиас (нужен относительный путь):
+2. Импорт logic одного дочернего компонента из logic другого компонента:
 
 ```ts
-// src/pages/demo/index.tsx
-import { usePresenter } from "~/pages/demo/logic/usePresenter";
+// src/pages/demo/components/first/logic/helper.ts
+import { helper } from "~/pages/demo/components/second/logic/helper";
 ```
 
-4. Импорт logic из файла вне компонента:
+3. Импорт logic дочернего компонента из его `index.tsx` через алиас (нужен
+   относительный путь):
+
+```ts
+// src/pages/demo/components/child/index.tsx
+import { helper } from "~/pages/demo/components/child/logic/helper";
+```
+
+4. Импорт logic дочернего компонента из файла вне компонента:
 
 ```ts
 // src/app/App.tsx
-import { usePresenter } from "~/pages/demo/logic/usePresenter";
+import { helper } from "~/pages/demo/components/child/logic/helper";
 ```
 
 ## Алгоритм
 
 1. Берёт файлы из `getSourceFiles(root, startPath)`; учитываются расширения
    `.ts .tsx .js .jsx`.
-2. Парсит файл и получает все ссылки на модули
-   (`getModuleReferences`).
+2. Парсит файл и получает все ссылки на модули (`getModuleReferences`).
 3. Для каждой ссылки:
    - если specifier не локальный — пропустить;
    - разрешить `target`;
-   - найти `findLogicOwner(target)`: идти от папки цели вверх (или от самой
+   - найти `findLogicOwner(root, target)`: идти от папки цели вверх (или от самой
      цели, если она — директория или её имя равно `logicDir`), найти первую
-     папку с именем `logicDir`; если у её родителя нет `indexFile` — вернуть
-     `null` (такое правило не применяет);
+     папку с именем `logicDir`; если у её родителя нет `indexFile` или родитель
+     является корнем страницы — вернуть `null` (правило не применяется);
    - если владелец не найден — пропустить;
    - если исходный файл находится внутри `logicRoot` этого владельца —
      пропустить (импорты внутри того же logic не регулируются);
@@ -100,17 +115,23 @@ import { usePresenter } from "~/pages/demo/logic/usePresenter";
 
 ```ts
 {
+  pagesRoot: "src/pages",
   logicDir: "logic",
   indexFile: "index.tsx",
   aliasPrefix: "~/",
 }
 ```
 
+`pagesRoot` определяет, какие папки считать страницами: direct-папка внутри
+`pagesRoot` — корень страницы, её `logic` общий.
+
 ## Примеры тестов
 
-- Импорт `./logic/usePresenter` из `index.tsx` — ок.
-- Импорт файлов того же `logic` — ок; импорт `logic` другого компонента из
-  своего `logic` — ошибка.
+- Импорт `./logic/helper` из вложенного `index.tsx` — ок.
+- Импорт `../../logic/usePresenter` из компонента страницы — ок (logic страницы
+  общий).
+- Импорт `~/.../components/child/logic/helper` из `child/index.tsx` — ошибка.
+- Импорт logic одного дочернего компонента из logic другого — ошибка.
 - Общий `src/logic` без `src/index.tsx` — правило не проверяет.
 
 ## Запуск

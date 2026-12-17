@@ -17,7 +17,7 @@ import { checkPageIsolation } from "./rules/page-isolation/page-isolation.js";
 import { checkPresenter } from "./rules/presenter/presenter.js";
 import { checkPresenterHandlers } from "./rules/presenter-handlers/presenter-handlers.js";
 import { checkTasks } from "./rules/tasks/tasks.js";
-import { checkUtils } from "./rules/utils.js";
+import { checkUtils } from "./rules/utils/utils.js";
 import { checkViewTasks } from "./rules/view-tasks/view-tasks.js";
 
 const checks = [

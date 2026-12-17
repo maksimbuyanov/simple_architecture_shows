@@ -2,11 +2,12 @@ import path from "node:path";
 
 import {
 	getLine,
+	getModuleReferences,
 	getSourceFiles,
 	parseSourceFile,
 	relativePath,
 	runCheck,
-} from "../lib/common.js";
+} from "../../lib/common.js";
 
 const DEFAULT_START_PATH = "src";
 const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx"]);
@@ -24,6 +25,12 @@ export const DEFAULT_CONFIG = Object.freeze({
 	logicDirName: "logic",
 	/** Имена файлов-свалок, запрещённых в проекте. */
 	dumpFileNames: ["utils"],
+	/** Префикс алиаса для абсолютных импортов. */
+	aliasPrefix: "~/",
+	/** Корень слоя libs: оттуда утилитам импортировать можно. */
+	libsRoot: "src/libs",
+	/** Имена файлов с типами/константами, которые можно импортировать как значения. */
+	constantFileNames: ["types", "constants", "defaults"],
 });
 
 function isTestPath(relative) {
@@ -35,6 +42,95 @@ function isTestPath(relative) {
 
 function getBaseName(file) {
 	return path.basename(file, path.extname(file));
+}
+
+function isLocalSpecifier(specifier, config) {
+	return (
+		specifier === "." ||
+		specifier === ".." ||
+		specifier === "~" ||
+		specifier.startsWith("./") ||
+		specifier.startsWith("../") ||
+		specifier.startsWith(config.aliasPrefix)
+	);
+}
+
+function resolveLocalTarget(root, file, specifier, config) {
+	const clean = specifier.split(/[?#]/, 1)[0];
+	if (clean === "~") {
+		return path.join(root, "src");
+	}
+	if (clean.startsWith(config.aliasPrefix)) {
+		return path.resolve(
+			path.join(root, "src"),
+			clean.slice(config.aliasPrefix.length),
+		);
+	}
+	return path.resolve(path.dirname(file), clean);
+}
+
+function isTypeOnlyReference(reference) {
+	const node = reference.node;
+	if (!node) {
+		return false;
+	}
+	if (node.type === "ImportDeclaration") {
+		if (node.importKind === "type" || node.importKind === "typeof") {
+			return true;
+		}
+		return (
+			node.specifiers.length > 0 &&
+			node.specifiers.every(
+				(specifier) =>
+					specifier.importKind === "type" || specifier.importKind === "typeof",
+			)
+		);
+	}
+	if (
+		node.type === "ExportNamedDeclaration" ||
+		node.type === "ExportAllDeclaration"
+	) {
+		if (node.exportKind === "type") {
+			return true;
+		}
+		return (
+			Boolean(node.specifiers?.length) &&
+			node.specifiers.every((specifier) => specifier.exportKind === "type")
+		);
+	}
+	return false;
+}
+
+function getImportViolation(root, file, reference, config) {
+	if (isTypeOnlyReference(reference)) {
+		return null;
+	}
+
+	const { specifier } = reference;
+	const target = isLocalSpecifier(specifier, config)
+		? resolveLocalTarget(root, file, specifier, config)
+		: null;
+	const targetSegments = target ? relativePath(root, target).split("/") : [];
+	const targetRelative = target ? relativePath(root, target) : null;
+
+	if (targetSegments.includes("tasks")) {
+		return `Утилита не должна импортировать task: «${specifier}». Передайте зависимость аргументом.`;
+	}
+	if (targetSegments.includes("storages")) {
+		return `Утилита не должна импортировать store: «${specifier}». Передайте зависимость аргументом.`;
+	}
+
+	if (
+		target &&
+		(targetSegments.includes(config.utilsDirName) ||
+			targetRelative === config.libsRoot ||
+			targetRelative?.startsWith(`${config.libsRoot}/`) ||
+			config.constantFileNames.includes(getBaseName(target)))
+	) {
+		return null;
+	}
+
+	return `Утилита может импортировать только другие утилиты, типы, константы и libs: импорт «${specifier}» запрещён.`;
 }
 
 function collectFunctionNames(declaration, sourceFile) {
@@ -185,11 +281,24 @@ export function checkUtils(
 		const insideUtils = utilsIndexes.some(
 			(index) => index < segments.length - 1,
 		);
-		if (!insideUtils || baseName === "index") {
+		if (!insideUtils) {
 			continue;
 		}
 
 		const sourceFile = parseSourceFile(file);
+		for (const reference of getModuleReferences(sourceFile)) {
+			const message = getImportViolation(root, file, reference, config);
+			if (message) {
+				diagnostics.push(
+					diagnostic(relative, message, getLine(sourceFile, reference.node)),
+				);
+			}
+		}
+
+		if (baseName === "index") {
+			continue;
+		}
+
 		const functions = getExportedFunctions(sourceFile);
 
 		if (functions.length === 1 && functions[0].name !== baseName) {

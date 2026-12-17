@@ -2,20 +2,43 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { createProject, writeFixture } from "../../tests/fixtures.js";
-import { checkLogicIsolation } from "./logic-isolation.js";
+import { checkLogicIsolation, DEFAULT_CONFIG } from "./logic-isolation.js";
 
 function writeDemoPage(root) {
 	writeFixture(root, "src/pages/demo/index.tsx");
 	writeFixture(root, "src/pages/demo/logic/usePresenter.ts");
 }
 
-test("logic-isolation: разрешает index компонента импортировать свой logic относительным путём", (t) => {
-	const root = createProject(t);
-	writeDemoPage(root);
+function writeChild(root, name = "child") {
+	writeFixture(root, `src/pages/demo/components/${name}/index.tsx`);
 	writeFixture(
 		root,
-		"src/pages/demo/index.tsx",
-		`import { usePresenter } from "./logic/usePresenter";`,
+		`src/pages/demo/components/${name}/logic/helper.ts`,
+		`export const helper = 1;`,
+	);
+}
+
+test("logic-isolation: разрешает компоненту импортировать свой logic относительным путём", (t) => {
+	const root = createProject(t);
+	writeDemoPage(root);
+	writeChild(root);
+	writeFixture(
+		root,
+		"src/pages/demo/components/child/index.tsx",
+		`import { helper } from "./logic/helper";`,
+	);
+
+	assert.deepEqual(checkLogicIsolation(root), []);
+});
+
+test("logic-isolation: разрешает компонентам страницы импортировать общий logic страницы", (t) => {
+	const root = createProject(t);
+	writeDemoPage(root);
+	writeChild(root);
+	writeFixture(
+		root,
+		"src/pages/demo/components/child/index.tsx",
+		`import { usePresenter } from "../../logic/usePresenter";`,
 	);
 
 	assert.deepEqual(checkLogicIsolation(root), []);
@@ -24,12 +47,13 @@ test("logic-isolation: разрешает index компонента импор�
 test("logic-isolation: разрешает импорты внутри того же logic", (t) => {
 	const root = createProject(t);
 	writeDemoPage(root);
+	writeChild(root);
 	writeFixture(
 		root,
-		"src/pages/demo/logic/usePresenter.ts",
+		"src/pages/demo/components/child/logic/helper.ts",
 		`import { doTask } from "./tasks/do";`,
 	);
-	writeFixture(root, "src/pages/demo/logic/tasks/do.ts");
+	writeFixture(root, "src/pages/demo/components/child/logic/tasks/do.ts");
 
 	assert.deepEqual(checkLogicIsolation(root), []);
 });
@@ -37,10 +61,11 @@ test("logic-isolation: разрешает импорты внутри того �
 test("logic-isolation: запрещает alias-импорт logic из index компонента", (t) => {
 	const root = createProject(t);
 	writeDemoPage(root);
+	writeChild(root);
 	writeFixture(
 		root,
-		"src/pages/demo/index.tsx",
-		`import { usePresenter } from "~/pages/demo/logic/usePresenter";`,
+		"src/pages/demo/components/child/index.tsx",
+		`import { helper } from "~/pages/demo/components/child/logic/helper";`,
 	);
 
 	const diagnostics = checkLogicIsolation(root);
@@ -52,15 +77,16 @@ test("logic-isolation: запрещает alias-импорт logic из index к
 test("logic-isolation: запрещает другим слоям компонента импортировать его logic", (t) => {
 	const root = createProject(t);
 	writeDemoPage(root);
+	writeChild(root);
 	writeFixture(
 		root,
-		"src/pages/demo/tasks/save.ts",
-		`import { usePresenter } from "../logic/usePresenter";`,
+		"src/pages/demo/components/child/tasks/save.ts",
+		`import { helper } from "../logic/helper";`,
 	);
 	writeFixture(
 		root,
-		"src/pages/demo/components/child/index.tsx",
-		`import { usePresenter } from "../../logic/usePresenter";`,
+		"src/pages/demo/components/child/components/grandchild/index.tsx",
+		`import { helper } from "../../logic/helper";`,
 	);
 
 	const diagnostics = checkLogicIsolation(root);
@@ -68,8 +94,8 @@ test("logic-isolation: запрещает другим слоям компоне
 	assert.deepEqual(
 		diagnostics.map((diagnostic) => diagnostic.file),
 		[
-			"src/pages/demo/components/child/index.tsx",
-			"src/pages/demo/tasks/save.ts",
+			"src/pages/demo/components/child/components/grandchild/index.tsx",
+			"src/pages/demo/components/child/tasks/save.ts",
 		],
 	);
 	assert.match(diagnostics[0].message, /приватный logic/);
@@ -78,46 +104,47 @@ test("logic-isolation: запрещает другим слоям компоне
 test("logic-isolation: запрещает одному logic импортировать logic другого компонента", (t) => {
 	const root = createProject(t);
 	writeDemoPage(root);
-	writeFixture(root, "src/pages/demo/components/child/index.tsx");
+	writeChild(root, "first");
+	writeChild(root, "second");
 	writeFixture(
 		root,
-		"src/pages/demo/components/child/logic/helper.ts",
-		`export const helper = 1;`,
+		"src/pages/demo/components/first/logic/helper.ts",
+		`import { helper } from "~/pages/demo/components/second/logic/helper";`,
 	);
+
+	const diagnostics = checkLogicIsolation(root);
+
+	assert.equal(diagnostics.length, 1);
+	assert.match(diagnostics[0].message, /components[\\/]second/);
+});
+
+test("logic-isolation: запрещает импорт logic компонента извне", (t) => {
+	const root = createProject(t);
+	writeDemoPage(root);
+	writeChild(root);
 	writeFixture(
 		root,
-		"src/pages/demo/logic/usePresenter.ts",
+		"src/app/App.tsx",
 		`import { helper } from "~/pages/demo/components/child/logic/helper";`,
 	);
 
 	const diagnostics = checkLogicIsolation(root);
 
 	assert.equal(diagnostics.length, 1);
-	assert.match(diagnostics[0].message, /components[\\/]child/);
-});
-
-test("logic-isolation: запрещает импорт logic извне компонента", (t) => {
-	const root = createProject(t);
-	writeDemoPage(root);
-	writeFixture(
-		root,
-		"src/app/App.tsx",
-		`import { usePresenter } from "~/pages/demo/logic/usePresenter";`,
+	assert.match(
+		diagnostics[0].message,
+		/pages[\\/]demo[\\/]components[\\/]child/,
 	);
-
-	const diagnostics = checkLogicIsolation(root);
-
-	assert.equal(diagnostics.length, 1);
-	assert.match(diagnostics[0].message, /pages[\\/]demo/);
 });
 
 test("logic-isolation: проверяет динамический импорт", (t) => {
 	const root = createProject(t);
 	writeDemoPage(root);
+	writeChild(root);
 	writeFixture(
 		root,
-		"src/pages/demo/tasks/save.ts",
-		`const load = () => import("../logic/usePresenter");`,
+		"src/pages/demo/components/child/tasks/save.ts",
+		`const load = () => import("../logic/helper");`,
 	);
 
 	const diagnostics = checkLogicIsolation(root);
@@ -135,4 +162,24 @@ test("logic-isolation: не проверяет общий логический �
 	);
 
 	assert.deepEqual(checkLogicIsolation(root), []);
+});
+
+test("logic-isolation: принимает настраиваемый корень страниц", (t) => {
+	const root = createProject(t);
+	writeFixture(root, "src/features/search/index.tsx");
+	writeFixture(root, "src/features/search/logic/helper.ts");
+	writeFixture(root, "src/features/search/components/child/index.tsx");
+	writeFixture(
+		root,
+		"src/features/search/components/child/index.tsx",
+		`import { helper } from "../../logic/helper";`,
+	);
+
+	assert.deepEqual(
+		checkLogicIsolation(root, "src", {
+			...DEFAULT_CONFIG,
+			pagesRoot: "src/features",
+		}),
+		[],
+	);
 });

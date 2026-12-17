@@ -143,3 +143,18 @@ test("presenter: не применяется к legacy core", (t) => {
 
 	assert.deepEqual(checkPresenter(root, "src"), []);
 });
+
+test("presenter: разрешает headless-компоненту вызвать usePresenter и вернуть null", (t) => {
+	const root = createProject(t);
+	writeFixture(
+		root,
+		"src/pages/data-listener/index.tsx",
+		`import { usePresenter } from "./logic/usePresenter";
+export function DataListener() {
+	usePresenter();
+	return null;
+}`,
+	);
+
+	assert.deepEqual(checkPresenter(root), []);
+});

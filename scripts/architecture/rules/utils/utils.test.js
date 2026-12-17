@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { checkUtils, DEFAULT_CONFIG } from "../rules/utils.js";
-import { createProject, writeFixture } from "./fixtures.js";
+import { createProject, writeFixture } from "../../tests/fixtures.js";
+import { checkUtils, DEFAULT_CONFIG } from "./utils.js";
 
 test("utils: разрешает функцию в logic/utils с тем же именем", (t) => {
 	const root = createProject(t);
@@ -141,4 +141,80 @@ test("utils: принимает настраиваемые имена папок
 		}),
 		[],
 	);
+});
+
+test("utils: проверяет имя файла с функцией в общем src/utils", (t) => {
+	const root = createProject(t);
+	writeFixture(
+		root,
+		"src/utils/html/strip-html.ts",
+		`export const stripHtml = (html: string) => html;`,
+	);
+
+	const diagnostics = checkUtils(root);
+
+	assert.equal(diagnostics.length, 1);
+	assert.match(diagnostics[0].message, /stripHtml/);
+});
+
+test("utils: запрещает импортировать tasks и storages значениями", (t) => {
+	const root = createProject(t);
+	writeFixture(
+		root,
+		"src/pages/search/logic/utils/readQuery.ts",
+		`import { searchShows } from "../tasks/search-shows";
+import { searchStorage } from "../storages/shows";
+export const readQuery = () => [searchShows, searchStorage];`,
+	);
+
+	const diagnostics = checkUtils(root);
+
+	assert.equal(diagnostics.length, 2);
+	assert.match(diagnostics[0].message, /task/);
+	assert.match(diagnostics[1].message, /store/);
+});
+
+test("utils: разрешает type-only импорты из tasks и storages", (t) => {
+	const root = createProject(t);
+	writeFixture(
+		root,
+		"src/pages/search/logic/utils/readQuery.ts",
+		`import type { SearchResult } from "../tasks/search-shows";
+import type { SearchState } from "../storages/shows";
+export const readQuery = (value: SearchResult, state: SearchState) => [value, state];`,
+	);
+
+	assert.deepEqual(checkUtils(root), []);
+});
+
+test("utils: разрешает другие утилиты, константы и libs", (t) => {
+	const root = createProject(t);
+	writeFixture(root, "src/pages/search/logic/utils/helper.ts");
+	writeFixture(root, "src/pages/search/logic/types.ts");
+	writeFixture(root, "src/libs/notifications/index.ts");
+	writeFixture(
+		root,
+		"src/pages/search/logic/utils/readQuery.ts",
+		`import { helper } from "./helper";
+import { FLAG_GROUPS } from "../types";
+import { showError } from "~/libs/notifications";
+export const readQuery = () => [helper, FLAG_GROUPS, showError];`,
+	);
+
+	assert.deepEqual(checkUtils(root), []);
+});
+
+test("utils: запрещает импортировать сторонний пакет значением", (t) => {
+	const root = createProject(t);
+	writeFixture(
+		root,
+		"src/pages/search/logic/utils/readQuery.ts",
+		`import debounce from "debounce";
+export const readQuery = () => debounce;`,
+	);
+
+	const diagnostics = checkUtils(root);
+
+	assert.equal(diagnostics.length, 1);
+	assert.match(diagnostics[0].message, /только другие утилиты/);
 });
