@@ -6,7 +6,7 @@ import {
 } from "~/libs/backend-client";
 import { authSessionStorage, userStorage } from "~/storages/user";
 
-import { normalizeEmail } from "../utils/normalizeEmail";
+import { normalizeEmail } from "./normalizeEmail";
 
 /**
  * Вход по email: backend открывает сессию, клиент запоминает её id
