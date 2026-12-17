@@ -5,12 +5,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError } from "~/libs/backend-client";
 import { showError } from "~/libs/notifications";
+import { makeShow } from "~/pages/shows-search/__test__/test-fixtures";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 import { userStorage } from "~/storages/user";
 
 import { getAllFavorite } from "../tasks/get-all-favorite";
 import { useFavoritesData } from "../useFavoritesData";
-import { makeShow } from "./test-fixtures";
 
 vi.mock("~/libs/notifications", () => ({
 	showError: vi.fn(),

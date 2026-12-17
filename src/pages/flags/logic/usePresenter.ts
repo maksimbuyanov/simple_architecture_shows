@@ -4,9 +4,9 @@ import type {
 	FeatureFlagGroup,
 	FeatureFlagSetting,
 } from "~/backend/contract/entities";
-import { fakeWaiter } from "~/libs/fake-waiter";
 import { showError, showSuccess } from "~/libs/notifications";
 import { useCanEditFlags } from "~/logic/useCanEditFlags";
+import { fakeWaiter } from "~/utils/fakeWaiter";
 
 import { loadFlagSettings } from "./tasks/load-flag-settings";
 import { saveFlagSettings } from "./tasks/save-flag-settings";

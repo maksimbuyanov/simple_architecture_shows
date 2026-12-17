@@ -7,7 +7,7 @@ import {
 	SHOWS_FAVORITES_OPTIMISTIC_FLAG,
 } from "~/backend/contract/feature-flags";
 import { featureFlagStorage } from "~/libs/feature-flags";
-import { makeShow } from "~/pages/shows-search/logic/__test__/test-fixtures";
+import { makeShow } from "~/pages/shows-search/__test__/test-fixtures";
 import { notifyFavoriteToggle } from "~/pages/shows-search/logic/favorite-toggle-notification";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 import { toggleFavorite } from "~/pages/shows-search/tasks/toggle-favorite";

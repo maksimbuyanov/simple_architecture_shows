@@ -1,4 +1,4 @@
-import { normalizeQuery } from "~/pages/shows-search/logic/EmptyQueryRegistry";
+import { normalizeQuery } from "~/pages/shows-search/logic/utils/normalizeQuery";
 import { searchRequestGuard } from "~/pages/shows-search/search-request-guard";
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";

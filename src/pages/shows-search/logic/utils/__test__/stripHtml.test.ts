@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { stripHtml } from "../strip-html";
+import { stripHtml } from "../stripHtml";
 
 describe("stripHtml", () => {
 	it("удаляет html-теги", () => {

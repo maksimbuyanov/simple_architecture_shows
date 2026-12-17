@@ -5,7 +5,7 @@ import {
 	makePage,
 	makeShow,
 	resetStores,
-} from "~/pages/shows-search/logic/__test__/test-fixtures";
+} from "~/pages/shows-search/__test__/test-fixtures";
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
 import { searchShows } from "~/pages/shows-search/tasks/search-shows";

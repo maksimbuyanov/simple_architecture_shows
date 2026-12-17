@@ -5,7 +5,7 @@ import { rememberSuccessfulSearch } from "~/pages/shows-search/tasks/remember-su
 import { searchShows } from "~/pages/shows-search/tasks/search-shows";
 import type { ShowsActionResult } from "~/pages/shows-search/tasks/types";
 
-import { normalizeQuery } from "../EmptyQueryRegistry";
+import { normalizeQuery } from "../utils/normalizeQuery";
 
 /**
  * Смена страницы выдачи. Жанры не перезапрашиваются;

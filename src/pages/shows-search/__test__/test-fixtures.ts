@@ -1,6 +1,7 @@
 import type { PaginatedResult, Show } from "~/backend/contract/entities";
-import { genreStorage } from "~/pages/shows-search/storages/genres";
-import { searchStorage } from "~/pages/shows-search/storages/shows";
+
+import { genreStorage } from "../storages/genres";
+import { searchStorage } from "../storages/shows";
 
 export function makeShow(id: number, genres: string[] = ["Drama"]): Show {
 	return {

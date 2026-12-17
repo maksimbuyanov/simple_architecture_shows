@@ -75,10 +75,11 @@
 - `normalizeQuery` вынесена из `EmptyQueryRegistry` в
   `shows-search/logic/utils`: её используют и реестр, и tasks, и дебаунс.
 - Общее форматирование года для карточек шоу вынесено в
-  `formatPremiereYear` и используется двумя презентерами.
+  `formatPremiereYear` в `shows-search/logic/utils` и используется двумя
+  презентерами.
 - Нормализация email для входа вынесена в `normalizeEmail` на уровне страницы
   `auth`; это утилита task, а не `libs`.
-- Построение карты жанров вынесено в `createGenreMap`, чтобы tasks не
-  повторяли цикл.
+- Построение карты жанров вынесено в `createGenreMap` в
+  `shows-search/logic/utils`, чтобы tasks не повторяли цикл.
 - Добавлена архитектурная проверка `utils` и команда
   `npm run lint:arch:utils`.
