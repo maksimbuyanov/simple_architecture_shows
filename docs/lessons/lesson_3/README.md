@@ -62,4 +62,4 @@
 - `searchStorage` больше не хранит `status`, `genresStatus` и не умеет `beginRequest`/`isCurrentRequest`: статусы переехали в презентер, защита от гонок — в `RequestGuard`.
 - Первичная загрузка каталога переехала из `App` в презентер страницы: экранный сценарий принадлежит экрану.
 - Тип `ShowsActionResult` и тип пропсов компонентов используются как контракты между слоями.
-- Тосты ушли из tasks в презентеры: `toggleFavorite`, `getAllFavorite` и `getFavoritesList` возвращают результат, а уведомления показывает UI-слой.
+- Тосты ушли из tasks в презентеры: `toggleFavorite`, `loadFavoriteIds` и `loadFavoritesList` возвращают результат, а уведомления показывает UI-слой.

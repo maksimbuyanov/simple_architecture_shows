@@ -9,15 +9,15 @@ import { makeShow } from "~/pages/shows-search/__test__/test-fixtures";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 import { userStorage } from "~/storages/user";
 
-import { getAllFavorite } from "../tasks/get-all-favorite";
+import { loadFavoriteIds } from "../tasks/load-favorite-ids";
 import { useFavoritesData } from "../useFavoritesData";
 
 vi.mock("~/libs/notifications", () => ({
 	showError: vi.fn(),
 }));
-vi.mock("../tasks/get-all-favorite", () => ({ getAllFavorite: vi.fn() }));
+vi.mock("../tasks/load-favorite-ids", () => ({ loadFavoriteIds: vi.fn() }));
 
-const mockedGetAllFavorite = vi.mocked(getAllFavorite);
+const mockedGetAllFavorite = vi.mocked(loadFavoriteIds);
 
 const setFavoriteSnapshot = () => {
 	favoriteStorage.ids = new Set([1]);
