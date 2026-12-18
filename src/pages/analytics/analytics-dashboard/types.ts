@@ -1,6 +1,8 @@
-import type { MainActionDashboardRow } from "../logic/types";
+import type { AnalyticsAction } from "~/backend/contract/entities";
 
-export interface AnalyticsDashboardProps {
-	loading: boolean;
-	rows: MainActionDashboardRow[];
+export interface MainActionDashboardRow {
+	action: AnalyticsAction;
+	label: string;
+	last24h: number;
+	weeklyDailyAverage: number;
 }

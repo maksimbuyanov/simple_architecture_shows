@@ -1,9 +1,10 @@
 import { Badge, Center, Group, Loader, Paper, Stack, Text } from "~/libs/ui";
 
 import { EventsFilters } from "./events-filters";
-import type { EventsBrowserProps } from "./types";
+import { usePresenter } from "./logic/usePresenter";
 
-export function EventsBrowser({ controls }: EventsBrowserProps) {
+export function EventsBrowser() {
+	const controls = usePresenter();
 	const { events, loading, emptyText } = controls;
 
 	return (

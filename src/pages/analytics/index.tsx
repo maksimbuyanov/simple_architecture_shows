@@ -1,34 +1,16 @@
 import { Link } from "react-router";
 
-import {
-	Button,
-	Center,
-	Container,
-	Group,
-	Loader,
-	Stack,
-	Text,
-	Title,
-} from "~/libs/ui";
+import { Button, Container, Group, Stack, Title } from "~/libs/ui";
 
 import { AnalyticsDashboard } from "./analytics-dashboard";
-import { UsersSection } from "./components/users-section";
+import { AnalyticsUsersLoader } from "./analytics-users-loader";
 import { EventsBrowser } from "./events-browser";
 import { usePresenter } from "./logic/usePresenter";
 import { NoAccess } from "./no-access";
-import { UserHistory } from "./user-history";
+import { UsersAnalytics } from "./users-analytics";
 
 export function AnalyticsPage() {
-	const {
-		canView,
-		mode,
-		onShowUsers,
-		onShowEvents,
-		loadingUsers,
-		usersHistory,
-		dashboard,
-		eventsBrowser,
-	} = usePresenter();
+	const { canView, mode, onShowUsers, onShowEvents } = usePresenter();
 
 	if (!canView) {
 		return <NoAccess />;
@@ -36,6 +18,7 @@ export function AnalyticsPage() {
 
 	return (
 		<Container size="lg" py="xl">
+			<AnalyticsUsersLoader />
 			<Stack gap="lg">
 				<Group justify="space-between">
 					<Title order={1}>Аналитика</Title>
@@ -44,7 +27,7 @@ export function AnalyticsPage() {
 					</Button>
 				</Group>
 
-				<AnalyticsDashboard loading={dashboard.loading} rows={dashboard.rows} />
+				<AnalyticsDashboard />
 
 				<Group gap="xs">
 					<Button
@@ -63,44 +46,7 @@ export function AnalyticsPage() {
 					</Button>
 				</Group>
 
-				{mode === "events" ? (
-					<EventsBrowser controls={eventsBrowser} />
-				) : loadingUsers ? (
-					<Center py="xl">
-						<Loader />
-					</Center>
-				) : (
-					<Stack gap="lg">
-						<UsersSection
-							title="Авторизованные"
-							users={usersHistory.authenticatedUsers}
-							emptyText="Пока нет авторизованных пользователей"
-							onSelectUser={usersHistory.onSelectUser}
-						/>
-						<UsersSection
-							title="Анонимные пользователи"
-							users={usersHistory.anonymousUsers}
-							emptyText="Пока нет анонимных пользователей"
-							onSelectUser={usersHistory.onSelectUser}
-						/>
-
-						{usersHistory.selectedGroupKey && usersHistory.selectedUserLabel ? (
-							<UserHistory
-								userLabel={usersHistory.selectedUserLabel}
-								loading={usersHistory.loadingEvents}
-								events={usersHistory.eventViews}
-								stats={usersHistory.stats}
-								filters={usersHistory.historyFilters}
-								emptyText={usersHistory.emptyHistoryText}
-								onBack={usersHistory.onBack}
-							/>
-						) : (
-							<Text size="sm" c="dimmed">
-								Выберите пользователя, чтобы увидеть историю действий.
-							</Text>
-						)}
-					</Stack>
-				)}
+				{mode === "events" ? <EventsBrowser /> : <UsersAnalytics />}
 			</Stack>
 		</Container>
 	);

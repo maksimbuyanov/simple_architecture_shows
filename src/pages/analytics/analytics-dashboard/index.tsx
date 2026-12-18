@@ -1,8 +1,10 @@
 import { Center, Loader, Paper, Stack, Table, Text, Title } from "~/libs/ui";
 
-import type { AnalyticsDashboardProps } from "./types";
+import { usePresenter } from "./logic/usePresenter";
 
-export function AnalyticsDashboard({ loading, rows }: AnalyticsDashboardProps) {
+export function AnalyticsDashboard() {
+	const { loading, rows } = usePresenter();
+
 	return (
 		<Paper withBorder p="md">
 			<Stack gap="xs">
