@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { createProject, writeFixture } from "../../tests/fixtures.js";
-import { checkLogicIsolation, DEFAULT_CONFIG } from "./logic-isolation.js";
+import { checkLogicIsolation } from "./logic-isolation.js";
 
 function writeDemoPage(root) {
 	writeFixture(root, "src/pages/demo/index.tsx");
@@ -31,7 +31,19 @@ test("logic-isolation: разрешает компоненту импортир�
 	assert.deepEqual(checkLogicIsolation(root), []);
 });
 
-test("logic-isolation: разрешает компонентам страницы импортировать общий logic страницы", (t) => {
+test("logic-isolation: разрешает странице импортировать свой logic относительным путём", (t) => {
+	const root = createProject(t);
+	writeDemoPage(root);
+	writeFixture(
+		root,
+		"src/pages/demo/index.tsx",
+		`import { usePresenter } from "./logic/usePresenter";`,
+	);
+
+	assert.deepEqual(checkLogicIsolation(root), []);
+});
+
+test("logic-isolation: запрещает компонентам страницы импортировать logic страницы", (t) => {
 	const root = createProject(t);
 	writeDemoPage(root);
 	writeChild(root);
@@ -41,7 +53,13 @@ test("logic-isolation: разрешает компонентам страниц�
 		`import { usePresenter } from "../../logic/usePresenter";`,
 	);
 
-	assert.deepEqual(checkLogicIsolation(root), []);
+	const diagnostics = checkLogicIsolation(root);
+
+	assert.deepEqual(
+		diagnostics.map((diagnostic) => diagnostic.file),
+		["src/pages/demo/components/child/index.tsx"],
+	);
+	assert.match(diagnostics[0].message, /приватный logic/);
 });
 
 test("logic-isolation: разрешает импорты внутри того же logic", (t) => {
@@ -164,7 +182,7 @@ test("logic-isolation: не проверяет общий логический �
 	assert.deepEqual(checkLogicIsolation(root), []);
 });
 
-test("logic-isolation: принимает настраиваемый корень страниц", (t) => {
+test("logic-isolation: делает logic приватным для любого компонента с index", (t) => {
 	const root = createProject(t);
 	writeFixture(root, "src/features/search/index.tsx");
 	writeFixture(root, "src/features/search/logic/helper.ts");
@@ -175,11 +193,8 @@ test("logic-isolation: принимает настраиваемый корен�
 		`import { helper } from "../../logic/helper";`,
 	);
 
-	assert.deepEqual(
-		checkLogicIsolation(root, "src", {
-			...DEFAULT_CONFIG,
-			pagesRoot: "src/features",
-		}),
-		[],
-	);
+	const diagnostics = checkLogicIsolation(root);
+
+	assert.equal(diagnostics.length, 1);
+	assert.match(diagnostics[0].message, /features[\\/]search/);
 });

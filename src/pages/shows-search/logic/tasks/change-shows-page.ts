@@ -4,9 +4,8 @@ import { searchStorage } from "~/pages/shows-search/storages/shows";
 import { rememberSuccessfulSearch } from "~/pages/shows-search/tasks/remember-successful-search";
 import { searchShows } from "~/pages/shows-search/tasks/search-shows";
 import type { ShowsActionResult } from "~/pages/shows-search/tasks/types";
-
-import { beginSearchRequest } from "../search-request";
-import { normalizeQuery } from "../utils/normalizeQuery";
+import { normalizeQuery } from "~/pages/shows-search/utils/normalizeQuery";
+import { beginSearchRequest } from "~/pages/shows-search/utils/search-request";
 
 /**
  * Смена страницы выдачи. Жанры не перезапрашиваются;

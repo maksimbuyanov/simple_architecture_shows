@@ -2,7 +2,7 @@ import type {
 	AnalyticsAction,
 	AnalyticsEvent,
 } from "~/backend/contract/entities";
-import { parseDateTimeLocal } from "~/pages/analytics/logic/utils/parseDateTimeLocal";
+import { parseDateTimeLocal } from "~/pages/analytics/utils/parseDateTimeLocal";
 
 export interface AnalyticsEventFilter {
 	/** Значение поля datetime-local; пустая строка — без ограничения */

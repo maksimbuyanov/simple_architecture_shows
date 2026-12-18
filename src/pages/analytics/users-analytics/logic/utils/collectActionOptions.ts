@@ -2,8 +2,8 @@ import type {
 	AnalyticsAction,
 	AnalyticsEvent,
 } from "~/backend/contract/entities";
-import { formatActionLabel } from "~/pages/analytics/logic/utils/formatActionLabel";
-import type { ActionOption } from "~/pages/analytics/users-analytics/types";
+import type { ActionOption } from "~/pages/analytics/users-analytics/utils/types";
+import { formatActionLabel } from "~/pages/analytics/utils/formatActionLabel";
 
 /** Уникальные действия истории с подписями и количеством событий */
 export function collectActionOptions(events: AnalyticsEvent[]): ActionOption[] {

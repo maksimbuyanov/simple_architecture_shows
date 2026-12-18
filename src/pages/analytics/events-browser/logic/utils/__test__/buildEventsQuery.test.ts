@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { EventsFilterState } from "~/pages/analytics/events-browser/types";
+import type { EventsFilterState } from "~/pages/analytics/events-browser/utils/types";
 
 import { buildEventsQuery } from "../buildEventsQuery";
 

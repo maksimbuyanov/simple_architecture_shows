@@ -5,11 +5,11 @@ import { userStorage } from "~/storages/user";
 
 import { favoriteStorage } from "../storages/favorites";
 import { toggleFavorite } from "../tasks/toggle-favorite";
-import { notifyFavoriteToggle } from "./favorite-toggle-notification";
+import { formatPremiereYear } from "./formatPremiereYear";
+import { notifyFavoriteToggle } from "./notifyFavoriteToggle";
+import { stripHtml } from "./stripHtml";
 import { useFavoritesOptimistic } from "./useFavoritesOptimistic";
 import { useShowCardVariant } from "./useShowCardVariant";
-import { formatPremiereYear } from "./utils/formatPremiereYear";
-import { stripHtml } from "./utils/stripHtml";
 
 /** Общие данные и переключение избранного для карточки шоу */
 export const useShowCardPresentation = (show: Show) => {

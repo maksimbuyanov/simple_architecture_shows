@@ -2,8 +2,8 @@ import type {
 	AnalyticsAction,
 	QueryAnalyticsEventsParams,
 } from "~/backend/contract/entities";
-import type { EventsFilterState } from "~/pages/analytics/events-browser/types";
-import { parseDateTimeLocal } from "~/pages/analytics/logic/utils/parseDateTimeLocal";
+import type { EventsFilterState } from "~/pages/analytics/events-browser/utils/types";
+import { parseDateTimeLocal } from "~/pages/analytics/utils/parseDateTimeLocal";
 
 /** Превращает состояние фильтров в параметры backend-запроса событий */
 export function buildEventsQuery(

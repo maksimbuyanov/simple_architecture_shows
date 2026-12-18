@@ -1,9 +1,9 @@
 import type { AnalyticsEvent } from "~/backend/contract/entities";
-import type { AnalyticsBrowserEventView } from "~/pages/analytics/events-browser/types";
-import { MAIN_ACTIONS } from "~/pages/analytics/logic/types";
-import { formatActionLabel } from "~/pages/analytics/logic/utils/formatActionLabel";
-import { formatAnalyticsTime } from "~/pages/analytics/logic/utils/formatAnalyticsTime";
-import { formatEventData } from "~/pages/analytics/logic/utils/formatEventData";
+import type { AnalyticsBrowserEventView } from "~/pages/analytics/events-browser/utils/types";
+import { formatActionLabel } from "~/pages/analytics/utils/formatActionLabel";
+import { formatAnalyticsTime } from "~/pages/analytics/utils/formatAnalyticsTime";
+import { formatEventData } from "~/pages/analytics/utils/formatEventData";
+import { MAIN_ACTIONS } from "~/pages/analytics/utils/types";
 
 export function toBrowserEventViewModels(
 	events: AnalyticsEvent[],

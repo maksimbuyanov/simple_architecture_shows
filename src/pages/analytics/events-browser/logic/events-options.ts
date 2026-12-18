@@ -1,7 +1,7 @@
 import type { AnalyticsAction } from "~/backend/contract/entities";
-import { ACTION_LABELS } from "~/pages/analytics/logic/types";
+import { ACTION_LABELS } from "~/pages/analytics/utils/types";
 
-import type { SelectOption } from "../types";
+import type { SelectOption } from "../utils/types";
 
 const actionEntries = Object.entries(ACTION_LABELS) as [
 	AnalyticsAction,

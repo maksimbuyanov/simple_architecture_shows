@@ -5,7 +5,7 @@ import type {
 	AnalyticsEvent,
 } from "~/backend/contract/entities";
 
-import type { ActionFilterOption, HistoryFilterControls } from "../types";
+import type { ActionFilterOption, HistoryFilterControls } from "../utils/types";
 import { collectActionOptions } from "./utils/collectActionOptions";
 import { filterAnalyticsEvents } from "./utils/filterAnalyticsEvents";
 

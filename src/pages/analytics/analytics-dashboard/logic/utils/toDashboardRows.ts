@@ -1,7 +1,7 @@
 import type { AnalyticsActionSummary } from "~/backend/contract/entities";
 import type { MainActionDashboardRow } from "~/pages/analytics/analytics-dashboard/types";
-import { MAIN_ACTIONS } from "~/pages/analytics/logic/types";
-import { formatActionLabel } from "~/pages/analytics/logic/utils/formatActionLabel";
+import { formatActionLabel } from "~/pages/analytics/utils/formatActionLabel";
+import { MAIN_ACTIONS } from "~/pages/analytics/utils/types";
 
 /** Строки дашборда по пресету основных действий */
 export function toDashboardRows(

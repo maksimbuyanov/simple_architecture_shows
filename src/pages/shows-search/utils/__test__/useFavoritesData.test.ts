@@ -7,15 +7,17 @@ import { ApiError } from "~/libs/backend-client";
 import { showError } from "~/libs/notifications";
 import { makeShow } from "~/pages/shows-search/__test__/test-fixtures";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
+import { loadFavoriteIds } from "~/pages/shows-search/tasks/load-favorite-ids";
 import { userStorage } from "~/storages/user";
 
-import { loadFavoriteIds } from "../tasks/load-favorite-ids";
 import { useFavoritesData } from "../useFavoritesData";
 
 vi.mock("~/libs/notifications", () => ({
 	showError: vi.fn(),
 }));
-vi.mock("../tasks/load-favorite-ids", () => ({ loadFavoriteIds: vi.fn() }));
+vi.mock("~/pages/shows-search/tasks/load-favorite-ids", () => ({
+	loadFavoriteIds: vi.fn(),
+}));
 
 const mockedGetAllFavorite = vi.mocked(loadFavoriteIds);
 

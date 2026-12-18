@@ -1,4 +1,4 @@
-import type { EventsBrowserControls } from "../types";
+import type { EventsBrowserControls } from "../utils/types";
 
 export interface EventsFiltersProps {
 	controls: EventsBrowserControls;

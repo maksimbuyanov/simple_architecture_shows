@@ -1,7 +1,7 @@
 import type { AnalyticsEvent } from "~/backend/contract/entities";
-import { MAIN_ACTIONS } from "~/pages/analytics/logic/types";
-import { formatActionLabel } from "~/pages/analytics/logic/utils/formatActionLabel";
-import type { MainActionStat } from "~/pages/analytics/users-analytics/types";
+import type { MainActionStat } from "~/pages/analytics/users-analytics/utils/types";
+import { formatActionLabel } from "~/pages/analytics/utils/formatActionLabel";
+import { MAIN_ACTIONS } from "~/pages/analytics/utils/types";
 
 /** Счётчики по пресету «основных действий» */
 export function summarizeMainActions(

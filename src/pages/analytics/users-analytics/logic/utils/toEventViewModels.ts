@@ -1,9 +1,9 @@
 import type { AnalyticsEvent } from "~/backend/contract/entities";
-import { MAIN_ACTIONS } from "~/pages/analytics/logic/types";
-import { formatActionLabel } from "~/pages/analytics/logic/utils/formatActionLabel";
-import { formatAnalyticsTime } from "~/pages/analytics/logic/utils/formatAnalyticsTime";
-import { formatEventData } from "~/pages/analytics/logic/utils/formatEventData";
-import type { AnalyticsEventView } from "~/pages/analytics/users-analytics/types";
+import type { AnalyticsEventView } from "~/pages/analytics/users-analytics/utils/types";
+import { formatActionLabel } from "~/pages/analytics/utils/formatActionLabel";
+import { formatAnalyticsTime } from "~/pages/analytics/utils/formatAnalyticsTime";
+import { formatEventData } from "~/pages/analytics/utils/formatEventData";
+import { MAIN_ACTIONS } from "~/pages/analytics/utils/types";
 
 export function toEventViewModels(
 	events: AnalyticsEvent[],

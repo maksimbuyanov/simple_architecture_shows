@@ -1,8 +1,8 @@
 import { Center, Loader, Stack, Text } from "~/libs/ui";
 
-import { UsersSection } from "./components/users-section";
 import { usePresenter } from "./logic/usePresenter";
 import { UserHistory } from "./user-history";
+import { UsersSection } from "./users-section";
 
 export function UsersAnalytics() {
 	const {

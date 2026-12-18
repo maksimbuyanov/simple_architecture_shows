@@ -1,4 +1,4 @@
-import { useShowCardPresentation } from "~/pages/shows-search/logic/useShowCardPresentation";
+import { useShowCardPresentation } from "~/pages/shows-search/utils/useShowCardPresentation";
 
 import type { FavoriteCardProps } from "../types";
 

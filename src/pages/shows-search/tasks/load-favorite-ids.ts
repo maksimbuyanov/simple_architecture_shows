@@ -1,6 +1,7 @@
 import { backendClient } from "~/libs/backend-client";
-import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
-import { clearFavorites } from "~/pages/shows-search/tasks/clear-favorites";
+
+import { favoriteStorage } from "../storages/favorites";
+import { clearFavorites } from "./clear-favorites";
 
 export type LoadFavoriteIdsResult = { ok: true } | { ok: false; error: Error };
 

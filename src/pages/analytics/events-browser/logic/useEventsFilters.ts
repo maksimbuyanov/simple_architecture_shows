@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 
 import type { AnalyticsUserSummary } from "~/backend/contract/entities";
 
-import type { EventsFilterState, SelectOption } from "../types";
+import type { EventsFilterState, SelectOption } from "../utils/types";
 
 const DEFAULT_FILTERS: EventsFilterState = {
 	action: "",

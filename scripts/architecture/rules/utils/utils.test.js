@@ -29,18 +29,52 @@ test("utils: запрещает файл utils.ts", (t) => {
 	assert.match(diagnostics[0].message, /файле utils/);
 });
 
-test("utils: требует logic/utils для утилит страницы", (t) => {
+test("utils: разрешает utils на уровне компонента (страницы)", (t) => {
 	const root = createProject(t);
+	writeFixture(root, "src/pages/search/index.tsx");
 	writeFixture(
 		root,
 		"src/pages/search/utils/normalizeQuery.ts",
 		`export const normalizeQuery = (query: string) => query.trim();`,
 	);
 
+	assert.deepEqual(checkUtils(root), []);
+});
+
+test("utils: общие utils компонента могут зависеть от tasks, storages и react", (t) => {
+	const root = createProject(t);
+	writeFixture(root, "src/pages/search/index.tsx");
+	writeFixture(
+		root,
+		"src/pages/search/utils/useSearchCard.ts",
+		`import { useState } from "react";
+import { toggleFavorite } from "../tasks/toggle-favorite";
+import { searchStorage } from "../storages/search";
+
+export const useSearchCard = () => {
+	const [query] = useState(searchStorage.query);
+	return { query, onToggle: toggleFavorite };
+};`,
+	);
+
+	assert.deepEqual(checkUtils(root), []);
+});
+
+test("utils: приватные logic/utils по-прежнему не импортируют tasks и storages", (t) => {
+	const root = createProject(t);
+	writeFixture(root, "src/pages/search/index.tsx");
+	writeFixture(
+		root,
+		"src/pages/search/logic/utils/readQuery.ts",
+		`import { searchShows } from "../tasks/search-shows";
+import { searchStorage } from "../storages/shows";
+
+export const readQuery = () => searchShows(searchStorage.query);`,
+	);
+
 	const diagnostics = checkUtils(root);
 
-	assert.equal(diagnostics.length, 1);
-	assert.match(diagnostics[0].message, /logic/);
+	assert.equal(diagnostics.length, 2);
 });
 
 test("utils: разрешает utils внутри logic вложенного компонента", (t) => {
@@ -130,7 +164,6 @@ test("utils: принимает настраиваемые имена папок
 	assert.deepEqual(
 		checkUtils(root, "src", {
 			...DEFAULT_CONFIG,
-			pagesRoot: "src/features",
 			utilsDirName: "helpers",
 			logicDirName: "controller",
 			dumpFileNames: ["helpers"],

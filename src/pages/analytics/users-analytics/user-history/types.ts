@@ -2,7 +2,7 @@ import type {
 	AnalyticsEventView,
 	HistoryFilterControls,
 	MainActionStat,
-} from "../types";
+} from "../utils/types";
 
 export interface UserHistoryProps {
 	userLabel: string;

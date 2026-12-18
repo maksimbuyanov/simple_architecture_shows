@@ -15,8 +15,6 @@ import {
  * проект; при выносе правила в пакет их можно переопределить.
  */
 export const DEFAULT_CONFIG = Object.freeze({
-	/** Корень страниц: их logic — общий слой страницы, а не приватный компонент. */
-	pagesRoot: "src/pages",
 	/** Имя папки с приватной логикой компонента. */
 	logicDir: "logic",
 	/** Имя файла-входа компонента. */
@@ -75,24 +73,12 @@ function isInside(parent, target) {
 	return target === parent || target.startsWith(`${parent}${path.sep}`);
 }
 
-/** Корень страницы — direct-папка внутри pagesRoot; её logic общий для страницы. */
-function isPageRoot(root, owner, config) {
-	const pagesRoot = path.resolve(root, config.pagesRoot);
-	const relative = path.relative(pagesRoot, owner);
-	return (
-		relative !== "" &&
-		!relative.startsWith("..") &&
-		!path.isAbsolute(relative) &&
-		!relative.includes(path.sep)
-	);
-}
-
 /**
- * Находит ближайшую папку logic по пути цели. Logic страницы (owner — корень
- * страницы) и логика без index-файла компонента (например, src/logic) не
- * проверяются.
+ * Находит ближайшую папку logic по пути цели. Логика без index-файла
+ * компонента (например, src/logic) не проверяется; logic страницы тоже
+ * приватна и доступна только её index.tsx.
  */
-function findLogicOwner(root, target, config) {
+function findLogicOwner(target, config) {
 	let directory =
 		isDirectory(target) || path.basename(target) === config.logicDir
 			? target
@@ -101,10 +87,7 @@ function findLogicOwner(root, target, config) {
 	while (true) {
 		if (path.basename(directory) === config.logicDir) {
 			const owner = path.dirname(directory);
-			if (
-				!existsSync(path.join(owner, config.indexFile)) ||
-				isPageRoot(root, owner, config)
-			) {
+			if (!existsSync(path.join(owner, config.indexFile))) {
 				return null;
 			}
 			return { logicRoot: directory, owner };
@@ -137,7 +120,7 @@ export function checkLogicIsolation(
 			}
 
 			const target = resolveTarget(root, file, reference.specifier, config);
-			const logic = findLogicOwner(root, target, config);
+			const logic = findLogicOwner(target, config);
 			if (!logic) {
 				continue;
 			}

@@ -4,7 +4,7 @@ import type { AnalyticsEvent } from "~/backend/contract/entities";
 import { showError } from "~/libs/notifications";
 import { analyticsUsersStorage } from "~/pages/analytics/storages/analytics-users";
 
-import type { EventsBrowserControls } from "../types";
+import type { EventsBrowserControls } from "../utils/types";
 import { ACTION_SELECT_OPTIONS, ORDER_SELECT_OPTIONS } from "./events-options";
 import { queryAnalyticsEvents } from "./tasks/query-analytics-events";
 import { useEventsFilters } from "./useEventsFilters";

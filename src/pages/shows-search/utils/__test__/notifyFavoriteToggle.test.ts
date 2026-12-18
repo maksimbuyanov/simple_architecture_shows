@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "~/libs/backend-client";
 import { showError, showSuccess } from "~/libs/notifications";
 
-import { notifyFavoriteToggle } from "../favorite-toggle-notification";
+import { notifyFavoriteToggle } from "../notifyFavoriteToggle";
 
 vi.mock("~/libs/notifications", () => ({
 	showError: vi.fn(),

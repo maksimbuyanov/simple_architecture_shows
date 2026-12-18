@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useIsAdmin } from "~/logic/useIsAdmin";
 import { usePageView } from "~/logic/usePageView";
 
-import type { AnalyticsPageMode } from "./types";
+import type { AnalyticsPageMode } from "../utils/types";
 
 /** Композиция страницы аналитики: доступ и переключение вкладок */
 export const usePresenter = () => {

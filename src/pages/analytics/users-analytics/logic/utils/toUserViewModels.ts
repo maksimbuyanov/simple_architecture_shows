@@ -1,6 +1,6 @@
 import type { AnalyticsUserSummary } from "~/backend/contract/entities";
-import { formatAnalyticsTime } from "~/pages/analytics/logic/utils/formatAnalyticsTime";
-import type { AnalyticsUserView } from "~/pages/analytics/users-analytics/types";
+import type { AnalyticsUserView } from "~/pages/analytics/users-analytics/utils/types";
+import { formatAnalyticsTime } from "~/pages/analytics/utils/formatAnalyticsTime";
 
 import { formatUserLabel } from "./formatUserLabel";
 

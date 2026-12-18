@@ -4,14 +4,18 @@ import test from "node:test";
 import { createProject, writeFixture } from "../../tests/fixtures.js";
 import { checkChildInternals, DEFAULT_CONFIG } from "./child-internals.js";
 
-function writeDemoPage(root) {
+function writePage(root) {
 	writeFixture(root, "src/pages/demo/index.tsx");
+}
+
+function writeChild(root) {
+	writePage(root);
 	writeFixture(root, "src/pages/demo/components/child/index.tsx");
 }
 
 test("child-internals: разрешает публичный вход дочернего компонента", (t) => {
 	const root = createProject(t);
-	writeDemoPage(root);
+	writeChild(root);
 	writeFixture(
 		root,
 		"src/pages/demo/tasks/some-task.ts",
@@ -23,14 +27,17 @@ import { state } from "../storages/state";`,
 	assert.deepEqual(checkChildInternals(root), []);
 });
 
-test("child-internals: запрещает импорт внутренностей дочернего компонента", (t) => {
+test("child-internals: запрещает импорт внутренностей компонента", (t) => {
 	const root = createProject(t);
-	writeDemoPage(root);
+	writeChild(root);
+	writeFixture(
+		root,
+		"src/pages/demo/components/child/components/grandchild/index.tsx",
+	);
 	writeFixture(
 		root,
 		"src/pages/demo/tasks/some-task.ts",
-		`import { helper } from "../components/child/logic/helper";
-import { task } from "../components/child/tasks/save";
+		`import { task } from "../components/child/tasks/save";
 import { state } from "../components/child/storages/state";
 import { format } from "../components/child/utils/format";
 import type { Props } from "../components/child/types";
@@ -41,19 +48,31 @@ import { grandchild } from "../components/child/components/grandchild";`,
 
 	assert.deepEqual(
 		diagnostics.map((diagnostic) => diagnostic.line),
-		[1, 2, 3, 4, 5, 6],
+		[1, 2, 3, 4, 5],
 	);
-	assert.match(diagnostics[0].message, /дочернего компонента/);
+	assert.match(diagnostics[0].message, /внутренности компонента/);
 	assert.match(diagnostics[0].message, /components[\\/]child/);
+});
+
+test("child-internals: не проверяет logic — это зона logic-isolation", (t) => {
+	const root = createProject(t);
+	writeChild(root);
+	writeFixture(
+		root,
+		"src/pages/demo/tasks/some-task.ts",
+		`import { helper } from "../components/child/logic/helper";`,
+	);
+
+	assert.deepEqual(checkChildInternals(root), []);
 });
 
 test("child-internals: проверяет динамические импорты", (t) => {
 	const root = createProject(t);
-	writeDemoPage(root);
+	writeChild(root);
 	writeFixture(
 		root,
 		"src/pages/demo/tasks/some-task.ts",
-		`const load = () => import("../components/child/logic/helper");`,
+		`const load = () => import("../components/child/tasks/save");`,
 	);
 
 	const diagnostics = checkChildInternals(root);
@@ -66,7 +85,8 @@ test("child-internals: проверяет динамические импорт�
 
 test("child-internals: правило работает на каждом уровне вложенности", (t) => {
 	const root = createProject(t);
-	writeDemoPage(root);
+	writePage(root);
+	writeFixture(root, "src/pages/demo/components/child/index.tsx");
 	writeFixture(
 		root,
 		"src/pages/demo/components/child/components/grandchild/index.tsx",
@@ -74,8 +94,8 @@ test("child-internals: правило работает на каждом уро�
 	writeFixture(
 		root,
 		"src/pages/demo/components/child/tasks/child-task.ts",
-		`import { helper } from "../components/grandchild/logic/helper";
-import { publicApi } from "../components/grandchild";`,
+		`import { task } from "../components/grandchild/tasks/save";
+import { grandchild } from "../components/grandchild";`,
 	);
 
 	const diagnostics = checkChildInternals(root);
@@ -86,28 +106,28 @@ import { publicApi } from "../components/grandchild";`,
 	);
 });
 
-test("child-internals: запрещает alias-импорт во внутренности дочернего компонента", (t) => {
+test("child-internals: запрещает alias-импорт во внутренности компонента", (t) => {
 	const root = createProject(t);
-	writeDemoPage(root);
+	writeChild(root);
 	writeFixture(
 		root,
 		"src/pages/demo/tasks/some-task.ts",
-		`import { helper } from "~/pages/demo/components/child/logic/helper";`,
+		`import { task } from "~/pages/demo/components/child/tasks/save";`,
 	);
 
 	const diagnostics = checkChildInternals(root);
 
 	assert.equal(diagnostics.length, 1);
-	assert.match(diagnostics[0].message, /дочернего компонента/);
+	assert.match(diagnostics[0].message, /внутренности компонента/);
 });
 
 test("child-internals: проверяет источники вне компонентов", (t) => {
 	const root = createProject(t);
-	writeDemoPage(root);
+	writeChild(root);
 	writeFixture(
 		root,
 		"src/app/App.tsx",
-		`import { helper } from "~/pages/demo/components/child/logic/helper";
+		`import { task } from "~/pages/demo/components/child/tasks/save";
 import { Child } from "~/pages/demo/components/child";
 import { save } from "~/pages/demo/tasks/save";`,
 	);
@@ -127,7 +147,7 @@ test("child-internals: принимает настраиваемое имя inde
 	writeFixture(
 		root,
 		"src/pages/demo/tasks/some-task.js",
-		`import { helper } from "../components/child/logic/helper";`,
+		`import { task } from "../components/child/tasks/save";`,
 	);
 
 	const diagnostics = checkChildInternals(root, "src", {
@@ -136,4 +156,160 @@ test("child-internals: принимает настраиваемое имя inde
 	});
 
 	assert.equal(diagnostics.length, 1);
+});
+
+test("child-internals: разрешает импорт соседнего компонента", (t) => {
+	const root = createProject(t);
+	writePage(root);
+	writeFixture(root, "src/pages/demo/child/index.tsx");
+	writeFixture(root, "src/pages/demo/child2/index.tsx");
+	writeFixture(
+		root,
+		"src/pages/demo/child/index.tsx",
+		`import { Child2 } from "../child2";`,
+	);
+
+	assert.deepEqual(checkChildInternals(root), []);
+});
+
+test("child-internals: запрещает импорт родительского компонента", (t) => {
+	const root = createProject(t);
+	writePage(root);
+	writeFixture(root, "src/pages/demo/child/index.tsx");
+	writeFixture(
+		root,
+		"src/pages/demo/child/index.tsx",
+		`import { Page } from "../index";`,
+	);
+
+	const diagnostics = checkChildInternals(root);
+
+	assert.equal(diagnostics.length, 1);
+	assert.match(diagnostics[0].message, /недоступен/);
+});
+
+test("child-internals: запрещает импорт внутренностей соседнего компонента", (t) => {
+	const root = createProject(t);
+	writePage(root);
+	writeFixture(root, "src/pages/demo/child/index.tsx");
+	writeFixture(root, "src/pages/demo/child2/index.tsx");
+	writeFixture(
+		root,
+		"src/pages/demo/child/index.tsx",
+		`import { task } from "../child2/tasks/save";`,
+	);
+
+	const diagnostics = checkChildInternals(root);
+
+	assert.equal(diagnostics.length, 1);
+	assert.match(diagnostics[0].message, /внутренности компонента/);
+});
+
+test("child-internals: потомок может импортировать components/ предка", (t) => {
+	const root = createProject(t);
+	writePage(root);
+	writeFixture(root, "src/pages/demo/child/index.tsx");
+	writeFixture(root, "src/pages/demo/components/reusable/index.tsx");
+	writeFixture(
+		root,
+		"src/pages/demo/child/components/child-button/index.tsx",
+		`import { Reusable } from "../../../components/reusable";`,
+	);
+
+	assert.deepEqual(checkChildInternals(root), []);
+});
+
+test("child-internals: потомок не импортирует UI-компонент дяди", (t) => {
+	const root = createProject(t);
+	writePage(root);
+	writeFixture(root, "src/pages/demo/child/index.tsx");
+	writeFixture(root, "src/pages/demo/child2/index.tsx");
+	writeFixture(root, "src/pages/demo/components/reusable/index.tsx");
+	writeFixture(
+		root,
+		"src/pages/demo/child/components/child-button/index.tsx",
+		`import { Child2 } from "../../../child2";`,
+	);
+
+	const diagnostics = checkChildInternals(root);
+
+	assert.equal(diagnostics.length, 1);
+	assert.match(diagnostics[0].message, /недоступен/);
+});
+
+test("child-internals: потомок может импортировать utils/tasks/storages предка", (t) => {
+	const root = createProject(t);
+	writePage(root);
+	writeFixture(root, "src/pages/demo/child/index.tsx");
+	writeFixture(
+		root,
+		"src/pages/demo/child/index.tsx",
+		`import { helper } from "../utils/helper";
+import { save } from "../tasks/save";
+import { state } from "../storages/state";`,
+	);
+
+	assert.deepEqual(checkChildInternals(root), []);
+});
+
+test("child-internals: родитель не импортирует общие папки дочернего компонента", (t) => {
+	const root = createProject(t);
+	writePage(root);
+	writeFixture(root, "src/pages/demo/child/index.tsx");
+	writeFixture(
+		root,
+		"src/pages/demo/index.tsx",
+		`import { helper } from "./child/utils/helper";`,
+	);
+
+	const diagnostics = checkChildInternals(root);
+
+	assert.equal(diagnostics.length, 1);
+	assert.match(diagnostics[0].message, /внутренности компонента/);
+});
+
+test("child-internals: переиспользуемый компонент не импортирует UI-соседа", (t) => {
+	const root = createProject(t);
+	writePage(root);
+	writeFixture(root, "src/pages/demo/child/index.tsx");
+	writeFixture(root, "src/pages/demo/components/reusable/index.tsx");
+	writeFixture(
+		root,
+		"src/pages/demo/components/reusable/index.tsx",
+		`import { Child } from "../../child";`,
+	);
+
+	const diagnostics = checkChildInternals(root);
+
+	assert.equal(diagnostics.length, 1);
+	assert.match(diagnostics[0].message, /переиспользуем/);
+});
+
+test("child-internals: не проверяет тестовые файлы", (t) => {
+	const root = createProject(t);
+	writeChild(root);
+	writeFixture(
+		root,
+		"src/pages/demo/child/__test__/some.test.ts",
+		`import { secret } from "~/pages/demo/secret";`,
+	);
+
+	assert.deepEqual(checkChildInternals(root), []);
+});
+
+test("child-internals: запрещает импорт внутренностей компонента из components/ предка", (t) => {
+	const root = createProject(t);
+	writePage(root);
+	writeFixture(root, "src/pages/demo/child/index.tsx");
+	writeFixture(root, "src/pages/demo/components/reusable/index.tsx");
+	writeFixture(
+		root,
+		"src/pages/demo/child/index.tsx",
+		`import { task } from "../components/reusable/tasks/save";`,
+	);
+
+	const diagnostics = checkChildInternals(root);
+
+	assert.equal(diagnostics.length, 1);
+	assert.match(diagnostics[0].message, /внутренности компонента/);
 });

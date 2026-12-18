@@ -4,8 +4,8 @@ import { track } from "~/libs/analytics";
 import { useInputDebounce } from "~/libs/input-debounce";
 import { fakeWaiter } from "~/utils/fakeWaiter";
 
+import { normalizeQuery } from "../utils/normalizeQuery";
 import { emptyQueryRegistry, isEmptyResultError } from "./EmptyQueryRegistry";
-import { normalizeQuery } from "./utils/normalizeQuery";
 import { shouldSkipRequest } from "./utils/shouldSkipRequest";
 
 /**

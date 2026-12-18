@@ -1,6 +1,5 @@
 import { genreStorage } from "~/pages/shows-search/storages/genres";
-
-import { createGenreMap } from "../utils/createGenreMap";
+import { createGenreMap } from "~/pages/shows-search/utils/createGenreMap";
 
 /** Новый успешный поиск: заменить набор жанров и сбросить выбор */
 export const replaceGenres = (genres: string[]) => {
