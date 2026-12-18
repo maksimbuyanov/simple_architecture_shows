@@ -12,6 +12,7 @@ export {
 	Button,
 	Card,
 	Center,
+	Checkbox,
 	Chip,
 	CloseButton,
 	Container,

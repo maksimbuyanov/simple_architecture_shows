@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { track } from "~/libs/analytics";
 import { showError } from "~/libs/notifications";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 import { userStorage } from "~/storages/user";
@@ -22,6 +23,7 @@ export const usePresenter = () => {
 			if (!canManageFavorites) {
 				return;
 			}
+			track("favoritesOpened");
 			setOpened(true);
 			setLoading(true);
 			void loadFavoritesList()

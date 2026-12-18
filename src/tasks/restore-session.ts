@@ -1,3 +1,4 @@
+import { track } from "../libs/analytics";
 import { AuthError, backendClient } from "../libs/backend-client";
 import { authSessionStorage, userStorage } from "../storages/user";
 import { invalidateSession } from "./invalidate-session";
@@ -22,4 +23,5 @@ export const restoreSession = async (): Promise<void> => {
 	}
 
 	userStorage.user = result.data;
+	track("sessionRestored");
 };

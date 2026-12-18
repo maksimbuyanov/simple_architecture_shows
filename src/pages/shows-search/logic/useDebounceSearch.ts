@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 
+import { track } from "~/libs/analytics";
 import { useInputDebounce } from "~/libs/input-debounce";
 import { fakeWaiter } from "~/utils/fakeWaiter";
 
@@ -33,10 +34,15 @@ export const useDebounceSearch = <T>(
 		[query],
 	);
 
-	const shouldSkip = useCallback(
-		(value: string) => shouldSkipRequest(value, emptyQueryRegistry),
-		[],
-	);
+	const shouldSkip = useCallback((value: string) => {
+		const skip = shouldSkipRequest(value, emptyQueryRegistry);
+		if (skip) {
+			// пользователь продолжил вводить после пустой выдачи:
+			// сеть не трогаем, но попытку поиска фиксируем
+			track("searchSkipped", { query: value.trim() });
+		}
+		return skip;
+	}, []);
 
 	const { input, state, onChange } = useInputDebounce({
 		run,

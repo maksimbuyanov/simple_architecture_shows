@@ -1,6 +1,8 @@
 import { useCallback } from "react";
 
+import { track } from "~/libs/analytics";
 import { showError } from "~/libs/notifications";
+import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
 
 import { changeGenreFilter } from "./tasks/change-genre-filter";
@@ -12,6 +14,7 @@ import { changeGenreFilter } from "./tasks/change-genre-filter";
 export const useGenreFilter = () => {
 	const runGenreFilter = useCallback(
 		async (genre: string | null, checked: boolean) => {
+			const hadSelectedGenres = genreStorage.selected.length > 0;
 			searchStorage.status = "loading";
 			const actionResult = await changeGenreFilter(genre, checked);
 			// Устаревший ответ не должен гасить loading более нового запроса
@@ -22,6 +25,15 @@ export const useGenreFilter = () => {
 			searchStorage.status = "success";
 			if (!actionResult.ok) {
 				showError("Не удалось загрузить фильмы", actionResult.error.message);
+				return;
+			}
+
+			if (genre === null) {
+				if (hadSelectedGenres) {
+					track("genresCleared");
+				}
+			} else {
+				track(checked ? "genreApplied" : "genreRemoved", { genre });
 			}
 		},
 		[],

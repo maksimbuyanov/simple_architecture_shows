@@ -2,6 +2,7 @@ import type {
 	FeatureFlagGroup,
 	FeatureFlagValue,
 } from "~/backend/contract/entities";
+import { track } from "~/libs/analytics";
 import { backendClient } from "~/libs/backend-client";
 
 export interface FlagChange {
@@ -37,5 +38,8 @@ export const saveFlagSettings = async (
 		}
 	}
 
+	if (failed.length === 0 && changes.length > 0) {
+		track("flagsSaved", { changedCount: changes.length });
+	}
 	return { ok: failed.length === 0, failed };
 };

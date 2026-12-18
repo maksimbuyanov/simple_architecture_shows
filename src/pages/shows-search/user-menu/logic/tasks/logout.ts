@@ -1,3 +1,5 @@
+import { track } from "~/libs/analytics";
+
 import { cleanStorages } from "./clean-storages";
 import { endSession } from "./end-session";
 
@@ -7,6 +9,8 @@ import { endSession } from "./end-session";
  * Навигацию после выхода делает презентер: это не дело task.
  */
 export const logout = async (): Promise<void> => {
+	// событие должно остаться за пользователем до очистки сторов
+	track("logout");
 	try {
 		await endSession();
 	} finally {

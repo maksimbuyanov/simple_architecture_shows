@@ -1,15 +1,21 @@
 import type {
+	AnalyticsActionSummary,
+	AnalyticsEvent,
+	AnalyticsUserSummary,
 	FeatureFlag,
 	FeatureFlagSetting,
 	GetGenresParams,
 	GetShowsParams,
+	GetUserEventsParams,
 	LoginParams,
 	LoginResult,
 	LogoutParams,
 	PaginatedResult,
+	QueryAnalyticsEventsParams,
 	RestoreParams,
 	SetFeatureFlagParams,
 	Show,
+	TrackEventsParams,
 	User,
 } from "~/backend/contract/entities";
 import type {
@@ -144,4 +150,19 @@ export const backendClient = {
 		params: SetFeatureFlagParams,
 	): Promise<BackendResult<FeatureFlagSetting>> =>
 		call(BackendCommands.setFlag, params),
+	trackEvents: (params: TrackEventsParams): Promise<BackendResult<null>> =>
+		call(BackendCommands.trackEvents, params),
+	listAnalyticsUsers: (): Promise<BackendResult<AnalyticsUserSummary[]>> =>
+		call(BackendCommands.listAnalyticsUsers, undefined),
+	listAnalyticsEvents: (
+		params: GetUserEventsParams,
+	): Promise<BackendResult<AnalyticsEvent[]>> =>
+		call(BackendCommands.listAnalyticsEvents, params),
+	queryAnalyticsEvents: (
+		params: QueryAnalyticsEventsParams,
+	): Promise<BackendResult<AnalyticsEvent[]>> =>
+		call(BackendCommands.queryAnalyticsEvents, params),
+	getAnalyticsActionSummaries: (): Promise<
+		BackendResult<AnalyticsActionSummary[]>
+	> => call(BackendCommands.getAnalyticsActionSummaries, undefined),
 };

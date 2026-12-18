@@ -40,6 +40,11 @@ function makeHandlers(): RouterHandlers {
 				guest: params.group === "guest" ? params.value : "classic",
 			},
 		})),
+		"analytics.track": vi.fn(async () => null),
+		"analytics.users": vi.fn(async () => []),
+		"analytics.events": vi.fn(async () => []),
+		"analytics.queryEvents": vi.fn(async () => []),
+		"analytics.stats": vi.fn(async () => []),
 	};
 }
 

@@ -4,8 +4,10 @@ import type {
 	FeatureFlagGroup,
 	FeatureFlagSetting,
 } from "~/backend/contract/entities";
+import { track } from "~/libs/analytics";
 import { showError, showSuccess } from "~/libs/notifications";
 import { useCanEditFlags } from "~/logic/useCanEditFlags";
+import { usePageView } from "~/logic/usePageView";
 import { fakeWaiter } from "~/utils/fakeWaiter";
 
 import { loadFlagSettings } from "./tasks/load-flag-settings";
@@ -18,6 +20,7 @@ import { formatSaveFailures } from "./utils/formatSaveFailures";
 import { toFlagViewModels } from "./utils/toFlagViewModels";
 
 export const usePresenter = () => {
+	usePageView("/flags");
 	const canManage = useCanEditFlags();
 	const [settings, setSettings] = useState<FeatureFlagSetting[]>([]);
 	const [draft, setDraft] = useState<FeatureFlagSetting[]>([]);
@@ -63,6 +66,7 @@ export const usePresenter = () => {
 		if (rawValue === null) {
 			return;
 		}
+		track("flagChanged", { name, group, value: rawValue });
 		setDraft((current) => updateDraft(current, name, group, rawValue));
 	};
 
@@ -70,12 +74,10 @@ export const usePresenter = () => {
 		if (saving) {
 			return;
 		}
-
 		const changes = collectChanges(draft, settings);
 		if (changes.length === 0) {
 			return;
 		}
-
 		setSaving(true);
 		try {
 			const result = await fakeWaiter(saveFlagSettings(changes), 500);
@@ -92,14 +94,13 @@ export const usePresenter = () => {
 			setSaving(false);
 		}
 	};
-
 	const onReset = () => {
 		if (saving) {
 			return;
 		}
+		track("flagsReset");
 		setDraft(cloneSettings(settings));
 	};
-
 	const changes = collectChanges(draft, settings);
 	const flags = toFlagViewModels(draft);
 
