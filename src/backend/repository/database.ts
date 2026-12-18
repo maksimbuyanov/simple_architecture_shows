@@ -4,18 +4,21 @@
  *   cache      — ключ запроса → данные + метка времени;
  *   favorites  — (email, id шоу) → данные шоу + дата добавления;
  *   flags      — имя флага → значения по аудиториям;
- *   sessions   — текущая серверная сессия.
+ *   sessions   — текущая серверная сессия;
+ *   events     — аналитические события (id события, groupKey, occurredAt…).
  * Доступ к хранилищу — только через репозитории этого слоя.
  */
 
 export const DB_NAME = "tv-shows-explorer";
-export const DB_VERSION = 6;
+export const DB_VERSION = 8;
 
 export const STORE_CACHE = "cache";
 export const STORE_FAVORITES = "favorites";
 export const STORE_FLAGS = "flags";
 export const STORE_SESSIONS = "sessions";
+export const STORE_EVENTS = "events";
 export const INDEX_FAVORITES_EMAIL = "email";
+export const INDEX_EVENTS_GROUP_KEY = "groupKey";
 
 let databasePromise: Promise<IDBDatabase> | null = null;
 
@@ -39,7 +42,9 @@ export function getDatabase(): Promise<IDBDatabase> {
  * - v4 → v5: сбрасываем избранное — id TVmaze и TMDB несовместимы,
  *   старые записи могли бы «прилипнуть» к чужим шоу с тем же id;
  * - v5 → v6: добавляем таблицу sessions, чтобы сессия переживала
- *   перезапуск Service Worker.
+ *   перезапуск Service Worker;
+ * - v6 → v7: добавляем таблицу events для аналитики (индекс по groupKey);
+ * - v7 → v8: в сохранённых событиях переименовываем anonymousId → browserId.
  */
 export function migrateSchema(
 	db: IDBDatabase,
@@ -64,6 +69,11 @@ export function migrateSchema(
 
 	ensureFlagsStore(db);
 	ensureSessionsStore(db);
+	ensureEventsStore(db);
+
+	if (oldVersion >= 7 && oldVersion < 8) {
+		migrateEventsBrowserId(transaction);
+	}
 
 	// При апгрейде с v1 favorites уже пересоздан пустым — чистим только с v2+
 	if (oldVersion >= 2 && oldVersion < 5) {
@@ -83,6 +93,33 @@ function ensureSessionsStore(db: IDBDatabase): void {
 	if (!db.objectStoreNames.contains(STORE_SESSIONS)) {
 		db.createObjectStore(STORE_SESSIONS, { keyPath: "key" });
 	}
+}
+
+/** Таблица events: аналитические события, индекс по groupKey */
+function ensureEventsStore(db: IDBDatabase): void {
+	if (db.objectStoreNames.contains(STORE_EVENTS)) {
+		return;
+	}
+	const store = db.createObjectStore(STORE_EVENTS, { keyPath: "id" });
+	store.createIndex(INDEX_EVENTS_GROUP_KEY, "groupKey");
+}
+
+/** v7 → v8: переименовать поле anonymousId в уже сохранённых событиях */
+function migrateEventsBrowserId(transaction: IDBTransaction): void {
+	const store = transaction.objectStore(STORE_EVENTS);
+	const request = store.openCursor();
+	request.onsuccess = () => {
+		const cursor = request.result;
+		if (!cursor) {
+			return;
+		}
+		const record = cursor.value as Record<string, unknown>;
+		if ("anonymousId" in record) {
+			const { anonymousId, ...rest } = record;
+			cursor.update({ ...rest, browserId: anonymousId });
+		}
+		cursor.continue();
+	};
 }
 
 /** Индекс по email для персонального избранного; создаётся один раз */

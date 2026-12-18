@@ -3,6 +3,13 @@ import { FEATURE_FLAG_MESSAGE_TYPE } from "./contract/feature-flags";
 import type { BackendRequest } from "./contract/messages";
 import { BackendCommands } from "./contract/messages";
 import { createRouter } from "./router/router";
+import {
+	getAnalyticsActionSummaries,
+	listAnalyticsEvents,
+	listAnalyticsUsers,
+	queryAnalyticsEvents,
+	trackEvents,
+} from "./service/analytics-service";
 import { login, logout, restore } from "./service/auth-service";
 import {
 	addFavorite,
@@ -69,6 +76,11 @@ const router = createRouter({
 		});
 		return setting;
 	},
+	[BackendCommands.trackEvents]: trackEvents,
+	[BackendCommands.listAnalyticsUsers]: listAnalyticsUsers,
+	[BackendCommands.listAnalyticsEvents]: listAnalyticsEvents,
+	[BackendCommands.queryAnalyticsEvents]: queryAnalyticsEvents,
+	[BackendCommands.getAnalyticsActionSummaries]: getAnalyticsActionSummaries,
 });
 
 sw.addEventListener("install", (event) => {

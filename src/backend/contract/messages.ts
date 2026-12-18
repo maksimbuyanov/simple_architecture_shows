@@ -1,17 +1,23 @@
 import type {
 	AddFavoriteParams,
+	AnalyticsActionSummary,
+	AnalyticsEvent,
+	AnalyticsUserSummary,
 	DeleteFavoriteParams,
 	FeatureFlag,
 	FeatureFlagSetting,
 	GetGenresParams,
 	GetShowsParams,
+	GetUserEventsParams,
 	LoginParams,
 	LoginResult,
 	LogoutParams,
 	PaginatedResult,
+	QueryAnalyticsEventsParams,
 	RestoreParams,
 	SetFeatureFlagParams,
 	Show,
+	TrackEventsParams,
 	User,
 } from "./entities";
 import type { BackendErrorCode } from "./errors";
@@ -34,6 +40,11 @@ export const BackendCommands = {
 	getFlags: "flags.list",
 	getFlagSettings: "flags.settings",
 	setFlag: "flags.set",
+	trackEvents: "analytics.track",
+	listAnalyticsUsers: "analytics.users",
+	listAnalyticsEvents: "analytics.events",
+	queryAnalyticsEvents: "analytics.queryEvents",
+	getAnalyticsActionSummaries: "analytics.stats",
 } as const;
 
 export type BackendCommand =
@@ -51,6 +62,23 @@ export interface CommandPayloadMap {
 	"flags.list": { params: undefined; result: FeatureFlag[] };
 	"flags.settings": { params: undefined; result: FeatureFlagSetting[] };
 	"flags.set": { params: SetFeatureFlagParams; result: FeatureFlagSetting };
+	"analytics.track": { params: TrackEventsParams; result: null };
+	"analytics.users": {
+		params: undefined;
+		result: AnalyticsUserSummary[];
+	};
+	"analytics.events": {
+		params: GetUserEventsParams;
+		result: AnalyticsEvent[];
+	};
+	"analytics.queryEvents": {
+		params: QueryAnalyticsEventsParams;
+		result: AnalyticsEvent[];
+	};
+	"analytics.stats": {
+		params: undefined;
+		result: AnalyticsActionSummary[];
+	};
 }
 
 export interface BackendRequestMeta {

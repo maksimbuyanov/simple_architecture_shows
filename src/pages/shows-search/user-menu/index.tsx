@@ -5,7 +5,7 @@ import { Button, Group, Text } from "~/libs/ui";
 import { usePresenter } from "./logic/usePresenter";
 
 export function UserMenu() {
-	const { user, canEditFlags, onLogout } = usePresenter();
+	const { user, isAdmin, onLogout } = usePresenter();
 
 	if (!user) {
 		return (
@@ -17,10 +17,15 @@ export function UserMenu() {
 
 	return (
 		<Group gap="xs">
-			{canEditFlags && (
-				<Button component={Link} to="/flags" variant="subtle" size="xs">
-					Флаги
-				</Button>
+			{isAdmin && (
+				<>
+					<Button component={Link} to="/flags" variant="subtle" size="xs">
+						Флаги
+					</Button>
+					<Button component={Link} to="/analytics" variant="subtle" size="xs">
+						Аналитика
+					</Button>
+				</>
 			)}
 			<Text size="sm" c="dimmed">
 				{user.email}

@@ -1,14 +1,20 @@
 import type {
 	AddFavoriteParams,
+	AnalyticsActionSummary,
+	AnalyticsEvent,
+	AnalyticsUserSummary,
 	DeleteFavoriteParams,
 	GetGenresParams,
 	GetShowsParams,
+	GetUserEventsParams,
 	LoginParams,
 	LoginResult,
 	LogoutParams,
 	PaginatedResult,
+	QueryAnalyticsEventsParams,
 	RestoreParams,
 	Show,
+	TrackEventsParams,
 	User,
 } from "./entities";
 
@@ -41,4 +47,20 @@ export interface AuthBackendApi {
 	restore(params: RestoreParams): Promise<User>;
 	/** Выход: backend закрывает указанную сессию */
 	logout(params: LogoutParams): Promise<void>;
+}
+
+/**
+ * Контракт аналитики. Сбор событий анонимен, а чтение истории —
+ * только администратору (проверяется на backend).
+ */
+export interface AnalyticsBackendApi {
+	trackEvents(params: TrackEventsParams): Promise<void>;
+	listAnalyticsUsers(): Promise<AnalyticsUserSummary[]>;
+	listAnalyticsEvents(params: GetUserEventsParams): Promise<AnalyticsEvent[]>;
+	/** Общий список событий с фильтрами по действию, пользователю, браузеру, вкладке, дате */
+	queryAnalyticsEvents(
+		params: QueryAnalyticsEventsParams,
+	): Promise<AnalyticsEvent[]>;
+	/** Агрегаты по типам действий для мини-дашборда */
+	getAnalyticsActionSummaries(): Promise<AnalyticsActionSummary[]>;
 }

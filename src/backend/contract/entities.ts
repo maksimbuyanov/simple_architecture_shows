@@ -98,3 +98,89 @@ export interface SetFeatureFlagParams {
 	value: FeatureFlagValue;
 	group: FeatureFlagGroup;
 }
+
+/** Тип аналитического действия (camelCase, прошедшее время) */
+export type AnalyticsAction =
+	| "pageView"
+	| "searchExecuted"
+	| "searchSkipped"
+	| "searchCleared"
+	| "genreApplied"
+	| "genreRemoved"
+	| "genresCleared"
+	| "pageChanged"
+	| "favoriteAdded"
+	| "favoriteRemoved"
+	| "favoritesOpened"
+	| "loginSucceeded"
+	| "loginFailed"
+	| "logout"
+	| "sessionRestored"
+	| "flagChanged"
+	| "flagsSaved"
+	| "flagsReset"
+	| "errorShown"
+	| "uncaughtError";
+
+/** Одно аналитическое событие; мета прикладывается на клиенте */
+export interface AnalyticsEvent {
+	id: string;
+	/** Нормализованный email; null — аноним */
+	userId: string | null;
+	/** Стабильный id браузера */
+	browserId: string;
+	/** Id вкладки (sessionStorage) */
+	tabId: string;
+	/** Инкремент при каждой перезагрузке вкладки */
+	tabVersion: number;
+	/** «Время пользователя» — epoch ms на клиенте */
+	occurredAt: number;
+	action: AnalyticsAction;
+	data?: Record<string, unknown>;
+}
+
+export interface TrackEventsParams {
+	events: AnalyticsEvent[];
+}
+
+/** Сводка по одному пользователю (авторизованному или анонимному) */
+export interface AnalyticsUserSummary {
+	/** "user:<email>" | "anonymous:<browserId>" */
+	groupKey: string;
+	kind: "authenticated" | "anonymous";
+	email: string | null;
+	browserId: string | null;
+	eventCount: number;
+	firstActivityAt: number;
+	lastActivityAt: number;
+	/** Число уникальных tabId */
+	sessionCount: number;
+}
+
+export interface GetUserEventsParams {
+	groupKey: string;
+}
+
+/** Фильтры общего списка событий для страницы просмотра событий */
+export interface QueryAnalyticsEventsParams {
+	action?: AnalyticsAction;
+	/** Email авторизованного пользователя */
+	userId?: string;
+	/** Id браузера */
+	browserId?: string;
+	tabId?: string;
+	/** Начало диапазона, epoch ms (включительно) */
+	from?: number;
+	/** Конец диапазона, epoch ms (включительно) */
+	to?: number;
+	order?: "asc" | "desc";
+}
+
+/** Агрегат по типу действия для мини-дашборда */
+export interface AnalyticsActionSummary {
+	action: AnalyticsAction;
+	/** Сколько событий за последние 24 часа */
+	last24h: number;
+	/** Среднее число событий в день за последние 7 суток */
+	weeklyDailyAverage: number;
+}

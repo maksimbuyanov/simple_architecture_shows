@@ -17,6 +17,7 @@ Worker; UI не знает, кто реализует контракт.
 - `src/pages/shows-search` — каталог, поиск, жанры, пагинация, избранное, меню пользователя (`user-menu`) и загрузка избранного страницы.
 - `src/pages/auth` — вход по email.
 - `src/pages/flags` — страница управления фича-флагами (только администратор).
+- `src/pages/analytics` — просмотр собранной аналитики: пользователи, история действий и статистика (только администратор).
 - `src/storages` — супер-общие стороны, например `userStorage`.
 - `src/logic` — общие кросс-фичевые хуки, например `useUnauthorizedHandler`.
 - `src/tasks` — общие переиспользуемые tasks, например `restoreSession` и `invalidateSession`.
@@ -27,6 +28,7 @@ Worker; UI не знает, кто реализует контракт.
 - `/` — каталог; доступен и гостю, и авторизованному пользователю.
 - `/login` — вход по email; после успеха редирект на `/`.
 - `/flags` — управление фича-флагами; только для администратора `administra@tor.ru`.
+- `/analytics` — просмотр аналитики; только для администратора `administra@tor.ru`.
 
 ## Авторизация
 
@@ -60,6 +62,15 @@ Worker; UI не знает, кто реализует контракт.
 - Админка `/flags` — таблица: строка = флаг, колонки «Авторизованные» и «Гости», в каждой `<select>`. Селекты меняют черновик; «Сохранить» отправляет изменённые значения по очереди, «Сбросить» откатывает черновик. При ошибке показывается, какой флаг не удалось изменить.
 - Доступ к админке — по вычисляемому read-only флагу `admin.isAdmin` (`true` только для `administra@tor.ru`); `editFlags` на клиент не приходит и из UI не переключается.
 - Изменение уходит push-сообщением `{ type: "featureFlag", name, value, group }`; клиент применяет его только для своей аудитории и точечно меняет значение одного флага, не перезаписывая остальные.
+
+## Аналитика
+
+- Клиентский сбор — `src/libs/analytics`: `track(action, data?)` собирает событие с идентификаторами вкладки и кладёт в буфер; раз в 3 секунды буфер отправляется пачкой командой `analytics.track` (плюс best-effort на `pagehide`/`visibilitychange`). Пользователь передаётся в модуль через `configureAnalytics` (бутстрап в `main.tsx`); сам `libs/analytics` про `userStorage` не знает.
+- Мета события: `id`, `userId` (нормализованный email или `null`), `browserId` (стабильный id браузера в `localStorage`), `tabId` и `tabVersion` (`sessionStorage`; версия растёт после перезагрузки вкладки), `occurredAt` (клиентское время), `action`, `data`.
+- Backend: таблица `events` в IndexedDB (ключ — `id`, индекс по `groupKey`), команды `analytics.track` (анонимно), `analytics.users`, `analytics.events`, `analytics.queryEvents` (общий список с фильтрами по действию, пользователю, `browserId`, вкладке и дате) и `analytics.stats` (агрегаты за 24 часа и среднее в день за 7 суток) — чтение только администратору. Группировка: `user:<email>` для авторизованных, `anonymous:<browserId>` для анонимов.
+- Страница `/analytics`: мини-дашборд по основным действиям; вкладка «Пользователи» (две секции, история выбранного пользователя в хронологическом порядке, счётчики, фильтры по времени и действиям); вкладка «События» (общий список с фильтрами по действию, дате, пользователю, `browserId` и вкладке, сортировка по дате).
+- Трекинг событий — в естественном источнике: бизнес-действия в tasks и логике (`restoreSession`, `login`, `logout`, `changeSearchQuery`, `changeShowsPage`, `toggleFavorite`, `saveFlagSettings`, `runGenreFilter`), UI-события в презентерах/хуках (`pageView`, `searchCleared`, `favoritesOpened`, `flagChanged`/`flagsReset`, `searchSkipped`), ошибки — `errorShown` в `showError` и `uncaughtError` в глобальном перехватчике (window `error`/`unhandledrejection` + React `onUncaughtError`). `track` не бросает и не влияет на бизнес-поток.
+- Названия событий и правила генерации меты — [docs/homework/homework-5.md](../homework/homework-5.md).
 
 ## Связь с архитектурными правилами
 

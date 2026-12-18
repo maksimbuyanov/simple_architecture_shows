@@ -1,3 +1,4 @@
+import { track } from "~/libs/analytics";
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
 import { rememberSuccessfulSearch } from "~/pages/shows-search/tasks/remember-successful-search";
@@ -16,6 +17,7 @@ export const changeShowsPage = async (
 ): Promise<ShowsActionResult> => {
 	const query = searchStorage.query;
 	const selected = genreStorage.ready ? genreStorage.selected : [];
+	const previousPage = searchStorage.result?.page ?? 1;
 
 	const requestSignal = beginSearchRequest();
 	const shows = await searchShows(query, selected, page);
@@ -34,5 +36,6 @@ export const changeShowsPage = async (
 			result: shows.data,
 		});
 	}
+	track("pageChanged", { from: previousPage, to: page });
 	return { ok: true };
 };

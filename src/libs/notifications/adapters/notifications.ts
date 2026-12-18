@@ -1,6 +1,8 @@
 import "@mantine/notifications/styles.css";
 import { notifications } from "@mantine/notifications";
 
+import { track } from "~/libs/analytics";
+
 import {
 	notifyError,
 	notifySuccess,
@@ -17,9 +19,11 @@ const mantineNotifier: Notifier = ({ title, message, variant }) => {
 	);
 };
 
-/** Показать тост-ошибку (красный) */
-export const showError = (title: string, message = "") =>
+/** Показать тост-ошибку (красный) и зафиксировать, что пользователь её увидел */
+export const showError = (title: string, message = "") => {
 	notifyError(mantineNotifier, title, message);
+	track("errorShown", { title, message });
+};
 
 /** Показать нейтральный тост об успехе */
 export const showSuccess = (title: string, message = "") =>
