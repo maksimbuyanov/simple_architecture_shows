@@ -313,3 +313,54 @@ test("child-internals: запрещает импорт внутренносте�
 	assert.equal(diagnostics.length, 1);
 	assert.match(diagnostics[0].message, /внутренности компонента/);
 });
+
+test("child-internals: полная разрешённая матрица примера из стандарта", (t) => {
+	const root = createProject(t);
+	writeFixture(
+		root,
+		"src/pages/demo/index.tsx",
+		`import { Child } from "./child";
+import { Child2 } from "./child2";
+import { Reusable } from "./components/reusable";`,
+	);
+	writeFixture(
+		root,
+		"src/pages/demo/child/index.tsx",
+		`import { Child2 } from "../child2";
+import { Reusable } from "../components/reusable";
+import { ChildButton } from "./components/child-button";`,
+	);
+	writeFixture(
+		root,
+		"src/pages/demo/child/components/child-button/index.tsx",
+		`import { Reusable } from "../../../components/reusable";`,
+	);
+	writeFixture(
+		root,
+		"src/pages/demo/child2/index.tsx",
+		`import { Child } from "../child";
+import { Child2Helper } from "./child2-helper";
+import { Reusable } from "../components/reusable";`,
+	);
+	writeFixture(
+		root,
+		"src/pages/demo/child2/child2-helper/index.tsx",
+		`import { Reusable } from "../../components/reusable";`,
+	);
+	writeFixture(root, "src/pages/demo/components/reusable/index.tsx");
+
+	assert.deepEqual(checkChildInternals(root), []);
+});
+
+test("child-internals: переиспользуемый может импортировать другого переиспользуемого", (t) => {
+	const root = createProject(t);
+	writePage(root);
+	writeFixture(
+		root,
+		"src/pages/demo/components/reusable-a/index.tsx",
+		`import { ReusableB } from "../reusable-b";`,
+	);
+	writeFixture(root, "src/pages/demo/components/reusable-b/index.tsx");
+
+	assert.deepEqual(checkChildInternals(root), []);
+});

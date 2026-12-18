@@ -33,7 +33,6 @@
 ```ts
 {
   utilsDirName: "utils",
-  logicDirName: "logic",
   indexFile: "index.tsx",
   dumpFileNames: ["utils"],
   aliasPrefix: "~/",

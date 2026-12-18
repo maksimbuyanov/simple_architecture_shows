@@ -12,7 +12,7 @@
 - инвалидация только сессии — `src/tasks/invalidate-session.ts`;
 - восстановление сессии на старте приложения — `src/tasks/restore-session.ts`;
 - общий пользователь — `src/storages/user.ts`;
-- загрузка избранного страницы — `src/pages/shows-search/logic/useFavoritesData.ts`;
+- загрузка избранного страницы — `src/pages/shows-search/utils/useFavoritesData.ts`;
 - запуск сессии/401 на старте — `src/app/logic/usePresenter.ts`.
 
 Сейчас `loadFavoriteIds` вызывается только на странице `shows-search`, `restoreSession` и `onUnauthorized` — на старте приложения. `logout` лежит в `shows-search/user-menu`, `onUnauthorized` — в `src/logic`.

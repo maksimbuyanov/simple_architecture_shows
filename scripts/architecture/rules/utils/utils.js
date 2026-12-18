@@ -20,8 +20,6 @@ const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx"]);
 export const DEFAULT_CONFIG = Object.freeze({
 	/** Имя папки с утилитами. */
 	utilsDirName: "utils",
-	/** Папка, внутри которой лежат приватные утилиты презентера. */
-	logicDirName: "logic",
 	/** Имя файла-входа компонента: по нему определяется общий уровень utils. */
 	indexFile: "index.tsx",
 	/** Имена файлов-свалок, запрещённых в проекте. */

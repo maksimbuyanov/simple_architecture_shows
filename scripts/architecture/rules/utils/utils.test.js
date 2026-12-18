@@ -165,7 +165,6 @@ test("utils: принимает настраиваемые имена папок
 		checkUtils(root, "src", {
 			...DEFAULT_CONFIG,
 			utilsDirName: "helpers",
-			logicDirName: "controller",
 			dumpFileNames: ["helpers"],
 		}),
 		[],
