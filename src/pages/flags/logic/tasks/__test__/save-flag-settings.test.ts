@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { FeatureFlagSetting } from "~/backend/contract/entities";
+import { track } from "~/libs/analytics";
 import { ApiError, backendClient } from "~/libs/backend-client";
 
 import { type FlagChange, saveFlagSettings } from "../save-flag-settings";
 
+vi.mock("~/libs/analytics", () => ({ track: vi.fn() }));
 vi.mock("~/libs/backend-client", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("~/libs/backend-client")>();
 
@@ -39,6 +41,7 @@ describe("saveFlagSettings", () => {
 
 		expect(mockedSetFlag.mock.calls.map(([params]) => params)).toEqual(changes);
 		expect(result).toEqual({ ok: true, failed: [] });
+		expect(track).toHaveBeenCalledWith("flagsSaved", { changedCount: 2 });
 	});
 
 	it("собирает ошибки с названием флага", async () => {
@@ -55,5 +58,6 @@ describe("saveFlagSettings", () => {
 		expect(result.failed).toHaveLength(1);
 		expect(result.failed[0].change).toEqual(changes[1]);
 		expect(result.failed[0].error.message).toBe("boom");
+		expect(track).not.toHaveBeenCalled();
 	});
 });

@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { track } from "~/libs/analytics";
 import { ApiError, AuthError, backendClient } from "~/libs/backend-client";
 import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/storages/user";
 
 import { restoreSession } from "../restore-session";
 
+vi.mock("~/libs/analytics", () => ({ track: vi.fn() }));
 vi.mock("~/libs/backend-client", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("~/libs/backend-client")>();
 
@@ -35,6 +37,7 @@ describe("restoreSession", () => {
 
 		expect(mockedRestore).toHaveBeenCalledWith({ sessionId: "session-1" });
 		expect(userStorage.user).toEqual({ email: "user@example.com" });
+		expect(track).toHaveBeenCalledWith("sessionRestored");
 	});
 
 	it("ничего не делает без сохранённой сессии", async () => {
@@ -42,6 +45,7 @@ describe("restoreSession", () => {
 
 		expect(mockedRestore).not.toHaveBeenCalled();
 		expect(userStorage.user).toBeNull();
+		expect(track).not.toHaveBeenCalled();
 	});
 
 	it("при отказе backend забывает сессию и остаётся гостем", async () => {

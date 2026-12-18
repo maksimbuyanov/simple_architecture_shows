@@ -10,7 +10,7 @@ import { useEventsBrowser } from "./useEventsBrowser";
 import { useUsersHistory } from "./useUsersHistory";
 
 export const usePresenter = () => {
-	usePageView("/analytics");
+	usePageView("/analytics", "Аналитика");
 	const canView = useIsAdmin();
 	const { users, loadingUsers } = useAnalyticsUsers(canView);
 	const [mode, setMode] = useState<AnalyticsPageMode>("users");

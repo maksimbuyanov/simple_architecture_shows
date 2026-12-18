@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { track } from "~/libs/analytics";
 import {
 	ApiError,
 	type BackendResult,
@@ -9,6 +10,7 @@ import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 
 import { toggleFavorite } from "../toggle-favorite";
 
+vi.mock("~/libs/analytics", () => ({ track: vi.fn() }));
 vi.mock("~/libs/backend-client", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("~/libs/backend-client")>();
 
@@ -52,6 +54,7 @@ describe("toggleFavorite (оптимистичный режим)", () => {
 
 		addition.resolve({ ok: true, data: null });
 		await expect(pending).resolves.toEqual({ ok: true, action: "add" });
+		expect(track).toHaveBeenCalledWith("favoriteAdded", { showId: 1 });
 	});
 
 	it("удаляет шоу сразу и дожидается backend", async () => {
@@ -65,6 +68,7 @@ describe("toggleFavorite (оптимистичный режим)", () => {
 
 		deletion.resolve({ ok: true, data: null });
 		await expect(pending).resolves.toEqual({ ok: true, action: "remove" });
+		expect(track).toHaveBeenCalledWith("favoriteRemoved", { showId: 1 });
 	});
 
 	it("откатывает добавление при ошибке", async () => {
@@ -80,6 +84,7 @@ describe("toggleFavorite (оптимистичный режим)", () => {
 			error: new ApiError("boom"),
 		});
 		expect(favoriteStorage.ids.has(1)).toBe(false);
+		expect(track).not.toHaveBeenCalled();
 	});
 
 	it("откатывает удаление при ошибке", async () => {

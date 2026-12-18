@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 
+import { confirmAnalyticsIdentity } from "~/libs/analytics";
 import { useFeatureFlags } from "~/logic/useFeatureFlags";
 import { useUnauthorizedHandler } from "~/logic/useUnauthorizedHandler";
 import { restoreSession } from "~/tasks/restore-session";
@@ -16,6 +17,8 @@ export const usePresenter = () => {
 			return;
 		}
 		restoredRef.current = true;
-		void restoreSession();
+		void restoreSession()
+			.catch(() => undefined)
+			.finally(() => confirmAnalyticsIdentity());
 	}, []);
 };

@@ -42,6 +42,11 @@ import { type BackendResult, notifyUnauthorized } from "../core/transport";
  */
 export const FAIL_EVERY_KEY = "backend.failEvery";
 
+/** Команды, отказ которых не должен запускать общий обработчик 401 */
+const UNAUTHORIZED_EXEMPT_COMMANDS = new Set<string>([
+	BackendCommands.trackEvents,
+]);
+
 function readFailEvery(): number | undefined {
 	const raw = localStorage.getItem(FAIL_EVERY_KEY);
 	if (raw === null) {
@@ -107,7 +112,8 @@ async function call<C extends BackendCommand>(
 
 		if (
 			response.error.code === "UNAUTHORIZED" &&
-			!command.startsWith("auth.")
+			!command.startsWith("auth.") &&
+			!UNAUTHORIZED_EXEMPT_COMMANDS.has(command)
 		) {
 			notifyUnauthorized();
 		}

@@ -4,7 +4,16 @@ export interface SnapshotBuffer<T> {
 	remove(events: T[]): void;
 }
 
-export type SendBatch<T> = (events: T[]) => Promise<boolean>;
+/**
+ * Итог отправки:
+ * - ok — пачка доставлена;
+ * - retry — временная ошибка, повторим на следующем тике;
+ * - drop — постоянная ошибка (например, BAD_REQUEST), пачку нужно отбросить,
+ *   чтобы она не блокировала отправку следующих.
+ */
+export type SendOutcome = "ok" | "retry" | "drop";
+
+export type SendBatch<T> = (events: T[]) => Promise<SendOutcome>;
 
 export interface Flusher {
 	flush(): Promise<void>;
@@ -13,8 +22,8 @@ export interface Flusher {
 }
 
 /**
- * Раз в `intervalMs` отправляет накопленную пачку. Неотправленные события
- * остаются в буфере до следующего тика.
+ * Раз в `intervalMs` отправляет накопленную пачку. При временной ошибке
+ * события остаются в буфере до следующего тика.
  */
 export function createFlusher<T>(options: {
 	buffer: SnapshotBuffer<T>;
@@ -35,8 +44,8 @@ export function createFlusher<T>(options: {
 		}
 		inFlight = true;
 		try {
-			const ok = await send(batch);
-			if (ok) {
+			const outcome = await send(batch);
+			if (outcome !== "retry") {
 				buffer.remove(batch);
 			}
 		} catch {

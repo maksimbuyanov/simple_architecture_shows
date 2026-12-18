@@ -1,11 +1,13 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { track } from "~/libs/analytics";
 import { ApiError, backendClient } from "~/libs/backend-client";
 import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/storages/user";
 
 import { login } from "../login";
 
+vi.mock("~/libs/analytics", () => ({ track: vi.fn() }));
 vi.mock("~/libs/backend-client", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("~/libs/backend-client")>();
 
@@ -42,6 +44,9 @@ describe("login task", () => {
 		});
 		expect(localStorage.getItem(AUTH_SESSION_STORAGE_KEY)).toBe("session-1");
 		expect(userStorage.user).toEqual({ email: "user@example.com" });
+		expect(track).toHaveBeenCalledWith("loginSucceeded", {
+			email: "user@example.com",
+		});
 	});
 
 	it("не идёт в backend с пустым email", async () => {
@@ -50,6 +55,9 @@ describe("login task", () => {
 		expect(result.ok).toBe(false);
 		expect(mockedLogin).not.toHaveBeenCalled();
 		expect(userStorage.user).toBeNull();
+		expect(track).toHaveBeenCalledWith("loginFailed", {
+			reason: "empty-email",
+		});
 	});
 
 	it("при ошибке backend не запоминает сессию", async () => {
@@ -63,5 +71,9 @@ describe("login task", () => {
 		expect(result.ok).toBe(false);
 		expect(localStorage.getItem(AUTH_SESSION_STORAGE_KEY)).toBeNull();
 		expect(userStorage.user).toBeNull();
+		expect(track).toHaveBeenCalledWith("loginFailed", {
+			reason: "backend",
+			message: "Введите корректный email",
+		});
 	});
 });

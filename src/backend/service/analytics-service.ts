@@ -7,6 +7,7 @@ import type {
 	QueryAnalyticsEventsParams,
 	TrackEventsParams,
 } from "../contract/entities";
+import { ANALYTICS_MAX_BATCH_SIZE } from "../contract/entities";
 import { BackendError } from "../contract/errors";
 import { ADMIN_EMAIL } from "../contract/feature-flags";
 import {
@@ -22,7 +23,6 @@ import { getCurrentUser } from "./auth-service";
  * и истории — только администратору (проверка на backend, а не только в UI).
  */
 
-const MAX_BATCH_SIZE = 500;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_DAYS = 7;
 
@@ -75,10 +75,10 @@ export async function trackEvents(params: TrackEventsParams): Promise<null> {
 	if (!Array.isArray(events) || events.length === 0) {
 		throw new BackendError("BAD_REQUEST", "Пустая пачка событий");
 	}
-	if (events.length > MAX_BATCH_SIZE) {
+	if (events.length > ANALYTICS_MAX_BATCH_SIZE) {
 		throw new BackendError(
 			"BAD_REQUEST",
-			`Слишком большая пачка: ${events.length} > ${MAX_BATCH_SIZE}`,
+			`Слишком большая пачка: ${events.length} > ${ANALYTICS_MAX_BATCH_SIZE}`,
 		);
 	}
 	for (const event of events) {

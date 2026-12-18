@@ -20,7 +20,7 @@ import { formatSaveFailures } from "./utils/formatSaveFailures";
 import { toFlagViewModels } from "./utils/toFlagViewModels";
 
 export const usePresenter = () => {
-	usePageView("/flags");
+	usePageView("/flags", "Фича-флаги");
 	const canManage = useCanEditFlags();
 	const [settings, setSettings] = useState<FeatureFlagSetting[]>([]);
 	const [draft, setDraft] = useState<FeatureFlagSetting[]>([]);

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { track } from "~/libs/analytics";
 import {
 	makePage,
 	makeShow,
@@ -13,6 +14,7 @@ import { changeSearchQuery } from "../tasks/change-search-query";
 import { changeShowsPage } from "../tasks/change-shows-page";
 import { fetchGenres } from "../tasks/fetch-genres";
 
+vi.mock("~/libs/analytics", () => ({ track: vi.fn() }));
 vi.mock("~/pages/shows-search/tasks/search-shows", () => ({
 	searchShows: vi.fn(),
 }));
@@ -44,6 +46,10 @@ describe("changeShowsPage", () => {
 		expect(mockedSearch).toHaveBeenCalledWith("dark", ["Drama"], 2);
 		expect(searchStorage.result?.page).toBe(2);
 		expect(searchStorage.lastSuccessful?.result?.page).toBe(2);
+		expect(track).toHaveBeenCalledWith("pageChanged", {
+			from: 1,
+			to: 2,
+		});
 	});
 
 	it("в каталоге не применяет скрытый жанровый фильтр", async () => {

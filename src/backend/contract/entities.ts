@@ -143,6 +143,9 @@ export interface TrackEventsParams {
 	events: AnalyticsEvent[];
 }
 
+/** Максимум событий в одной пачке analytics.track (ограничение backend) */
+export const ANALYTICS_MAX_BATCH_SIZE = 500;
+
 /** Сводка по одному пользователю (авторизованному или анонимному) */
 export interface AnalyticsUserSummary {
 	/** "user:<email>" | "anonymous:<browserId>" */

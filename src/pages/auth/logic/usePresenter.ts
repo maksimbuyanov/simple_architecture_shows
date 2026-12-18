@@ -9,7 +9,7 @@ import { login } from "./tasks/login";
 
 /** Форма входа: одно поле email, без пароля и регистрации */
 export const usePresenter = () => {
-	usePageView("/login");
+	usePageView("/login", "Вход");
 	const user = userStorage.useUser();
 	const navigate = useNavigate();
 	const [email, setEmail] = useState("");

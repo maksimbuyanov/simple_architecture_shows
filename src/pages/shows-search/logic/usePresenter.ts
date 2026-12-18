@@ -7,7 +7,7 @@ import { useDebounceSearch } from "./useDebounceSearch";
 import { useSearchActions } from "./useSearchActions";
 
 export const usePresenter = () => {
-	usePageView("/");
+	usePageView("/", "Каталог");
 	const result = searchStorage.useResult();
 	const { runSearch, onPageChange } = useSearchActions();
 
