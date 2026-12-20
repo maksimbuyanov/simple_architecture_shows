@@ -1,10 +1,12 @@
 import { RouterProvider } from "react-router";
 
+import { useFeatureFlags } from "../features/feature-flags/useFeatureFlags";
+import { ServerMessageListener } from "../features/server-message-listener";
 import { useRestoreSession } from "../features/session/useRestoreSession";
 import { useUnauthorizedHandler } from "../features/session/useUnauthorizedHandler";
-import { useFeatureFlags } from "../features/feature-flags/useFeatureFlags";
+import { RootProvider } from "./providers/RootProvider";
 import { router } from "./router";
-import { ServerMessageListener } from "../features/server-message-listener";
+import "./index.css";
 
 export function App() {
 	useUnauthorizedHandler();
@@ -12,9 +14,9 @@ export function App() {
 	useRestoreSession();
 
 	return (
-		<>
+		<RootProvider>
 			<ServerMessageListener />
 			<RouterProvider router={router} />
-		</>
+		</RootProvider>
 	);
 }

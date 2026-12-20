@@ -2,11 +2,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./app/App";
-import { RootProvider } from "./app/providers/RootProvider";
-import "./index.css";
+import { userStorage } from "./features/session";
 import { configureAnalytics, reportUncaughtError } from "./libs/analytics";
 import { registerServiceWorker } from "./libs/backend-client";
-import { userStorage } from "./features/session";
 
 // Регистрируем «локальный backend» — Service Worker из public/sw.js.
 registerServiceWorker();
@@ -23,8 +21,6 @@ createRoot(rootElement, {
 	onUncaughtError: (error) => reportUncaughtError(error, "react"),
 }).render(
 	<StrictMode>
-		<RootProvider>
-			<App />
-		</RootProvider>
+		<App />
 	</StrictMode>,
 );
