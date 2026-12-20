@@ -21,7 +21,7 @@ Worker; UI не знает, кто реализует контракт.
 - `src/app` — композиция провайдеров, глобальных стилей, сквозных функций и роутера.
 - `src/storages/user.ts` — текущий пользователь и идентификатор сессии.
 - `src/tasks` — восстановление и сброс сессии.
-- `src/features/feature-flags` — подключение синхронизации флагов при смене пользователя.
+- `src/features/feature-flags` — компонент `FeatureFlags` синхронизирует флаги при смене пользователя и возвращает `null`.
 - `src/features/server-message-listener` — подписка на сообщения backend и их маршрутизация.
 - `src/logic` — общие хуки, включая `useUnauthorizedHandler` и `useRestoreSession`.
 - [`backend/`](backend.md) — Service Worker, его контракт, сервисы и репозитории.

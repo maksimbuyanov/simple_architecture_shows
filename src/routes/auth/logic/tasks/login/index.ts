@@ -8,7 +8,7 @@ import { normalizeEmail } from "./normalizeEmail";
 /**
  * Вход по email: backend открывает сессию, клиент запоминает её id
  * для восстановления и кладёт пользователя в хранилище.
- * Флаги перечитает useFeatureFlags по изменению user.
+ * При смене пользователя компонент FeatureFlags обновит флаги.
  */
 export const login = async (input: string): Promise<BackendResult<User>> => {
 	const email = normalizeEmail(input);
