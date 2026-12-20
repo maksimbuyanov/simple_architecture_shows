@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react";
 
-import { confirmAnalyticsIdentity } from "~/libs/analytics";
-
-import { restoreSession } from "./tasks/restore-session";
+import { confirmAnalyticsIdentity } from "../libs/analytics";
+import { restoreSession } from "../tasks/restore-session";
 
 export const useRestoreSession = () => {
 	const restoredRef = useRef(false);

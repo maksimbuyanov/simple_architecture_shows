@@ -1,5 +1,5 @@
 import { useIsAdmin } from "~/logic/useIsAdmin";
-import { userStorage } from "~/features/session";
+import { userStorage } from "~/storages/user";
 
 import { logout } from "./tasks/logout";
 

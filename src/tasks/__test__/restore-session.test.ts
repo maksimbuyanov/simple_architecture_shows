@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { track } from "~/libs/analytics";
 import { ApiError, AuthError, backendClient } from "~/libs/backend-client";
-import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/features/session/storages/user";
+import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/storages/user";
 
 import { restoreSession } from "../restore-session";
 

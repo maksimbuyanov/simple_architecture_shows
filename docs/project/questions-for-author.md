@@ -8,14 +8,14 @@
 - logout-таска — `src/routes/shows-search/user-menu/logic/tasks/logout.ts`;
 - очистка сторов — `src/routes/shows-search/user-menu/logic/tasks/clean-storages.ts` (чистит `userStorage` и `favorites`);
 - закрытие сессии на backend — `src/routes/shows-search/user-menu/logic/tasks/end-session.ts`;
-- обработчик 401 — `src/features/session/useUnauthorizedHandler.ts`;
-- инвалидация только сессии — `src/features/session/tasks/invalidate-session.ts`;
-- восстановление сессии на старте приложения — `src/features/session/tasks/restore-session.ts`;
-- общий пользователь — `src/features/session/storages/user.ts`;
+- обработчик 401 — `src/logic/useUnauthorizedHandler.ts`;
+- инвалидация только сессии — `src/tasks/invalidate-session.ts`;
+- восстановление сессии на старте приложения — `src/tasks/restore-session.ts`;
+- общий пользователь — `src/storages/user.ts`;
 - загрузка избранного страницы — `src/routes/shows-search/utils/useFavoritesData.ts`;
 - запуск сессии/401 на старте — `src/app/App.tsx`.
 
-Сейчас `loadFavoriteIds` вызывается только на странице `shows-search`, `restoreSession` и `onUnauthorized` — на старте приложения. `logout` лежит в `shows-search/user-menu`, `onUnauthorized` — в `src/features/session`.
+Сейчас `loadFavoriteIds` вызывается только на странице `shows-search`, `restoreSession` и `onUnauthorized` — на старте приложения. `logout` лежит в `shows-search/user-menu`, `onUnauthorized` — в `src/logic`.
 
 > Вопрос: если logout-таска (или `onUnauthorized`) находится на общем/app-уровне, должны ли они импортировать сам store `favorites` для очистки — или импортировать публичную таску очистки, которая знает про store?
 

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { usePageView } from "~/logic/usePageView";
-import { userStorage } from "~/features/session";
+import { userStorage } from "~/storages/user";
 
 import { login } from "./tasks/login";
 

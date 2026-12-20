@@ -1,6 +1,5 @@
-import { track } from "~/libs/analytics";
-import { AuthError, backendClient } from "~/libs/backend-client";
-
+import { track } from "../libs/analytics";
+import { AuthError, backendClient } from "../libs/backend-client";
 import { authSessionStorage, userStorage } from "../storages/user";
 import { invalidateSession } from "./invalidate-session";
 

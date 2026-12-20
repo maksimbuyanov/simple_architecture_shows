@@ -4,12 +4,12 @@ import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { confirmAnalyticsIdentity } from "~/libs/analytics";
+import { restoreSession } from "~/tasks/restore-session";
 
-import { restoreSession } from "../tasks/restore-session";
 import { useRestoreSession } from "../useRestoreSession";
 
 vi.mock("~/libs/analytics", () => ({ confirmAnalyticsIdentity: vi.fn() }));
-vi.mock("../tasks/restore-session", () => ({ restoreSession: vi.fn() }));
+vi.mock("~/tasks/restore-session", () => ({ restoreSession: vi.fn() }));
 
 describe("useRestoreSession", () => {
 	it.each(["success", "failure"])(

@@ -2,9 +2,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./app/App";
-import { userStorage } from "./features/session";
 import { configureAnalytics, reportUncaughtError } from "./libs/analytics";
 import { registerServiceWorker } from "./libs/backend-client";
+import { userStorage } from "./storages/user";
 
 // Регистрируем «локальный backend» — Service Worker из public/sw.js.
 registerServiceWorker();

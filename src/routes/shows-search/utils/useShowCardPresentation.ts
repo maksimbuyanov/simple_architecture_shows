@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { Show } from "~/libs/backend-client/types";
-import { userStorage } from "~/features/session";
+import { userStorage } from "~/storages/user";
 
 import { favoriteStorage } from "../storages/favorites";
 import { toggleFavorite } from "../tasks/toggle-favorite";

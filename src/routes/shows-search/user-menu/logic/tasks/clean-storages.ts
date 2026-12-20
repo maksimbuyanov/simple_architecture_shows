@@ -1,5 +1,5 @@
 import { clearFavorites } from "~/routes/shows-search/tasks/clear-favorites";
-import { invalidateSession } from "~/features/session";
+import { invalidateSession } from "~/tasks/invalidate-session";
 
 /**
  * Очистить клиентские данные пользователя:

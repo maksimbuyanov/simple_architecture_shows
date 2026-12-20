@@ -1,6 +1,6 @@
-import type { User } from "~/libs/backend-client/types";
-import { BaseStorage, observable } from "~/libs/base-storage";
-import { PersistStorage } from "~/libs/persist-storage";
+import type { User } from "../libs/backend-client/types";
+import { BaseStorage, observable } from "../libs/base-storage";
+import { PersistStorage } from "../libs/persist-storage";
 
 /** Ключ id серверной сессии для восстановления после перезагрузки */
 export const AUTH_SESSION_STORAGE_KEY = "auth.sessionId";

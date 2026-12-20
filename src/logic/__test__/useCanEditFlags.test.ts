@@ -8,7 +8,7 @@ import {
 } from "~/libs/backend-client";
 import type { FeatureFlag } from "~/libs/backend-client/types";
 import { featureFlagStorage } from "~/libs/feature-flags";
-import { userStorage } from "~/features/session";
+import { userStorage } from "~/storages/user";
 
 import { useCanEditFlags } from "../useCanEditFlags";
 

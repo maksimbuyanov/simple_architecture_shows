@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/features/session/storages/user";
+import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/storages/user";
 
 import { invalidateSession } from "../invalidate-session";
 

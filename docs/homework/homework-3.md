@@ -54,7 +54,7 @@
 
 ### Связанность фич
 
-- [x] **Убрать двустороннюю зависимость `auth` ↔ `shows-search`.** Сделано: `UserMenu`, `logout`, `endSession`, `cleanStorages` перенесены в `shows-search/user-menu`; `userStorage` — в `src/features/session/storages/user.ts`.
+- [x] **Убрать двустороннюю зависимость `auth` ↔ `shows-search`.** Сделано: `UserMenu`, `logout`, `endSession`, `cleanStorages` перенесены в `shows-search/user-menu`; `userStorage` — в `src/storages/user.ts`.
 - [x] **App не должен импортировать приватные tasks фич.** Сделано: `useAppData`, `useUnauthorizedHandler`, `restoreSession` и `invalidateSession` перенесены в `shows-search`; `app` оставлен shell-слоем.
 - [ ] **`pendingIds` — transient request state в сторе.** Перенести в презентер/общий контекст избранного или явно задокументировать как исключение и переименовать (`inFlightIds`).
 - [ ] **Проверить `Search.lastSuccessful`.** Это не observable-поле, мутируется задачами напрямую; если появится UI-чтение, изменения не будут уведомлять подписчиков.
