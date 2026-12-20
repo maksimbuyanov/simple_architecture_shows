@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getCurrentSession } from "~/backend/repository/sessions-repository";
+import { getCurrentSession } from "../../repository/sessions-repository";
 
 import {
 	getCurrentUser,

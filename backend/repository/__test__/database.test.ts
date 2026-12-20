@@ -2,7 +2,7 @@
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import type { Show } from "~/backend/contract/entities";
+import type { Show } from "../../contract/entities";
 
 import { DB_NAME, DB_VERSION, migrateSchema } from "../database";
 

@@ -17,7 +17,7 @@
 > - `flags.settings` — настройки для админки (options + значения по группам);
 > - `flags.set` — изменить значение флага для аудитории: `name`, `value`, `group`.
 >
-> Команды описываются в контракте (`src/backend/contract/`) и проходят через тот же роутер, что и остальные операции, — переход на настоящий HTTP-backend останется заменой транспорта, а не архитектуры.
+> Команды описываются в контракте (`backend/contract/`) и проходят через тот же роутер, что и остальные операции, — переход на настоящий HTTP-backend останется заменой транспорта, а не архитектуры.
 
 ### 1.2. Обновление интерфейса без перезагрузки
 
@@ -75,7 +75,7 @@ interface FeatureFlagMessage extends SwMessage {
 
 ## 2. Рекомендуемый дизайн решения
 
-### 2.1. Контракт (`src/backend/contract/`)
+### 2.1. Контракт (`backend/contract/`)
 
 `entities.ts` — доменные типы флагов:
 
@@ -144,7 +144,7 @@ export interface FeatureFlagMessage extends SwMessage {
 >
 > `ADMIN_EMAIL` нужен только backend: `flags.set` проверяет email, а клиенту роль приходит вычисляемым флагом `admin.isAdmin`. В `User` поля `isAdmin` нет.
 
-### 2.2. Backend (`src/backend/`)
+### 2.2. Backend (`backend/`)
 
 `service/feature-flags-service.ts` — реестр флагов и значения в памяти (по аналогии с сессиями):
 

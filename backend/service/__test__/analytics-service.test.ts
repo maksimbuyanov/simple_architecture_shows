@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AnalyticsEvent } from "~/backend/contract/entities";
-import type { AnalyticsEventRecord } from "~/backend/repository/analytics-repository";
+import type { AnalyticsEvent } from "../../contract/entities";
+import type { AnalyticsEventRecord } from "../../repository/analytics-repository";
 import {
 	getAllEvents,
 	getEventsByGroup,
 	putEvents,
 	queryEvents,
-} from "~/backend/repository/analytics-repository";
+} from "../../repository/analytics-repository";
 
 import {
 	getAnalyticsActionSummaries,
@@ -18,7 +18,7 @@ import {
 } from "../analytics-service";
 import { getCurrentUser } from "../auth-service";
 
-vi.mock("~/backend/repository/analytics-repository", () => ({
+vi.mock("../../repository/analytics-repository", () => ({
 	getAllEvents: vi.fn(),
 	getEventsByGroup: vi.fn(),
 	putEvents: vi.fn(),

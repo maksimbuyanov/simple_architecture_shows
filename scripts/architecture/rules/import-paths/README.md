@@ -70,7 +70,7 @@ import { a } from "../../storages/shows"; // ожидается алиас "~"
 
 ```bash
 node scripts/architecture/rules/import-paths/import-paths.js src/main.tsx
-node scripts/architecture/rules/import-paths/import-paths.js src/routes src/backend
+node scripts/architecture/rules/import-paths/import-paths.js src/routes src/features
 node scripts/architecture/rules/import-paths/import-paths.js --path src
 ```
 

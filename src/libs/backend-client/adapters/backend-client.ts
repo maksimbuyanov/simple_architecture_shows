@@ -17,15 +17,14 @@ import type {
 	Show,
 	TrackEventsParams,
 	User,
-} from "~/backend/contract/entities";
+} from "../../../../backend/contract/entities";
 import type {
 	BackendCommand,
 	BackendRequest,
 	BackendResponse,
 	CommandPayloadMap,
-} from "~/backend/contract/messages";
-import { BackendCommands } from "~/backend/contract/messages";
-
+} from "../../../../backend/contract/messages";
+import { BackendCommands } from "../../../../backend/contract/messages";
 import { ApiError, AuthError } from "../core/errors";
 import { subscribeToServerMessages } from "../core/server-messages";
 import { type BackendResult, notifyUnauthorized } from "../core/transport";

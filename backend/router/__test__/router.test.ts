@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { BackendError } from "~/backend/contract/errors";
+import { BackendError } from "../../contract/errors";
 import type {
 	BackendRequest,
 	CommandPayloadMap,
-} from "~/backend/contract/messages";
+} from "../../contract/messages";
 
 import { createRouter, type RouterHandlers } from "../router";
 

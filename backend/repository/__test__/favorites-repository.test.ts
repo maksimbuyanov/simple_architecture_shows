@@ -2,7 +2,7 @@
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Show } from "~/backend/contract/entities";
+import type { Show } from "../../contract/entities";
 
 const DB_NAME = "tv-shows-explorer";
 

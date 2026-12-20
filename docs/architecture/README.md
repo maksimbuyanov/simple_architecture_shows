@@ -441,7 +441,7 @@ parent/
 - Проверка лежит в `scripts/architecture/rules/import-paths/import-paths.js`. Скрипт принимает конкретные файлы, список файлов или папку и рекурсивно проверяет всё внутри; в этом репозитории проверка подключена как `npm run lint:arch:import-paths`:
   ```bash
   node scripts/architecture/rules/import-paths/import-paths.js src/main.tsx
-  node scripts/architecture/rules/import-paths/import-paths.js src/routes src/backend
+  node scripts/architecture/rules/import-paths/import-paths.js src/routes src/features
   node scripts/architecture/rules/import-paths/import-paths.js --path src
   ```
 

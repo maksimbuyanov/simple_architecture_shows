@@ -94,6 +94,11 @@ export function getImportPathIssue(root, file, specifier) {
 	const insideSrc = isInside(root, target);
 
 	if (!insideSrc) {
+		if (
+			relativePath(root, file).startsWith("src/libs/backend-client/") &&
+			relativePath(root, target).startsWith("backend/contract/") &&
+			isRelativeSpecifier(specifier)
+		) return null;
 		return {
 			message: isAliasSpecifier(specifier)
 				? `Алиас "~" должен указывать внутрь src: "${specifier}".`

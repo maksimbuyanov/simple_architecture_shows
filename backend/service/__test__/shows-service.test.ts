@@ -1,29 +1,29 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Show } from "~/backend/contract/entities";
+import type { Show } from "../../contract/entities";
 import {
 	getFreshPayload,
 	getPayload,
 	setPayload,
-} from "~/backend/repository/cache-repository";
+} from "../../repository/cache-repository";
 import {
 	discoverShows,
 	fetchGenres,
 	fetchShowById,
 	searchShows,
-} from "~/backend/tmdb/client";
-import type { TmdbPage, TmdbTvSummary } from "~/backend/tmdb/types";
+} from "../../tmdb/client";
+import type { TmdbPage, TmdbTvSummary } from "../../tmdb/types";
 
 import { getGenres, getShows, resolveShow } from "../shows-service";
 
-vi.mock("~/backend/repository/cache-repository", () => ({
+vi.mock("../../repository/cache-repository", () => ({
 	getFreshPayload: vi.fn(),
 	setPayload: vi.fn(),
 	getPayload: vi.fn(),
 }));
 
-vi.mock("~/backend/tmdb/client", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("~/backend/tmdb/client")>();
+vi.mock("../../tmdb/client", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("../../tmdb/client")>();
 	return {
 		...actual,
 		searchShows: vi.fn(),

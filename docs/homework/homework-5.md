@@ -22,7 +22,7 @@
 Каждое событие — единая структура:
 
 ```ts
-// src/backend/contract/entities.ts
+// backend/contract/entities.ts
 export interface AnalyticsEvent {
   id: string;                       // UUID события — дедупликация при повторной отправке
   userId: string | null;            // нормализованный email; null — аноним
@@ -136,14 +136,14 @@ export interface AnalyticsBackendApi {
 
 Слой — строго по образцу избранного/флагов: `repository → service → router/sw`.
 
-**Репозиторий** `src/backend/repository/analytics-repository.ts`:
+**Репозиторий** `backend/repository/analytics-repository.ts`:
 
 - новая таблица IndexedDB `STORE_EVENTS = "events"`, `keyPath: "id"`, индекс по `groupKey` (и по `occurredAt` при желании);
 - `putEvents(events)` — батч-запись (идемпотентно по `id`);
 - `getAllEvents()` / `getEventsByGroup(groupKey)` — сортировка по `occurredAt` возрастанию;
 - `DB_VERSION` 6 → 7 в `database.ts`, миграция добавляет `events`, комментарий обновляется.
 
-**Сервис** `src/backend/service/analytics-service.ts`:
+**Сервис** `backend/service/analytics-service.ts`:
 
 - `trackEvents(params)` — валидация батча (непустой, у каждого `id`/`action`/`occurredAt`, лимит размера пачки), запись. Ответ `null`.
 - `listAnalyticsUsers()` — **только администратор** (reuse паттерна `requireAdmin` из `feature-flags-service`: `BackendError("UNAUTHORIZED", ...)`). Агрегирует события по `groupKey`: `kind`, `email`/`browserId`, счётчики, `firstActivityAt`/`lastActivityAt`, число уникальных `tabId`. Сортировка: по `lastActivityAt` убыванию; анонимы и авторизованные в одном списке (различаются `kind`).

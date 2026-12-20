@@ -1,4 +1,4 @@
-import type { BackendErrorCode } from "~/backend/contract/errors";
+import type { BackendErrorCode } from "../../../../backend/contract/errors";
 
 /** Ошибка клиента API: всегда объект Error, код — из контракта backend */
 export class ApiError extends Error {

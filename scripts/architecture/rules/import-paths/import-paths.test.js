@@ -137,3 +137,15 @@ test("import-paths: запрещает локальные импорты за п
 	assert.match(diagnostics[0].message, /за пределы src/);
 	assert.match(diagnostics[1].message, /внутрь src/);
 });
+
+test("За пределами src только backend-client может импортировать контракт", (t) => {
+	const root = createProject(t);
+	writeFixture(root, "src/libs/backend-client/types.ts",
+		`import "../../../backend/contract/entities";
+import "../../../backend/service/auth-service";`);
+	writeFixture(root, "src/features/session/index.ts",
+		'import "../../../backend/contract/entities";');
+	const issues = checkImportPaths(root);
+	assert.equal(issues.length, 2);
+	assert.deepEqual(issues.map((issue) => issue.line).sort(), [1, 2]);
+});

@@ -7,17 +7,12 @@ import { defineConfig } from "vite";
  * а при основной сборке он копируется в dist.
  */
 export default defineConfig({
-	resolve: {
-		alias: {
-			"~": fileURLToPath(new URL("./src", import.meta.url)),
-		},
-	},
 	build: {
 		outDir: "public",
 		emptyOutDir: false,
 		target: "es2023",
 		lib: {
-			entry: fileURLToPath(new URL("./src/backend/sw.ts", import.meta.url)),
+			entry: fileURLToPath(new URL("./backend/sw.ts", import.meta.url)),
 			formats: ["es"],
 			fileName: () => "sw.js",
 		},

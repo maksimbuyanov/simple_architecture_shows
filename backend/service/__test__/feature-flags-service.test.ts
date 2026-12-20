@@ -6,8 +6,8 @@ import {
 	IS_ADMIN_FLAG,
 	SHOWS_CARD_STYLE_FLAG,
 	SHOWS_FAVORITES_OPTIMISTIC_FLAG,
-} from "~/backend/contract/feature-flags";
-import type { FlagRecord } from "~/backend/repository/flags-repository";
+} from "../../contract/feature-flags";
+import type { FlagRecord } from "../../repository/flags-repository";
 
 import { login, resetSession } from "../auth-service";
 import { getFlagSettings, listFlags, setFlag } from "../feature-flags-service";
@@ -16,7 +16,7 @@ const { flagsStore } = vi.hoisted(() => ({
 	flagsStore: new Map<string, FlagRecord>(),
 }));
 
-vi.mock("~/backend/repository/flags-repository", () => ({
+vi.mock("../../repository/flags-repository", () => ({
 	getFlagRecord: vi.fn(async (name: string) => flagsStore.get(name) ?? null),
 	putFlagRecord: vi.fn(async (record: FlagRecord) => {
 		flagsStore.set(record.name, record);

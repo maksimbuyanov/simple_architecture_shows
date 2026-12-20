@@ -1,12 +1,12 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Show } from "~/backend/contract/entities";
+import type { Show } from "../../contract/entities";
 import {
 	deleteFavorite as deleteFavoriteRecord,
 	getAllFavorites,
 	putFavorite,
-} from "~/backend/repository/favorites-repository";
+} from "../../repository/favorites-repository";
 
 import { login, resetSession } from "../auth-service";
 import {
@@ -16,7 +16,7 @@ import {
 } from "../favorites-service";
 import { resolveShow } from "../shows-service";
 
-vi.mock("~/backend/repository/favorites-repository", () => ({
+vi.mock("../../repository/favorites-repository", () => ({
 	deleteFavorite: vi.fn(),
 	getAllFavorites: vi.fn(),
 	putFavorite: vi.fn(),
