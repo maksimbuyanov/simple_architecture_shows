@@ -2,7 +2,7 @@ import { RouterProvider } from "react-router";
 
 import { useRestoreSession } from "../features/session/useRestoreSession";
 import { useUnauthorizedHandler } from "../features/session/useUnauthorizedHandler";
-import { useFeatureFlags } from "../logic/useFeatureFlags";
+import { useFeatureFlags } from "../features/feature-flags/useFeatureFlags";
 import { router } from "./router";
 import { ServerMessageListener } from "../features/server-message-listener";
 
