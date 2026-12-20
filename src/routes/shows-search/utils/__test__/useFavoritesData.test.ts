@@ -8,7 +8,7 @@ import { showError } from "~/libs/notifications";
 import { makeShow } from "~/routes/shows-search/__test__/test-fixtures";
 import { favoriteStorage } from "~/routes/shows-search/storages/favorites";
 import { loadFavoriteIds } from "~/routes/shows-search/tasks/load-favorite-ids";
-import { userStorage } from "~/storages/user";
+import { userStorage } from "~/features/session";
 
 import { useFavoritesData } from "../useFavoritesData";
 

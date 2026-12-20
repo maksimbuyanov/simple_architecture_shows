@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "~/libs/backend-client";
 import { showError } from "~/libs/notifications";
 import { favoriteStorage } from "~/routes/shows-search/storages/favorites";
-import { userStorage } from "~/storages/user";
+import { userStorage } from "~/features/session";
 
 import type { LoadFavoritesListResult } from "../tasks/load-favorites-list";
 import { loadFavoritesList } from "../tasks/load-favorites-list";

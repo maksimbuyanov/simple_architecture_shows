@@ -5,7 +5,7 @@ import { track } from "~/libs/analytics";
 import { backendClient } from "~/libs/backend-client";
 import { makeShow } from "~/routes/shows-search/__test__/test-fixtures";
 import { favoriteStorage } from "~/routes/shows-search/storages/favorites";
-import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/storages/user";
+import { AUTH_SESSION_STORAGE_KEY, userStorage } from "~/features/session";
 
 import { logout } from "../logout";
 

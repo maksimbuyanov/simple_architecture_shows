@@ -1,7 +1,7 @@
 import { ApiError, backendClient } from "~/libs/backend-client";
 import type { User, BackendResult } from "~/libs/backend-client/types";
 import { track } from "~/libs/analytics";
-import { authSessionStorage, userStorage } from "~/storages/user";
+import { authSessionStorage, userStorage } from "~/features/session";
 
 import { normalizeEmail } from "./normalizeEmail";
 

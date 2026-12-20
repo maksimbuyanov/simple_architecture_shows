@@ -5,9 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setUnauthorizedHandler } from "~/libs/backend-client";
 import { showError } from "~/libs/notifications";
-import { userStorage } from "~/storages/user";
-import { invalidateSession } from "~/tasks/invalidate-session";
 
+import { userStorage } from "../storages/user";
+import { invalidateSession } from "../tasks/invalidate-session";
 import { useUnauthorizedHandler } from "../useUnauthorizedHandler";
 
 vi.mock("~/libs/notifications", () => ({
@@ -16,7 +16,7 @@ vi.mock("~/libs/notifications", () => ({
 vi.mock("~/libs/backend-client", () => ({
 	setUnauthorizedHandler: vi.fn(),
 }));
-vi.mock("~/tasks/invalidate-session", () => ({
+vi.mock("../tasks/invalidate-session", () => ({
 	invalidateSession: vi.fn(),
 }));
 

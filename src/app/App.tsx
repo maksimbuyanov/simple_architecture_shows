@@ -1,11 +1,15 @@
 import { RouterProvider } from "react-router";
 
-import { usePresenter } from "./logic/usePresenter";
+import { useRestoreSession } from "../features/session/useRestoreSession";
+import { useUnauthorizedHandler } from "../features/session/useUnauthorizedHandler";
+import { useFeatureFlags } from "../logic/useFeatureFlags";
 import { router } from "./router";
 import { ServerMessageListener } from "../features/server-message-listener";
 
 export function App() {
-	usePresenter();
+	useUnauthorizedHandler();
+	useFeatureFlags();
+	useRestoreSession();
 
 	return (
 		<>

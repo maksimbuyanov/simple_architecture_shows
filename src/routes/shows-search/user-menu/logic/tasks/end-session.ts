@@ -1,5 +1,5 @@
 import { backendClient } from "~/libs/backend-client";
-import { authSessionStorage } from "~/storages/user";
+import { authSessionStorage } from "~/features/session";
 
 /** Завершить сессию на backend. Без сохранённого id делать нечего. */
 export const endSession = async (): Promise<void> => {

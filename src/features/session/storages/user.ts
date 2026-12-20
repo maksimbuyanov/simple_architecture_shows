@@ -1,6 +1,6 @@
-import type { User } from "../libs/backend-client/types";
-import { BaseStorage, observable } from "../libs/base-storage";
-import { PersistStorage } from "../libs/persist-storage";
+import type { User } from "~/libs/backend-client/types";
+import { BaseStorage, observable } from "~/libs/base-storage";
+import { PersistStorage } from "~/libs/persist-storage";
 
 /** Ключ id серверной сессии для восстановления после перезагрузки */
 export const AUTH_SESSION_STORAGE_KEY = "auth.sessionId";
@@ -9,8 +9,7 @@ export const AUTH_SESSION_STORAGE_KEY = "auth.sessionId";
 export const authSessionStorage = new PersistStorage(AUTH_SESSION_STORAGE_KEY);
 
 /**
- * Супер-общий пользователь: нужен и странице логина, и глубоким виджетам.
- * Живёт вне модулей, чтобы не появлялось импортов между соседними модулями.
+ * Текущий пользователь сессии для всех подписчиков приложения.
  */
 export class UserStore extends BaseStorage {
 	@observable

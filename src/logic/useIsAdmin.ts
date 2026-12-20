@@ -1,6 +1,6 @@
 import { IS_ADMIN_FLAG } from "../libs/backend-client";
 import { featureFlagStorage } from "../libs/feature-flags";
-import { userStorage } from "../storages/user";
+import { userStorage } from "../features/session";
 
 /**
  * Backend-администратор: вычисляемый read-only флаг `admin.isAdmin`

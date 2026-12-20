@@ -6,7 +6,7 @@ import { RootProvider } from "./app/providers/RootProvider";
 import "./index.css";
 import { configureAnalytics, reportUncaughtError } from "./libs/analytics";
 import { registerServiceWorker } from "./libs/backend-client";
-import { userStorage } from "./storages/user";
+import { userStorage } from "./features/session";
 
 // Регистрируем «локальный backend» — Service Worker из public/sw.js.
 registerServiceWorker();

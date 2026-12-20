@@ -3,7 +3,7 @@ import { useState } from "react";
 import { track } from "~/libs/analytics";
 import { showError } from "~/libs/notifications";
 import { favoriteStorage } from "~/routes/shows-search/storages/favorites";
-import { userStorage } from "~/storages/user";
+import { userStorage } from "~/features/session";
 
 import { loadFavoritesList } from "./tasks/load-favorites-list";
 

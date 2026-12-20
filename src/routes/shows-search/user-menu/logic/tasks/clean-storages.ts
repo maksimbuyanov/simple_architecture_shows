@@ -1,5 +1,5 @@
 import { clearFavorites } from "~/routes/shows-search/tasks/clear-favorites";
-import { authSessionStorage, userStorage } from "~/storages/user";
+import { invalidateSession } from "~/features/session";
 
 /**
  * Очистить клиентские данные пользователя:
@@ -11,7 +11,6 @@ import { authSessionStorage, userStorage } from "~/storages/user";
  * размонтирования страницы.
  */
 export const cleanStorages = (): void => {
-	authSessionStorage.remove();
-	userStorage.user = null;
+	invalidateSession();
 	clearFavorites();
 };

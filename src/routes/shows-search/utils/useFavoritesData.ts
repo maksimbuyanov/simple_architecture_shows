@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 import { showError } from "~/libs/notifications";
-import { userStorage } from "~/storages/user";
+import { userStorage } from "~/features/session";
 
 import { clearFavorites } from "../tasks/clear-favorites";
 import { loadFavoriteIds } from "../tasks/load-favorite-ids";
