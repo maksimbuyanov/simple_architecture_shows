@@ -1,8 +1,9 @@
+import { backendClient } from "~/libs/backend-client";
 import type {
 	FeatureFlagGroup,
 	FeatureFlagValue,
-} from "~/backend/contract/entities";
-import { backendClient } from "~/libs/backend-client";
+} from "~/libs/backend-client/types";
+import { track } from "~/libs/analytics";
 
 export interface FlagChange {
 	name: string;
@@ -37,5 +38,8 @@ export const saveFlagSettings = async (
 		}
 	}
 
+	if (failed.length === 0 && changes.length > 0) {
+		track("flagsSaved", { changedCount: changes.length });
+	}
 	return { ok: failed.length === 0, failed };
 };

@@ -1,4 +1,4 @@
-import type { FeatureFlagSetting } from "~/backend/contract/entities";
+import type { FeatureFlagSetting } from "~/libs/backend-client/types";
 
 export function cloneSettings(
 	settings: FeatureFlagSetting[],

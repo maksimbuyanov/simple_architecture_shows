@@ -2,12 +2,12 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SHOWS_FAVORITES_OPTIMISTIC_FLAG } from "~/backend/contract/feature-flags";
+import { SHOWS_FAVORITES_OPTIMISTIC_FLAG } from "~/libs/backend-client";
 import { featureFlagStorage } from "~/libs/feature-flags";
 import { makeShow } from "~/pages/shows-search/__test__/test-fixtures";
-import { notifyFavoriteToggle } from "~/pages/shows-search/logic/favorite-toggle-notification";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 import { toggleFavorite } from "~/pages/shows-search/tasks/toggle-favorite";
+import { notifyFavoriteToggle } from "~/pages/shows-search/utils/notifyFavoriteToggle";
 import { userStorage } from "~/storages/user";
 
 import { usePresenter } from "../usePresenter";
@@ -15,7 +15,7 @@ import { usePresenter } from "../usePresenter";
 vi.mock("~/pages/shows-search/tasks/toggle-favorite", () => ({
 	toggleFavorite: vi.fn(),
 }));
-vi.mock("~/pages/shows-search/logic/favorite-toggle-notification", () => ({
+vi.mock("~/pages/shows-search/utils/notifyFavoriteToggle", () => ({
 	notifyFavoriteToggle: vi.fn(),
 }));
 

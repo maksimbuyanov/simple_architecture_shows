@@ -1,4 +1,4 @@
-import { useFavoritesData } from "~/pages/shows-search/logic/useFavoritesData";
+import { useFavoritesData } from "~/pages/shows-search/utils/useFavoritesData";
 
 export const usePresenter = () => {
 	useFavoritesData();

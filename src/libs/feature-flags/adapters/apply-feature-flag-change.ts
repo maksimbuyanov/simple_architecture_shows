@@ -1,7 +1,7 @@
 import type {
 	FeatureFlagGroup,
 	FeatureFlagValue,
-} from "~/backend/contract/entities";
+} from "~/libs/backend-client/types";
 
 import { featureFlagStorage } from "./feature-flag-storage";
 import { updateFeatureFlag } from "./update-feature-flag";

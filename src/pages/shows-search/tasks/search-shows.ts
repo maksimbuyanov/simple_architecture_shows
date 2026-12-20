@@ -1,5 +1,9 @@
-import type { PaginatedResult, Show } from "~/backend/contract/entities";
-import { type BackendResult, backendClient } from "~/libs/backend-client";
+import { backendClient } from "~/libs/backend-client";
+import type {
+	PaginatedResult,
+	Show,
+	BackendResult,
+} from "~/libs/backend-client/types";
 
 export const PAGE_SIZE = 12;
 

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -17,12 +18,10 @@ const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx"]);
  * при выносе правила в пакет их можно переопределить.
  */
 export const DEFAULT_CONFIG = Object.freeze({
-	/** Корень страниц относительно корня проекта. */
-	pagesRoot: "src/pages",
 	/** Имя папки с утилитами. */
 	utilsDirName: "utils",
-	/** Папка, внутри которой лежат утилиты презентера. */
-	logicDirName: "logic",
+	/** Имя файла-входа компонента: по нему определяется общий уровень utils. */
+	indexFile: "index.tsx",
 	/** Имена файлов-свалок, запрещённых в проекте. */
 	dumpFileNames: ["utils"],
 	/** Префикс алиаса для абсолютных импортов. */
@@ -42,6 +41,41 @@ function isTestPath(relative) {
 
 function getBaseName(file) {
 	return path.basename(file, path.extname(file));
+}
+
+function isInside(parent, target) {
+	return target === parent || target.startsWith(`${parent}${path.sep}`);
+}
+
+function findComponentRoot(startDirectory, root, config) {
+	let directory = startDirectory;
+
+	while (isInside(root, directory)) {
+		if (existsSync(path.join(directory, config.indexFile))) {
+			return directory;
+		}
+		const parent = path.dirname(directory);
+		if (parent === directory) {
+			break;
+		}
+		directory = parent;
+	}
+
+	return null;
+}
+
+/**
+ * Общие utils компонента (на уровне index) доступны ему и потомкам, поэтому
+ * им разрешено зависеть от tasks/storages и внешних пакетов. Ограничения
+ * импорта действуют для приватных logic/utils и глобального src/utils.
+ */
+function isSharedComponentUtils(file, root, config) {
+	const componentRoot = findComponentRoot(path.dirname(file), root, config);
+	if (!componentRoot) {
+		return false;
+	}
+	const relative = path.relative(componentRoot, file).split(path.sep);
+	return relative[0] === config.utilsDirName;
 }
 
 function isLocalSpecifier(specifier, config) {
@@ -238,7 +272,6 @@ export function checkUtils(
 ) {
 	const config = { ...DEFAULT_CONFIG, ...overrides };
 	const diagnostics = [];
-	const pagesPrefix = `${config.pagesRoot}/`;
 
 	for (const file of getSourceFiles(root, startPath)) {
 		if (!SOURCE_EXTENSIONS.has(path.extname(file))) {
@@ -265,19 +298,6 @@ export function checkUtils(
 			.map((segment, index) => (segment === config.utilsDirName ? index : -1))
 			.filter((index) => index !== -1);
 
-		if (relative.startsWith(pagesPrefix)) {
-			for (const index of utilsIndexes) {
-				if (segments[index - 1] !== config.logicDirName) {
-					diagnostics.push(
-						diagnostic(
-							relative,
-							`Папка "${config.utilsDirName}" внутри страницы должна находиться в "${config.logicDirName}": утилиты презентера лежат в logic/utils.`,
-						),
-					);
-				}
-			}
-		}
-
 		const insideUtils = utilsIndexes.some(
 			(index) => index < segments.length - 1,
 		);
@@ -286,12 +306,14 @@ export function checkUtils(
 		}
 
 		const sourceFile = parseSourceFile(file);
-		for (const reference of getModuleReferences(sourceFile)) {
-			const message = getImportViolation(root, file, reference, config);
-			if (message) {
-				diagnostics.push(
-					diagnostic(relative, message, getLine(sourceFile, reference.node)),
-				);
+		if (!isSharedComponentUtils(file, root, config)) {
+			for (const reference of getModuleReferences(sourceFile)) {
+				const message = getImportViolation(root, file, reference, config);
+				if (message) {
+					diagnostics.push(
+						diagnostic(relative, message, getLine(sourceFile, reference.node)),
+					);
+				}
 			}
 		}
 

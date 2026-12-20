@@ -1,4 +1,4 @@
-import { normalizeQuery } from "./utils/normalizeQuery";
+import { normalizeQuery } from "../utils/normalizeQuery";
 
 export const EMPTY_RESULT_ERROR_CODE = "empty";
 

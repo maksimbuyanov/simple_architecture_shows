@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { track } from "~/libs/analytics";
 import { ApiError } from "~/libs/backend-client";
 import {
 	makePage,
@@ -13,6 +14,7 @@ import { searchShows } from "~/pages/shows-search/tasks/search-shows";
 import { changeSearchQuery } from "../tasks/change-search-query";
 import { fetchGenres } from "../tasks/fetch-genres";
 
+vi.mock("~/libs/analytics", () => ({ track: vi.fn() }));
 vi.mock("~/pages/shows-search/tasks/search-shows", () => ({
 	searchShows: vi.fn(),
 }));
@@ -42,6 +44,11 @@ describe("changeSearchQuery", () => {
 		expect(genreStorage.ready).toBe(true);
 		expect(searchStorage.result?.items.map((show) => show.id)).toEqual([1]);
 		expect(searchStorage.lastSuccessful?.queryKey).toBe("dark");
+		expect(track).toHaveBeenCalledWith("searchExecuted", {
+			query: "dark",
+			page: 1,
+			totalItems: 1,
+		});
 	});
 
 	it("пустая выдача не сбрасывает жанры и не обновляет успешный поиск", async () => {
@@ -56,6 +63,11 @@ describe("changeSearchQuery", () => {
 		expect(genreStorage.ready).toBe(false);
 		expect(searchStorage.result?.items).toEqual([]);
 		expect(searchStorage.lastSuccessful).toBeNull();
+		expect(track).toHaveBeenCalledWith("searchExecuted", {
+			query: "qqqq",
+			page: 1,
+			totalItems: 0,
+		});
 	});
 
 	it("возврат к успешному поиску не идёт в бекенд и сохраняет фильтр", async () => {
@@ -114,6 +126,7 @@ describe("changeSearchQuery", () => {
 		await changeSearchQuery("dark");
 		mockedSearch.mockClear();
 		mockedGenres.mockClear();
+		vi.mocked(track).mockClear();
 
 		await changeSearchQuery("   ");
 
@@ -122,5 +135,6 @@ describe("changeSearchQuery", () => {
 		expect(searchStorage.query).toBe("");
 		expect(genreStorage.ready).toBe(false);
 		expect(searchStorage.lastSuccessful?.queryKey).toBe("dark");
+		expect(track).not.toHaveBeenCalled();
 	});
 });

@@ -1,4 +1,4 @@
-import type { Show } from "~/backend/contract/entities";
+import type { Show } from "~/libs/backend-client/types";
 import { BaseStorage, observable } from "~/libs/base-storage";
 
 /** Данные избранного. Мутации — только присваиванием полей. */

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import type {
 	FeatureFlag,
 	FeatureFlagValue,
-} from "~/backend/contract/entities";
+} from "~/libs/backend-client/types";
 import { BaseStorage, observable } from "~/libs/base-storage";
 
 /**

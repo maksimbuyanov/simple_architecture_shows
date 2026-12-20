@@ -9,8 +9,8 @@ UI о нём ничего не знает напрямую — общение т
 backend/
   contract/    — контракт данных: сущности, конверт сообщений, интерфейс для UI
   tmdb/        — клиент TMDB API, единственная точка выхода наружу
-  repository/  — IndexedDB как «база данных» (таблицы cache, favorites, flags, sessions)
-  service/     — бизнес-логика: авторизация, пагинация, фильтрация, избранное, флаги
+  repository/  — IndexedDB как «база данных» (таблицы cache, favorites, flags, sessions, events)
+  service/     — бизнес-логика: авторизация, пагинация, фильтрация, избранное, флаги, аналитика
   router/      — роутер команд (какие операции существуют)
   broadcast.ts — рассылка push-сообщений всем открытым вкладкам
   sw.ts        — точка входа Service Worker
@@ -60,7 +60,7 @@ backend/
 `BAD_REQUEST`, `UNAUTHORIZED`, `UNKNOWN_COMMAND`, `INTERNAL`. Роутер сохраняет
 код в ответе, клиент прокидывает его в `BackendResult`.
 
-Операции (`ShowsBackendApi` / `AuthBackendApi` в `contract/api.ts`):
+Операции (`ShowsBackendApi` / `AuthBackendApi` / `AnalyticsBackendApi` в `contract/api.ts`):
 
 | Команда | Параметры | Результат |
 |---|---|---|
@@ -75,6 +75,11 @@ backend/
 | `flags.list` | — | публичные флаги текущей аудитории: `{ name, value }`, без options |
 | `flags.settings` | — | настройки для админки: options и значения обеих аудиторий; не-админу — `UNAUTHORIZED` |
 | `flags.set` | имя флага, значение, аудитория | обновлённая настройка; не-админу — `UNAUTHORIZED` |
+| `analytics.track` | пачка событий (не больше 500) | —; анонимно, без сессии |
+| `analytics.users` | — | сводки по группам: авторизованные по email, анонимные по `browserId`; только админ |
+| `analytics.events` | `groupKey` | история одной группы хронологически; только админ |
+| `analytics.queryEvents` | `action`, `userId`, `browserId`, `tabId`, `from`, `to`, `order` | общий список событий; только админ |
+| `analytics.stats` | — | агрегаты по действиям: за 24 часа и среднее в день за 7 суток; только админ |
 
 ## Сессия и права
 
@@ -97,6 +102,16 @@ backend/
 - `flags.set` принимает `{ name, value, group }`, проверяет, что флаг существует, значение входит в `options`, а группа известна; сохраняет значение в IndexedDB и возвращает обновлённую настройку.
 - После смены `sw.ts` рассылает всем вкладкам `{ type: "featureFlag", name, value, group }`. Клиент применяет событие, только если `group` совпадает с его текущей аудиторией.
 
+## Аналитика
+
+- События собирает клиентский модуль `libs/analytics` и отправляет пачками (раз в 3 секунды) командой `analytics.track`. Мета события: `id`, `userId` (email или `null`), `browserId` (стабильный id браузера), `tabId`, `tabVersion`, `occurredAt`, `action`, `data`.
+- События хранятся в таблице `events` (ключ — `id`, индекс по `groupKey`). `groupKey`: `user:<email>` для авторизованных, `anonymous:<browserId>` для анонимов.
+- `analytics.track` анонимен и не требует сессии; `analytics.users`, `analytics.events`, `analytics.queryEvents` и `analytics.stats` доступны только администратору (`administra@tor.ru`) и иначе отвечают `UNAUTHORIZED`.
+- `analytics.track` не участвует в общем обработчике 401: отказ аналитики не должен разлогинивать пользователя.
+- `analytics.queryEvents` фильтрует по действию, email, `browserId` и `tabId` (по префиксу, т.к. в UI id показываются сокращёнными), диапазону `occurredAt` и сортирует по дате.
+- `analytics.stats` считает по типам действий количество за последние 24 часа и среднее в день за последние 7 суток.
+- Миграции: v6 → v7 добавила `events`, v7 → v8 переименовала в сохранённых событиях поле `anonymousId` в `browserId`.
+
 ## Хранилище (IndexedDB)
 
 Схема спроектирована как будущие таблицы серверной БД:
@@ -104,17 +119,20 @@ backend/
 - `cache` — ключ запроса → данные + метка времени, TTL 5 минут;
 - `favorites` — `(email, id шоу)` → данные шоу + дата добавления. У каждого пользователя свой набор; по `email` построен индекс, избранное читается через `index.getAll(IDBKeyRange.only(email))`.
 - `flags` — имя флага → значения по аудиториям (`authenticated`, `guest`);
-- `sessions` — текущая серверная сессия под фиксированным ключом: `id`, `user`, `expiresAt`.
+- `sessions` — текущая серверная сессия под фиксированным ключом: `id`, `user`, `expiresAt`;
+- `events` — аналитические события: ключ — `id`, индекс по `groupKey`, поля `userId`, `browserId`, `tabId`, `tabVersion`, `occurredAt`, `action`, `data`.
 
-Версия схемы — 6. При апгрейде с v1 старые глобальные записи `favorites` удаляются
+Версия схемы — 8. При апгрейде с v1 старые глобальные записи `favorites` удаляются
 (у них нет владельца, переносить их некуда). Пересоздание store выполняется только
 при `oldVersion < 2`; при `oldVersion < 3` добавляется недостающий индекс по `email`
 (в первой v2 его не было) — так уже установленные базы не падают на `index("email")`.
 При `oldVersion < 4` добавляется таблица `flags`. При `oldVersion < 5` избранное
 сбрасывается: id TVmaze и TMDB несовместимы, старые записи могли прилипнуть к чужим
 шоу с тем же id. При `oldVersion < 6` добавляется таблица `sessions`; уже
-сохранённые данные при этом не сбрасываются. При открытии БД обрабатываются
-`onblocked` и `versionchange`.
+сохранённые данные при этом не сбрасываются. При `oldVersion < 7` добавляется таблица
+`events`, при `oldVersion < 8` в сохранённых событиях поле `anonymousId`
+переименовывается в `browserId`. При открытии БД обрабатываются `onblocked` и
+`versionchange`.
 
 ## Сборка
 

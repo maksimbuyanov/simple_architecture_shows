@@ -1,15 +1,15 @@
-import { useCanEditFlags } from "~/logic/useCanEditFlags";
+import { useIsAdmin } from "~/logic/useIsAdmin";
 import { userStorage } from "~/storages/user";
 
 import { logout } from "./tasks/logout";
 
 export const usePresenter = () => {
 	const user = userStorage.useUser();
-	const canEditFlags = useCanEditFlags();
+	const isAdmin = useIsAdmin();
 
 	return {
 		user,
-		canEditFlags,
+		isAdmin,
 		onLogout: async () => {
 			await logout();
 		},

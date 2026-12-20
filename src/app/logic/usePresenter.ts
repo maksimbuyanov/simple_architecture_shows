@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
+import { confirmAnalyticsIdentity } from "~/libs/analytics";
 import { useFeatureFlags } from "~/logic/useFeatureFlags";
 import { useUnauthorizedHandler } from "~/logic/useUnauthorizedHandler";
 import { restoreSession } from "~/tasks/restore-session";
@@ -9,7 +10,15 @@ export const usePresenter = () => {
 	useUnauthorizedHandler();
 	useFeatureFlags();
 
+	const restoredRef = useRef(false);
 	useEffect(() => {
-		void restoreSession();
+		// StrictMode в dev вызывает эффект дважды — сессию восстанавливаем один раз
+		if (restoredRef.current) {
+			return;
+		}
+		restoredRef.current = true;
+		void restoreSession()
+			.catch(() => undefined)
+			.finally(() => confirmAnalyticsIdentity());
 	}, []);
 };

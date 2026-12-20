@@ -1,10 +1,13 @@
 import { useEffect } from "react";
 
+import { usePageView } from "~/logic/usePageView";
+
 import { searchStorage } from "../storages/shows";
 import { useDebounceSearch } from "./useDebounceSearch";
 import { useSearchActions } from "./useSearchActions";
 
 export const usePresenter = () => {
+	usePageView("/", "Каталог");
 	const result = searchStorage.useResult();
 	const { runSearch, onPageChange } = useSearchActions();
 

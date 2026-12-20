@@ -1,10 +1,10 @@
-import { beginSearchRequest } from "~/pages/shows-search/logic/search-request";
-import { normalizeQuery } from "~/pages/shows-search/logic/utils/normalizeQuery";
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
 import { rememberSuccessfulSearch } from "~/pages/shows-search/tasks/remember-successful-search";
 import { searchShows } from "~/pages/shows-search/tasks/search-shows";
 import type { ShowsActionResult } from "~/pages/shows-search/tasks/types";
+import { normalizeQuery } from "~/pages/shows-search/utils/normalizeQuery";
+import { beginSearchRequest } from "~/pages/shows-search/utils/search-request";
 
 import { applyGenre } from "./apply-genre";
 import { clearGenres } from "./clear-genres";

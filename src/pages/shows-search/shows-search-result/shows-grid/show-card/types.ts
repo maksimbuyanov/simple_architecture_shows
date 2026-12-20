@@ -1,4 +1,4 @@
-import type { Show } from "~/backend/contract/entities";
+import type { Show } from "~/libs/backend-client/types";
 
 export interface ShowCardProps {
 	show: Show;

@@ -1,3 +1,4 @@
+import { track } from "~/libs/analytics";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 
 import { addFavorite } from "./add-favorite";
@@ -10,10 +11,17 @@ export type { FavoriteAction, ToggleFavoriteResult } from "./types";
  * Переключить избранное: выбрать ветку добавления/удаления и режим
  * обновления (оптимистичный или с ожиданием backend). Шаги — отдельные tasks.
  */
-export const toggleFavorite = (
+export const toggleFavorite = async (
 	id: number,
 	optimistic: boolean,
-): Promise<ToggleFavoriteResult> =>
-	favoriteStorage.ids.has(id)
+): Promise<ToggleFavoriteResult> => {
+	const result = await (favoriteStorage.ids.has(id)
 		? deleteFavorite(id, optimistic)
-		: addFavorite(id, optimistic);
+		: addFavorite(id, optimistic));
+	if (result.ok) {
+		track(result.action === "add" ? "favoriteAdded" : "favoriteRemoved", {
+			showId: id,
+		});
+	}
+	return result;
+};

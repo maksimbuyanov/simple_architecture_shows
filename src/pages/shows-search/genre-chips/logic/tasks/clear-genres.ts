@@ -1,5 +1,5 @@
-import { createGenreMap } from "~/pages/shows-search/logic/utils/createGenreMap";
 import { genreStorage } from "~/pages/shows-search/storages/genres";
+import { createGenreMap } from "~/pages/shows-search/utils/createGenreMap";
 
 /** Снять все отметки жанров — состояние «Все» */
 export const clearGenres = () => {

@@ -1,14 +1,30 @@
+import type { PaginatedResult, Show } from "~/libs/backend-client/types";
+import { track } from "~/libs/analytics";
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
 import { rememberSuccessfulSearch } from "~/pages/shows-search/tasks/remember-successful-search";
 import { searchShows } from "~/pages/shows-search/tasks/search-shows";
 import type { ShowsActionResult } from "~/pages/shows-search/tasks/types";
+import { normalizeQuery } from "~/pages/shows-search/utils/normalizeQuery";
+import { beginSearchRequest } from "~/pages/shows-search/utils/search-request";
 
-import { beginSearchRequest } from "../search-request";
-import { normalizeQuery } from "../utils/normalizeQuery";
 import { fetchGenres } from "./fetch-genres";
 import { replaceGenres } from "./replace-genres";
 import { restoreSuccessfulSearch } from "./restore-successful-search";
+
+function trackSearchExecuted(
+	query: string,
+	result: PaginatedResult<Show> | null,
+): void {
+	if (query.length === 0) {
+		return;
+	}
+	track("searchExecuted", {
+		query,
+		page: result?.page ?? 1,
+		totalItems: result?.totalItems ?? null,
+	});
+}
 
 /**
  * Смена поискового запроса.
@@ -29,6 +45,7 @@ export const changeSearchQuery = async (
 	if (query.length > 0 && restoreSuccessfulSearch(query)) {
 		// Жанры к этому моменту принадлежат восстановленному поиску
 		genreStorage.ready = genreStorage.genres.size > 0;
+		trackSearchExecuted(query, searchStorage.result);
 		return { ok: true };
 	}
 
@@ -56,6 +73,7 @@ export const changeSearchQuery = async (
 	if (pageResult.items.length === 0) {
 		genreStorage.ready = false;
 		applyPage();
+		trackSearchExecuted(query, pageResult);
 		return { ok: true, empty: true };
 	}
 
@@ -66,6 +84,7 @@ export const changeSearchQuery = async (
 	if (!genres.ok) {
 		genreStorage.ready = false;
 		applyPage();
+		trackSearchExecuted(query, pageResult);
 		return { ok: false, stage: "genres", error: genres.error };
 	}
 
@@ -76,5 +95,6 @@ export const changeSearchQuery = async (
 		queryKey: normalizeQuery(query),
 		result: pageResult,
 	});
+	trackSearchExecuted(query, pageResult);
 	return { ok: true };
 };

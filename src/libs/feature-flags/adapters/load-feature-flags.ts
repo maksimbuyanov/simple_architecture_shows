@@ -1,5 +1,5 @@
-import type { User } from "~/backend/contract/entities";
 import { backendClient } from "~/libs/backend-client";
+import type { User } from "~/libs/backend-client/types";
 
 import { featureFlagStorage } from "./feature-flag-storage";
 

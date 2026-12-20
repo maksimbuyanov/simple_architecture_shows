@@ -1,7 +1,7 @@
 import type {
 	FeatureFlagGroup,
 	FeatureFlagSetting,
-} from "~/backend/contract/entities";
+} from "~/libs/backend-client/types";
 
 /**
  * Изменить значение флага в черновике настроек.

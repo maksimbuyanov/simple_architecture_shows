@@ -1,11 +1,11 @@
+import { track } from "~/libs/analytics";
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";
 import { rememberSuccessfulSearch } from "~/pages/shows-search/tasks/remember-successful-search";
 import { searchShows } from "~/pages/shows-search/tasks/search-shows";
 import type { ShowsActionResult } from "~/pages/shows-search/tasks/types";
-
-import { beginSearchRequest } from "../search-request";
-import { normalizeQuery } from "../utils/normalizeQuery";
+import { normalizeQuery } from "~/pages/shows-search/utils/normalizeQuery";
+import { beginSearchRequest } from "~/pages/shows-search/utils/search-request";
 
 /**
  * Смена страницы выдачи. Жанры не перезапрашиваются;
@@ -16,6 +16,7 @@ export const changeShowsPage = async (
 ): Promise<ShowsActionResult> => {
 	const query = searchStorage.query;
 	const selected = genreStorage.ready ? genreStorage.selected : [];
+	const previousPage = searchStorage.result?.page ?? 1;
 
 	const requestSignal = beginSearchRequest();
 	const shows = await searchShows(query, selected, page);
@@ -34,5 +35,6 @@ export const changeShowsPage = async (
 			result: shows.data,
 		});
 	}
+	track("pageChanged", { from: previousPage, to: page });
 	return { ok: true };
 };

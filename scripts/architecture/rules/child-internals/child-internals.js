@@ -11,12 +11,18 @@ import {
 } from "../../lib/common.js";
 
 /**
- * Конфиг правила child-internals. Значения по умолчанию описывают этот
- * проект; при выносе правила в пакет их можно переопределить.
+ * Конфиг правила доступа между компонентами. Значения по умолчанию
+ * описывают этот проект; при выносе правила в пакет их можно переопределить.
  */
 export const DEFAULT_CONFIG = Object.freeze({
 	/** Имя файла-входа компонента. */
 	indexFile: "index.tsx",
+	/** Имя папки с приватной логикой компонента. */
+	logicDirName: "logic",
+	/** Папки, общие для компонента и всех его потомков. */
+	sharedFolders: ["components", "utils", "tasks", "storages", "storage"],
+	/** Папка переиспользуемых компонентов на уровне компонента. */
+	componentsDirName: "components",
 	/** Префикс алиаса для абсолютных импортов. */
 	aliasPrefix: "~/",
 });
@@ -62,6 +68,13 @@ function isInside(parent, target) {
 	return target === parent || target.startsWith(`${parent}${path.sep}`);
 }
 
+function isTestPath(relative) {
+	return (
+		/(?:^|\/)__test__(?:\/|$)/.test(relative) ||
+		/\.(?:test|spec)\.[cm]?[jt]sx?$/.test(relative)
+	);
+}
+
 /** Ближайший компонент — папка с index-файлом (включая текущую папку файла). */
 function findComponentRoot(startDirectory, root, config) {
 	let directory = startDirectory;
@@ -80,10 +93,72 @@ function findComponentRoot(startDirectory, root, config) {
 	return null;
 }
 
+function findComponentOf(target, root, config) {
+	return findComponentRoot(
+		isDirectory(target) ? target : path.dirname(target),
+		root,
+		config,
+	);
+}
+
+function findParentComponent(component, root, config) {
+	return findComponentRoot(path.dirname(component), root, config);
+}
+
+function getAncestors(component, root, config) {
+	const ancestors = [];
+	let current = component;
+
+	while (current) {
+		ancestors.push(current);
+		current = findParentComponent(current, root, config);
+	}
+
+	return ancestors;
+}
+
+function isAncestorOrSelf(ancestor, component, root, config) {
+	return getAncestors(component, root, config).includes(ancestor);
+}
+
+function isReusable(component, root, config) {
+	const parent = findParentComponent(component, root, config);
+	if (!parent) {
+		return false;
+	}
+	const relative = path.relative(parent, component).split(path.sep);
+	return relative[0] === config.componentsDirName;
+}
+
+function isPublicEntry(target, component, config) {
+	return (
+		target === component ||
+		target === path.join(component, config.indexFile) ||
+		target === path.join(component, "index")
+	);
+}
+
+/** Цель лежит внутри общей папки компонента (но не внутри вложенного компонента). */
+function isInSharedFolder(component, target, config) {
+	if (!isInside(component, target)) {
+		return false;
+	}
+	const relative = path.relative(component, target).split(path.sep);
+	return relative.length > 1 && config.sharedFolders.includes(relative[0]);
+}
+
+function isInLogic(component, target, config) {
+	if (!isInside(component, target)) {
+		return false;
+	}
+	const relative = path.relative(component, target).split(path.sep);
+	return relative[0] === config.logicDirName;
+}
+
 /**
  * Самый верхний дочерний компонент на пути от текущего компонента к цели.
- * Именно его границу нельзя пересекать: если цель лежит внутри дочернего
- * компонента, разрешён только его публичный index-файл.
+ * Используется для источников вне компонентов: приложение импортирует
+ * страницу через её публичный index.
  */
 function findChildRoot(sourceRoot, target, config) {
 	const targetDirectory = isDirectory(target) ? target : path.dirname(target);
@@ -136,12 +211,114 @@ function findBoundaryRoot(sourceRoot, target, root, config) {
 	return anchorRoot ? findChildRoot(anchorRoot, target, config) : null;
 }
 
-function isPublicEntry(target, childRoot, config) {
-	return (
-		target === childRoot ||
-		target === path.join(childRoot, config.indexFile) ||
-		target === path.join(childRoot, "index")
-	);
+function internalDiagnostic(root, file, line, targetComponent, config) {
+	return {
+		file: relativePath(root, file),
+		line,
+		message: `Импорт во внутренности компонента «${relativePath(
+			root,
+			targetComponent,
+		)}» запрещён: доступен только его публичный ${config.indexFile}.`,
+	};
+}
+
+function inaccessibleDiagnostic(root, file, line, sourceRoot, targetComponent) {
+	return {
+		file: relativePath(root, file),
+		line,
+		message: `Компонент «${relativePath(
+			root,
+			targetComponent,
+		)}» недоступен из «${relativePath(
+			root,
+			sourceRoot,
+		)}»: разрешены прямые дочерние и соседние компоненты, а также общие components/utils/tasks/storages предков.`,
+	};
+}
+
+function reusableSiblingDiagnostic(
+	root,
+	file,
+	line,
+	sourceRoot,
+	targetComponent,
+) {
+	return {
+		file: relativePath(root, file),
+		line,
+		message: `Компонент «${relativePath(
+			root,
+			targetComponent,
+		)}» недоступен из переиспользуемого «${relativePath(
+			root,
+			sourceRoot,
+		)}»: переиспользуемые компоненты импортируют только другие переиспользуемые.`,
+	};
+}
+
+function checkComponentImport(root, file, line, sourceRoot, target, config) {
+	const targetComponent = findComponentOf(target, root, config);
+	if (!targetComponent || targetComponent === sourceRoot) {
+		return null;
+	}
+
+	// Приватность logic проверяет отдельное правило logic-isolation.
+	if (isInLogic(targetComponent, target, config)) {
+		return null;
+	}
+
+	const sourceParent = findParentComponent(sourceRoot, root, config);
+	const targetParent = findParentComponent(targetComponent, root, config);
+
+	if (isPublicEntry(target, targetComponent, config)) {
+		const isDirectChild = targetParent === sourceRoot;
+		const isSibling = targetParent === sourceParent;
+
+		if (isDirectChild) {
+			return null;
+		}
+
+		if (isSibling) {
+			if (
+				isReusable(sourceRoot, root, config) &&
+				!isReusable(targetComponent, root, config)
+			) {
+				return reusableSiblingDiagnostic(
+					root,
+					file,
+					line,
+					sourceRoot,
+					targetComponent,
+				);
+			}
+			return null;
+		}
+
+		if (
+			targetParent &&
+			isAncestorOrSelf(targetParent, sourceRoot, root, config) &&
+			isInSharedFolder(targetParent, targetComponent, config)
+		) {
+			return null;
+		}
+
+		return inaccessibleDiagnostic(
+			root,
+			file,
+			line,
+			sourceRoot,
+			targetComponent,
+		);
+	}
+
+	if (
+		isAncestorOrSelf(targetComponent, sourceRoot, root, config) &&
+		isInSharedFolder(targetComponent, target, config)
+	) {
+		return null;
+	}
+
+	return internalDiagnostic(root, file, line, targetComponent, config);
 }
 
 export function checkChildInternals(
@@ -156,6 +333,11 @@ export function checkChildInternals(
 			continue;
 		}
 
+		const relative = relativePath(root, file);
+		if (isTestPath(relative)) {
+			continue;
+		}
+
 		const sourceRoot = findComponentRoot(path.dirname(file), root, config);
 		const sourceFile = parseSourceFile(file);
 
@@ -165,19 +347,35 @@ export function checkChildInternals(
 			}
 
 			const target = resolveTarget(root, file, reference.specifier, config);
-			const boundaryRoot = findBoundaryRoot(sourceRoot, target, root, config);
-			if (!boundaryRoot || isPublicEntry(target, boundaryRoot, config)) {
+			const line = getLine(sourceFile, reference.node);
+
+			if (!sourceRoot) {
+				const boundaryRoot = findBoundaryRoot(null, target, root, config);
+				if (
+					!boundaryRoot ||
+					isPublicEntry(target, boundaryRoot, config) ||
+					isInLogic(boundaryRoot, target, config)
+				) {
+					continue;
+				}
+
+				diagnostics.push(
+					internalDiagnostic(root, file, line, boundaryRoot, config),
+				);
 				continue;
 			}
 
-			diagnostics.push({
-				file: relativePath(root, file),
-				line: getLine(sourceFile, reference.node),
-				message: `Импорт заходит во внутренности дочернего компонента «${relativePath(
-					root,
-					boundaryRoot,
-				)}». Разрешён только его публичный ${config.indexFile}.`,
-			});
+			const diagnostic = checkComponentImport(
+				root,
+				file,
+				line,
+				sourceRoot,
+				target,
+				config,
+			);
+			if (diagnostic) {
+				diagnostics.push(diagnostic);
+			}
 		}
 	}
 

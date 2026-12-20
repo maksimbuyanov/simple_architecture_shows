@@ -1,6 +1,5 @@
 import { searchStorage } from "~/pages/shows-search/storages/shows";
-
-import { normalizeQuery } from "../utils/normalizeQuery";
+import { normalizeQuery } from "~/pages/shows-search/utils/normalizeQuery";
 
 /**
  * Вернуть экран к последнему поиску с непустой выдачей без запросов.

@@ -10,7 +10,9 @@ const STORE_CACHE = "cache";
 const STORE_FAVORITES = "favorites";
 const STORE_FLAGS = "flags";
 const STORE_SESSIONS = "sessions";
+const STORE_EVENTS = "events";
 const INDEX_EMAIL = "email";
+const INDEX_EVENTS_GROUP_KEY = "groupKey";
 
 function makeShow(id: number): Show {
 	return {
@@ -275,17 +277,78 @@ describe("database — миграция схемы", () => {
 		expect(await readIdsByEmail(db, "a@example.com")).toEqual([42]);
 	});
 
-	it("свежая БД: создаёт cache, favorites с индексом email, flags и sessions", async () => {
+	it("свежая БД: создаёт cache, favorites с индексом email, flags, sessions и events", async () => {
 		const db = await openMigrated();
 
 		expect(db.objectStoreNames.contains(STORE_CACHE)).toBe(true);
 		expect(db.objectStoreNames.contains(STORE_FAVORITES)).toBe(true);
 		expect(db.objectStoreNames.contains(STORE_FLAGS)).toBe(true);
 		expect(db.objectStoreNames.contains(STORE_SESSIONS)).toBe(true);
+		expect(db.objectStoreNames.contains(STORE_EVENTS)).toBe(true);
 		const store = db
 			.transaction(STORE_FAVORITES, "readonly")
 			.objectStore(STORE_FAVORITES);
 		expect(store.keyPath).toEqual(["email", "id"]);
 		expect(() => store.index(INDEX_EMAIL)).not.toThrow();
+		const events = db
+			.transaction(STORE_EVENTS, "readonly")
+			.objectStore(STORE_EVENTS);
+		expect(events.keyPath).toBe("id");
+		expect(() => events.index(INDEX_EVENTS_GROUP_KEY)).not.toThrow();
+	});
+
+	it("v6 → актуальная: добавляет events и сохраняет sessions", async () => {
+		const v6 = await openRaw(6, (db) => {
+			db.createObjectStore(STORE_CACHE, { keyPath: "key" });
+			const favorites = db.createObjectStore(STORE_FAVORITES, {
+				keyPath: ["email", "id"],
+			});
+			favorites.createIndex(INDEX_EMAIL, "email");
+			db.createObjectStore(STORE_FLAGS, { keyPath: "name" });
+			db.createObjectStore(STORE_SESSIONS, { keyPath: "key" });
+		});
+		v6.close();
+
+		const db = await openMigrated();
+
+		expect(db.objectStoreNames.contains(STORE_EVENTS)).toBe(true);
+		expect(db.objectStoreNames.contains(STORE_SESSIONS)).toBe(true);
+	});
+
+	it("v7 → актуальная: переименовывает anonymousId в browserId у событий", async () => {
+		const v7 = await openRaw(7, (db) => {
+			db.createObjectStore(STORE_CACHE, { keyPath: "key" });
+			const favorites = db.createObjectStore(STORE_FAVORITES, {
+				keyPath: ["email", "id"],
+			});
+			favorites.createIndex(INDEX_EMAIL, "email");
+			db.createObjectStore(STORE_FLAGS, { keyPath: "name" });
+			db.createObjectStore(STORE_SESSIONS, { keyPath: "key" });
+			const events = db.createObjectStore(STORE_EVENTS, {
+				keyPath: "id",
+			});
+			events.createIndex(INDEX_EVENTS_GROUP_KEY, "groupKey");
+		});
+		await putToStore(v7, STORE_EVENTS, {
+			id: "e1",
+			userId: null,
+			anonymousId: "browser-old",
+			tabId: "tab-1",
+			tabVersion: 1,
+			occurredAt: 1000,
+			action: "pageView",
+			groupKey: "anonymous:browser-old",
+		});
+		v7.close();
+
+		const db = await openMigrated();
+		const record = await readFromStore<Record<string, unknown>>(
+			db,
+			STORE_EVENTS,
+			"e1",
+		);
+
+		expect(record?.browserId).toBe("browser-old");
+		expect(record && "anonymousId" in record).toBe(false);
 	});
 });

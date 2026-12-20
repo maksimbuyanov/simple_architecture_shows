@@ -1,4 +1,4 @@
-import type { PaginatedResult, Show } from "~/backend/contract/entities";
+import type { PaginatedResult, Show } from "~/libs/backend-client/types";
 
 export interface ShowsSearchResultProps {
 	pageResult: PaginatedResult<Show> | null;

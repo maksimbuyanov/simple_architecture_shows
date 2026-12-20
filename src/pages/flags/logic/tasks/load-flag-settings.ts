@@ -1,5 +1,8 @@
-import type { FeatureFlagSetting } from "~/backend/contract/entities";
-import { type BackendResult, backendClient } from "~/libs/backend-client";
+import { backendClient } from "~/libs/backend-client";
+import type {
+	FeatureFlagSetting,
+	BackendResult,
+} from "~/libs/backend-client/types";
 
 /** Настройки флагов для админки: опции и значения по аудиториям */
 export const loadFlagSettings = (): Promise<

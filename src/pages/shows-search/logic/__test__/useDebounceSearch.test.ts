@@ -2,8 +2,12 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { track } from "~/libs/analytics";
+
 import { EmptyResultError, emptyQueryRegistry } from "../EmptyQueryRegistry";
 import { useDebounceSearch } from "../useDebounceSearch";
+
+vi.mock("~/libs/analytics", () => ({ track: vi.fn() }));
 
 // debounce(300) + fakeWaiter(500)
 const DEBOUNCE_MS = 300;
@@ -12,6 +16,7 @@ const WAITER_MS = 500;
 describe("useDebounceSearch — работа с пустыми запросами", () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
+		vi.clearAllMocks();
 		// хук работает с общим синглтоном — чистим между тестами
 		emptyQueryRegistry.clear();
 	});
@@ -65,6 +70,23 @@ describe("useDebounceSearch — работа с пустыми запросам�
 
 		expect(query).toHaveBeenCalledTimes(1);
 		expect(result.current.requestState).toBe("success");
+	});
+
+	it("уточнение после пустой выдачи трекается как пропущенный поиск", async () => {
+		const query = vi.fn(async () => {
+			throw new EmptyResultError();
+		});
+		const { result } = renderHook(() => useDebounceSearch(query));
+
+		type(result, "4к");
+		await flush();
+		type(result, "4кк");
+		await flush();
+
+		expect(query).toHaveBeenCalledTimes(1);
+		expect(vi.mocked(track)).toHaveBeenCalledWith("searchSkipped", {
+			query: "4кк",
+		});
 	});
 
 	it("возврат удалением к пустому запросу не уходит в сеть (доп 4)", async () => {

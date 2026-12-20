@@ -2,12 +2,14 @@ import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 
+import { usePageView } from "~/logic/usePageView";
 import { userStorage } from "~/storages/user";
 
 import { login } from "./tasks/login";
 
 /** Форма входа: одно поле email, без пароля и регистрации */
 export const usePresenter = () => {
+	usePageView("/login", "Вход");
 	const user = userStorage.useUser();
 	const navigate = useNavigate();
 	const [email, setEmail] = useState("");

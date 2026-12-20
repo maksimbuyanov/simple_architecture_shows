@@ -1,7 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { PaginatedResult, Show } from "~/backend/contract/entities";
-import type { BackendResult } from "~/libs/backend-client";
+import type {
+	PaginatedResult,
+	Show,
+	BackendResult,
+} from "~/libs/backend-client/types";
 import {
 	makePage,
 	makeShow,

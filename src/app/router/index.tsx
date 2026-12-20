@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router";
 
+import { AnalyticsPage } from "~/pages/analytics";
 import { LoginPage } from "~/pages/auth";
 import { FlagsPage } from "~/pages/flags";
 import { ShowsSearchPage } from "~/pages/shows-search";
@@ -20,6 +21,10 @@ export const router = createBrowserRouter(
 		{
 			path: "/flags",
 			element: <FlagsPage />,
+		},
+		{
+			path: "/analytics",
+			element: <AnalyticsPage />,
 		},
 		{
 			path: "/",

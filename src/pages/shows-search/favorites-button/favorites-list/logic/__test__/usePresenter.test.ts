@@ -2,8 +2,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { Show } from "~/backend/contract/entities";
-import { SHOWS_CARD_STYLE_FLAG } from "~/backend/contract/feature-flags";
+import { SHOWS_CARD_STYLE_FLAG } from "~/libs/backend-client";
+import type { Show } from "~/libs/backend-client/types";
 import { featureFlagStorage } from "~/libs/feature-flags";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 

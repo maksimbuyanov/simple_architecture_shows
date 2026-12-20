@@ -1,4 +1,4 @@
-import { useShowCardVariant } from "~/pages/shows-search/logic/useShowCardVariant";
+import { useShowCardVariant } from "~/pages/shows-search/utils/useShowCardVariant";
 
 export const usePresenter = () => {
 	const variant = useShowCardVariant();
