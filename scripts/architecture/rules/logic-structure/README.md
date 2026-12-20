@@ -14,7 +14,7 @@
 
 ## Алгоритм
 
-1. Берёт файлы из `getSourceFiles(root, startPath)` (по умолчанию `src/pages`).
+1. Берёт файлы из `getSourceFiles(root, startPath)` (по умолчанию `src/routes`).
 2. Для каждого файла вычисляет путь относительно корня.
 3. Если `path.basename(file)` подходит под
 
@@ -38,16 +38,16 @@
 Допустимо:
 
 ```text
-src/pages/first/logic/presenter.ts
-src/pages/second/logic/usePresenter.ts
+src/routes/first/logic/presenter.ts
+src/routes/second/logic/usePresenter.ts
 ```
 
 Нарушения:
 
 ```text
-src/pages/first/presenter.ts
-src/pages/second/usePresenter.ts
-src/pages/third/logic/presenter.tsx
+src/routes/first/presenter.ts
+src/routes/second/usePresenter.ts
+src/routes/third/logic/presenter.tsx
 ```
 
 ## Используемые общие функции

@@ -55,9 +55,9 @@ import { core } from "~/core/registry";
 Нарушения:
 
 ```ts
-// файл src/pages/demo/logic/usePresenter.ts
-import { x } from "~/pages/demo/logic/types"; // ожидается "./types"
-import { helper } from "~/pages/demo/helper"; // ожидается "../helper"
+// файл src/routes/demo/logic/usePresenter.ts
+import { x } from "~/routes/demo/logic/types"; // ожидается "./types"
+import { helper } from "~/routes/demo/helper"; // ожидается "../helper"
 import { a } from "../../storages/shows"; // ожидается алиас "~"
 ```
 
@@ -70,7 +70,7 @@ import { a } from "../../storages/shows"; // ожидается алиас "~"
 
 ```bash
 node scripts/architecture/rules/import-paths/import-paths.js src/main.tsx
-node scripts/architecture/rules/import-paths/import-paths.js src/pages src/backend
+node scripts/architecture/rules/import-paths/import-paths.js src/routes src/backend
 node scripts/architecture/rules/import-paths/import-paths.js --path src
 ```
 

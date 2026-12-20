@@ -8,12 +8,12 @@ test("view-tasks: разрешает View импортировать презе�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/index.tsx",
+		"src/routes/search/index.tsx",
 		'import { usePresenter } from "./logic/usePresenter"; export { usePresenter };',
 	);
 	writeFixture(
 		root,
-		"src/pages/search/logic/usePresenter.ts",
+		"src/routes/search/logic/usePresenter.ts",
 		'import { searchShows } from "./tasks/search-shows"; export { searchShows };',
 	);
 
@@ -24,7 +24,7 @@ test("view-tasks: запрещает статический и динамиче�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/index.tsx",
+		"src/routes/search/index.tsx",
 		`import { searchShows } from "./logic/tasks/search-shows";
 const applyFilters = () => import("./tasks/apply-filters");`,
 	);

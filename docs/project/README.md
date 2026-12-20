@@ -14,10 +14,10 @@ Worker; UI не знает, кто реализует контракт.
 
 ## Страницы
 
-- `src/pages/shows-search` — каталог, поиск, жанры, пагинация, избранное, меню пользователя (`user-menu`) и загрузка избранного страницы.
-- `src/pages/auth` — вход по email.
-- `src/pages/flags` — страница управления фича-флагами (только администратор).
-- `src/pages/analytics` — просмотр собранной аналитики: пользователи, история действий и статистика (только администратор).
+- `src/routes/shows-search` — каталог, поиск, жанры, пагинация, избранное, меню пользователя (`user-menu`) и загрузка избранного страницы.
+- `src/routes/auth` — вход по email.
+- `src/routes/flags` — страница управления фича-флагами (только администратор).
+- `src/routes/analytics` — просмотр собранной аналитики: пользователи, история действий и статистика (только администратор).
 - `src/storages` — супер-общие стороны, например `userStorage`.
 - `src/logic` — общие кросс-фичевые хуки, например `useUnauthorizedHandler`.
 - `src/tasks` — общие переиспользуемые tasks, например `restoreSession` и `invalidateSession`.
@@ -37,7 +37,7 @@ Worker; UI не знает, кто реализует контракт.
 - При старте приложения `restoreSession` вызывает `auth.restore(sessionId)`. Если backend отвечает `UNAUTHORIZED` (сессии нет, она истекла или id чужой), клиент забывает сессию и продолжает гостем.
 - При временной ошибке (`INTERNAL`, недоступность Service Worker) `restoreSession` сохраняет id сессии и остаётся гостем — сессию можно восстановить следующей перезагрузкой.
 - Сессия хранится в IndexedDB backend и имеет TTL (7 дней); она переживает перезапуск Service Worker и перезагрузку страницы (подробнее в [backend.md](./backend.md)). Автовход по email больше не используется.
-- `login` живёт в `src/pages/auth/logic/tasks`, `restoreSession`/`invalidateSession` — в `src/tasks`, `logout` — в `src/pages/shows-search/user-menu/logic/tasks`; компоненты вызывают их через презентеры.
+- `login` живёт в `src/routes/auth/logic/tasks`, `restoreSession`/`invalidateSession` — в `src/tasks`, `logout` — в `src/routes/shows-search/user-menu/logic/tasks`; компоненты вызывают их через презентеры.
 - После входа email показывается в шапке. `logout` — фасад из `endSession` (закрыть сессию на backend) и `cleanStorages` (id сессии, `userStorage`, кеш избранного); по продуктовому решению презентер после выхода остаётся на текущей странице.
 - Форма входа использует нативные подсказки браузера (`name="email"` + `autocomplete="email"`); собственная история входов не хранится.
 - Гость может искать и смотреть каталог. Звёздочки задизейблены с подсказкой «Войдите», кнопка избранного ведёт на `/login`.

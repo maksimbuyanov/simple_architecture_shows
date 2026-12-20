@@ -19,7 +19,7 @@ const SOURCE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx"]);
  */
 export const DEFAULT_CONFIG = Object.freeze({
 	/** Корень страниц относительно корня проекта (без завершающего слэша). */
-	pagesRoot: "src/pages",
+	routesRoot: "src/routes",
 	/** Имя файла-входа компонента. */
 	indexFile: "index.tsx",
 	/** Префикс алиаса для абсолютных импортов. */
@@ -28,7 +28,7 @@ export const DEFAULT_CONFIG = Object.freeze({
 	privateTasksDir: "logic/tasks",
 	/**
 	 * Разрешённые общие слои вне страниц (крос-фичевый код). Правило считает
-	 * «не страницей» всё, что лежит вне pagesRoot; этот список фиксирует
+	 * «не страницей» всё, что лежит вне routesRoot; этот список фиксирует
 	 * принятые в проекте общие слои для документации и будущих проверок.
 	 */
 	sharedLayers: [
@@ -40,8 +40,8 @@ export const DEFAULT_CONFIG = Object.freeze({
 	],
 });
 
-function pagesPrefix(config) {
-	return `${config.pagesRoot}/`;
+function routesPrefix(config) {
+	return `${config.routesRoot}/`;
 }
 
 function privateTasksPattern(config) {
@@ -50,7 +50,7 @@ function privateTasksPattern(config) {
 
 /** Страница = первый сегмент пути после корня страниц */
 export function getPageName(root, target, config = DEFAULT_CONFIG) {
-	const prefix = pagesPrefix(config);
+	const prefix = routesPrefix(config);
 	const relative = toPosix(path.relative(root, target));
 	if (!relative.startsWith(prefix)) {
 		return null;
@@ -139,7 +139,7 @@ function checkComponentBoundary(
 		return;
 	}
 
-	const pageRoot = path.join(root, config.pagesRoot, sourcePage);
+	const pageRoot = path.join(root, config.routesRoot, sourcePage);
 	const sourceRoot = getComponentRoot(pageRoot, file, config);
 	const targetRoot = getComponentRoot(pageRoot, target, config);
 	if (!targetRoot) {

@@ -152,8 +152,8 @@ location/
 
 ## Страницы и компоненты
 
-- Страница — папка `src/pages/<name>`; её `index.tsx` — корневой компонент.
-- Файлы страницы не импортируют файлы другой страницы: ни через `~/pages/<other>`, ни относительным путём.
+- Страница — папка `src/routes/<name>`; её `index.tsx` — корневой компонент.
+- Файлы страницы не импортируют файлы другой страницы: ни через `~/routes/<other>`, ни относительным путём.
 - Компонент — папка с `index.tsx`. Компонент импортирует прямые дочерние и соседние компоненты только через их публичный `index.tsx`; внутренности чужого компонента (`logic/`, `tasks/`, `storages/`, `utils/`, `components/`, `types.ts`) запрещены.
 - `components/`, `utils/`, `storages/`, `tasks/` на уровне компонента доступны самому компоненту и всем его потомкам.
 - `logic/` любого компонента, включая страницу, — приватное пространство: импортирует его только `index.tsx` своего уровня и только относительным путём; импорты внутри того же `logic/` не ограничиваются. `src/logic/` без `index.tsx` — общий кросс-фичевый слой.
@@ -166,7 +166,7 @@ location/
 - Супер-общие хранилища (например, `user`) живут в `src/storages/` и доступны всем, не создавая импортов между страницами.
 - Общее для нескольких страниц — в `utils/` или `storages/`; композиция страниц — в `app/`.
 - Общие кросс-фичевые хуки — в `src/logic/`, общие tasks — в `src/tasks/`; они не принадлежат страницам и импортируются через `~/logic/...` и `~/tasks/...`.
-- Проверки: `npm run lint:arch:page-isolation`, `npm run lint:arch:child-internals`, `npm run lint:arch:logic-isolation`. Правило `child-internals` проверяет доступ между компонентами и понимает общие папки; запускается отдельно: `node scripts/architecture/rules/child-internals/child-internals.js src/pages`.
+- Проверки: `npm run lint:arch:page-isolation`, `npm run lint:arch:child-internals`, `npm run lint:arch:logic-isolation`. Правило `child-internals` проверяет доступ между компонентами и понимает общие папки; запускается отдельно: `node scripts/architecture/rules/child-internals/child-internals.js src/routes`.
 
 ## UI-компонент
 
@@ -375,7 +375,7 @@ parent/
 
 - Общий хелпер или хук-презентер, нужный нескольким компонентам страницы или их
   потомкам, поднимается в `utils/` на уровне ближайшего общего предка (для
-  компонентов страницы — `src/pages/<page>/utils`). Такой `utils/` доступен
+  компонентов страницы — `src/routes/<page>/utils`). Такой `utils/` доступен
   компоненту и всем его потомкам. Пример — `useShowCardPresentation`.
 - Утилита, общая для нескольких страниц, поднимается в `src/utils` — общий
   инфраструктурный код вне страниц. Не создавайте из неё отдельный слой.
@@ -431,13 +431,13 @@ parent/
   ```
 - Если файл находится выше соседней папки (путь с двумя и более `../`), импорт оформляется через алиас `~`:
   ```ts
-  import { itemsStorage } from "~/pages/search/storages/items";
-  import type { Item } from "~/pages/search/types";
+  import { itemsStorage } from "~/routes/search/storages/items";
+  import type { Item } from "~/routes/search/types";
   ```
 - Проверка лежит в `scripts/architecture/rules/import-paths/import-paths.js`. Скрипт принимает конкретные файлы, список файлов или папку и рекурсивно проверяет всё внутри; в этом репозитории проверка подключена как `npm run lint:arch:import-paths`:
   ```bash
   node scripts/architecture/rules/import-paths/import-paths.js src/main.tsx
-  node scripts/architecture/rules/import-paths/import-paths.js src/pages src/backend
+  node scripts/architecture/rules/import-paths/import-paths.js src/routes src/backend
   node scripts/architecture/rules/import-paths/import-paths.js --path src
   ```
 
@@ -455,7 +455,7 @@ parent/
 import { useEffect } from "react";
 import { Button } from "some-ui-kit";
 
-import { itemsStorage } from "~/pages/search/storages/items";
+import { itemsStorage } from "~/routes/search/storages/items";
 
 import { localHelper } from "./local-helper";
 ```
@@ -469,7 +469,7 @@ import { localHelper } from "./local-helper";
 Правила и скрипты не должны содержать доменных знаний. Сейчас в скриптах зашиты
 предположения, которые при выносе в пакет нужно сделать конфигом:
 
-- корень проверки (`src/pages` для правил компонентов и `src` для импортов);
+- корень проверки (`src/routes` для правил компонентов и `src` для импортов);
 - алиас (`~` → `src`) и состав групп импортов;
 - имена файлов компонента (`index.tsx`) и папок (`logic/`, `tasks/`);
 - корень и имена папок слоя `libs` (`src/libs`, `core/`, `adapters/`);

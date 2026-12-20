@@ -29,7 +29,7 @@ export { helper } from "~/shared/utils/helper";
 
 ## Алгоритм
 
-1. Берёт файлы из `getSourceFiles(root, startPath)` (по умолчанию `src/pages`).
+1. Берёт файлы из `getSourceFiles(root, startPath)` (по умолчанию `src/routes`).
 2. Пропускает файлы с расширением `.css`.
 3. Парсит файл и получает ссылки на модули через `getModuleReferences`.
 4. Для каждой ссылки:

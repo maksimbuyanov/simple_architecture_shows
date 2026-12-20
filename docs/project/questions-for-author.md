@@ -4,15 +4,15 @@
 
 Ситуация:
 
-- стор избранного — `src/pages/shows-search/storages/favorites.ts`;
-- logout-таска — `src/pages/shows-search/user-menu/logic/tasks/logout.ts`;
-- очистка сторов — `src/pages/shows-search/user-menu/logic/tasks/clean-storages.ts` (чистит `userStorage` и `favorites`);
-- закрытие сессии на backend — `src/pages/shows-search/user-menu/logic/tasks/end-session.ts`;
+- стор избранного — `src/routes/shows-search/storages/favorites.ts`;
+- logout-таска — `src/routes/shows-search/user-menu/logic/tasks/logout.ts`;
+- очистка сторов — `src/routes/shows-search/user-menu/logic/tasks/clean-storages.ts` (чистит `userStorage` и `favorites`);
+- закрытие сессии на backend — `src/routes/shows-search/user-menu/logic/tasks/end-session.ts`;
 - обработчик 401 — `src/logic/useUnauthorizedHandler.ts`;
 - инвалидация только сессии — `src/tasks/invalidate-session.ts`;
 - восстановление сессии на старте приложения — `src/tasks/restore-session.ts`;
 - общий пользователь — `src/storages/user.ts`;
-- загрузка избранного страницы — `src/pages/shows-search/utils/useFavoritesData.ts`;
+- загрузка избранного страницы — `src/routes/shows-search/utils/useFavoritesData.ts`;
 - запуск сессии/401 на старте — `src/app/logic/usePresenter.ts`.
 
 Сейчас `loadFavoriteIds` вызывается только на странице `shows-search`, `restoreSession` и `onUnauthorized` — на старте приложения. `logout` лежит в `shows-search/user-menu`, `onUnauthorized` — в `src/logic`.

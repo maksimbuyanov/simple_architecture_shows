@@ -8,7 +8,7 @@ test("presenter-handlers: разрешает onSomeAction, handleSomeAction и �
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/logic/usePresenter.ts",
+		"src/routes/search/logic/usePresenter.ts",
 		`export function usePresenter() {
 	const onSelect = () => {};
 	return {
@@ -28,7 +28,7 @@ test("presenter-handlers: запрещает функции с неподход�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/logic/presenter.ts",
+		"src/routes/search/logic/presenter.ts",
 		`export function presenter() {
 	const reset = () => {};
 	return {

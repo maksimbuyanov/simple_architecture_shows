@@ -130,12 +130,12 @@
 Допустимо:
 
 ```ts
-// src/pages/search/logic/utils/normalizeQuery.ts
+// src/routes/search/logic/utils/normalizeQuery.ts
 export const normalizeQuery = (query: string) => query.trim().toLowerCase();
 ```
 
 ```ts
-// src/pages/search/logic/utils/formatQuery.ts
+// src/routes/search/logic/utils/formatQuery.ts
 import type { Query } from "../types";
 import { FLAG_GROUPS } from "../types";
 import { showError } from "~/libs/notifications";
@@ -147,7 +147,7 @@ export const formatQuery = (query: Query) => String(query);
 Допустимо (зависимость передана аргументом):
 
 ```ts
-// src/pages/search/logic/utils/shouldSkipRequest.ts
+// src/routes/search/logic/utils/shouldSkipRequest.ts
 import type { EmptyQueryRegistry } from "../EmptyQueryRegistry";
 
 export const shouldSkipRequest = (
@@ -159,8 +159,8 @@ export const shouldSkipRequest = (
 Допустимо (общий хук на уровне компонента):
 
 ```ts
-// src/pages/search/index.tsx
-// src/pages/search/utils/useSearchCard.ts
+// src/routes/search/index.tsx
+// src/routes/search/utils/useSearchCard.ts
 import { useState } from "react";
 
 import { toggleFavorite } from "../tasks/toggle-favorite";
@@ -180,13 +180,13 @@ export const useSearchCard = () => {
 
 ```ts
 // имя файла не совпадает с единственной функцией
-// src/pages/search/logic/utils/helpers.ts
+// src/routes/search/logic/utils/helpers.ts
 export const normalizeQuery = (query: string) => query.trim();
 ```
 
 ```ts
 // общая свалка
-// src/pages/search/components/utils.ts
+// src/routes/search/components/utils.ts
 ```
 
 ```ts

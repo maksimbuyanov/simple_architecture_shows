@@ -8,7 +8,7 @@
 
 ## Алгоритм верхнего уровня
 
-1. Берёт файлы из `getSourceFiles(root, startPath)` (по умолчанию `src/pages`).
+1. Берёт файлы из `getSourceFiles(root, startPath)` (по умолчанию `src/routes`).
 2. Оставляет только `index.tsx` и исключает legacy `src/core/**`
    (`isCoreFile`).
 3. Для каждого файла парсит AST, получает top-level объявления компонентов

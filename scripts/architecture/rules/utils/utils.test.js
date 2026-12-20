@@ -8,7 +8,7 @@ test("utils: разрешает функцию в logic/utils с тем же и�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/logic/utils/normalizeQuery.ts",
+		"src/routes/search/logic/utils/normalizeQuery.ts",
 		`export const normalizeQuery = (query: string) => query.trim().toLowerCase();`,
 	);
 
@@ -19,7 +19,7 @@ test("utils: запрещает файл utils.ts", (t) => {
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/logic/utils.ts",
+		"src/routes/search/logic/utils.ts",
 		`export const normalizeQuery = (query: string) => query.trim();`,
 	);
 
@@ -31,10 +31,10 @@ test("utils: запрещает файл utils.ts", (t) => {
 
 test("utils: разрешает utils на уровне компонента (страницы)", (t) => {
 	const root = createProject(t);
-	writeFixture(root, "src/pages/search/index.tsx");
+	writeFixture(root, "src/routes/search/index.tsx");
 	writeFixture(
 		root,
-		"src/pages/search/utils/normalizeQuery.ts",
+		"src/routes/search/utils/normalizeQuery.ts",
 		`export const normalizeQuery = (query: string) => query.trim();`,
 	);
 
@@ -43,10 +43,10 @@ test("utils: разрешает utils на уровне компонента (с
 
 test("utils: общие utils компонента могут зависеть от tasks, storages и react", (t) => {
 	const root = createProject(t);
-	writeFixture(root, "src/pages/search/index.tsx");
+	writeFixture(root, "src/routes/search/index.tsx");
 	writeFixture(
 		root,
-		"src/pages/search/utils/useSearchCard.ts",
+		"src/routes/search/utils/useSearchCard.ts",
 		`import { useState } from "react";
 import { toggleFavorite } from "../tasks/toggle-favorite";
 import { searchStorage } from "../storages/search";
@@ -62,10 +62,10 @@ export const useSearchCard = () => {
 
 test("utils: приватные logic/utils по-прежнему не импортируют tasks и storages", (t) => {
 	const root = createProject(t);
-	writeFixture(root, "src/pages/search/index.tsx");
+	writeFixture(root, "src/routes/search/index.tsx");
 	writeFixture(
 		root,
-		"src/pages/search/logic/utils/readQuery.ts",
+		"src/routes/search/logic/utils/readQuery.ts",
 		`import { searchShows } from "../tasks/search-shows";
 import { searchStorage } from "../storages/shows";
 
@@ -81,7 +81,7 @@ test("utils: разрешает utils внутри logic вложенного к
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/search-bar/logic/utils/formatRating.ts",
+		"src/routes/search/search-bar/logic/utils/formatRating.ts",
 		`export const formatRating = (rating: number) => String(rating);`,
 	);
 
@@ -92,7 +92,7 @@ test("utils: требует имя файла по единственной фу
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/logic/utils/helpers.ts",
+		"src/routes/search/logic/utils/helpers.ts",
 		`export const normalizeQuery = (query: string) => query.trim();`,
 	);
 
@@ -106,7 +106,7 @@ test("utils: разрешает группировку функций одног
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/logic/utils/currentTab.ts",
+		"src/routes/search/logic/utils/currentTab.ts",
 		`export const getCurrentTab = () => "all";
 export const setCurrentTab = (tab: string) => tab;`,
 	);
@@ -118,7 +118,7 @@ test("utils: запрещает называть файл с группой фу
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/logic/utils/getCurrentTab.ts",
+		"src/routes/search/logic/utils/getCurrentTab.ts",
 		`export const getCurrentTab = () => "all";
 export const setCurrentTab = (tab: string) => tab;`,
 	);
@@ -133,13 +133,13 @@ test("utils: не проверяет тесты и index-файлы", (t) => {
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/logic/utils/__test__/normalizeQuery.test.ts",
+		"src/routes/search/logic/utils/__test__/normalizeQuery.test.ts",
 		`import { normalizeQuery } from "../normalizeQuery";
 it("works", () => expect(normalizeQuery(" a ")).toBe("a"));`,
 	);
 	writeFixture(
 		root,
-		"src/pages/search/logic/utils/index.ts",
+		"src/routes/search/logic/utils/index.ts",
 		`export { normalizeQuery } from "./normalizeQuery";`,
 	);
 
@@ -189,7 +189,7 @@ test("utils: запрещает импортировать tasks и storages з�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/logic/utils/readQuery.ts",
+		"src/routes/search/logic/utils/readQuery.ts",
 		`import { searchShows } from "../tasks/search-shows";
 import { searchStorage } from "../storages/shows";
 export const readQuery = () => [searchShows, searchStorage];`,
@@ -206,7 +206,7 @@ test("utils: разрешает type-only импорты из tasks и storages"
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/logic/utils/readQuery.ts",
+		"src/routes/search/logic/utils/readQuery.ts",
 		`import type { SearchResult } from "../tasks/search-shows";
 import type { SearchState } from "../storages/shows";
 export const readQuery = (value: SearchResult, state: SearchState) => [value, state];`,
@@ -217,12 +217,12 @@ export const readQuery = (value: SearchResult, state: SearchState) => [value, st
 
 test("utils: разрешает другие утилиты, константы и libs", (t) => {
 	const root = createProject(t);
-	writeFixture(root, "src/pages/search/logic/utils/helper.ts");
-	writeFixture(root, "src/pages/search/logic/types.ts");
+	writeFixture(root, "src/routes/search/logic/utils/helper.ts");
+	writeFixture(root, "src/routes/search/logic/types.ts");
 	writeFixture(root, "src/libs/notifications/index.ts");
 	writeFixture(
 		root,
-		"src/pages/search/logic/utils/readQuery.ts",
+		"src/routes/search/logic/utils/readQuery.ts",
 		`import { helper } from "./helper";
 import { FLAG_GROUPS } from "../types";
 import { showError } from "~/libs/notifications";
@@ -236,7 +236,7 @@ test("utils: запрещает импортировать сторонний п
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/search/logic/utils/readQuery.ts",
+		"src/routes/search/logic/utils/readQuery.ts",
 		`import debounce from "debounce";
 export const readQuery = () => debounce;`,
 	);

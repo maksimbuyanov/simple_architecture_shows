@@ -7,7 +7,7 @@ UI-компонент должен жить в отдельной папке в 
 
 ## Алгоритм
 
-1. Берёт файлы из `getSourceFiles(root, startPath)` (по умолчанию `src/pages`).
+1. Берёт файлы из `getSourceFiles(root, startPath)` (по умолчанию `src/routes`).
 2. Оставляет только файлы с расширением `.tsx`.
 3. Исключает файлы, которые `isCoreFile(root, file)` считает legacy `src/core`:
    путь относительно `src` равен `core` или начинается с `core/`.
@@ -34,7 +34,7 @@ UI-компонент должен жить в отдельной папке в 
 Допустимо:
 
 ```tsx
-// src/pages/my-component/index.tsx
+// src/routes/my-component/index.tsx
 export function MyComponent() {
 	return <div />;
 }
@@ -43,13 +43,13 @@ export function MyComponent() {
 Нарушение по имени файла:
 
 ```tsx
-// src/pages/my-component/MyComponent.tsx
+// src/routes/my-component/MyComponent.tsx
 ```
 
 Нарушение по нескольким компонентам:
 
 ```tsx
-// src/pages/parent/index.tsx
+// src/routes/parent/index.tsx
 export function Parent() {
 	return <Child />;
 }

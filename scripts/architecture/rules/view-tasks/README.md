@@ -12,15 +12,15 @@ View (`index.tsx`) не должен импортировать tasks. Tasks в�
 - `./tasks/foo`
 - `./logic/tasks/foo`
 - `../tasks/foo`
-- `~/pages/x/tasks/foo`
-- `~/pages/x/logic/tasks/foo`
+- `~/routes/x/tasks/foo`
+- `~/routes/x/logic/tasks/foo`
 
 Проверка не разрешает модуль и не требует существования файла: важно само имя
 импортируемого пути.
 
 ## Алгоритм
 
-1. Берёт файлы из `getSourceFiles(root, startPath)` (по умолчанию `src/pages`).
+1. Берёт файлы из `getSourceFiles(root, startPath)` (по умолчанию `src/routes`).
 2. Оставляет только файлы с именем `index.tsx` (View).
 3. Парсит файл и получает все ссылки на модули (`getModuleReferences`).
 4. Для каждой ссылки проверяет specifier регулярным выражением:

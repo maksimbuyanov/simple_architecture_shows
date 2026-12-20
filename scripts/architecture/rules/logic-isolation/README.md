@@ -7,7 +7,7 @@
 относительным путём. Импорты внутри того же `logic/` не ограничиваются новыми
 правилами.
 
-Это касается и страницы: `src/pages/<page>/logic/` принадлежит странице и
+Это касается и страницы: `src/routes/<page>/logic/` принадлежит странице и
 доступен только её `index.tsx`. Общие для компонентов страницы хелперы живут не
 в `logic/`, а в `utils/`, `storages/`, `tasks/` или `components/` на уровне
 страницы — эти папки доступны компоненту и всем его потомкам. Общий
@@ -37,12 +37,12 @@
 2. Импорт собственного `logic/` из `Component/index.tsx` **относительным путём**:
 
 ```ts
-// src/pages/demo/index.tsx
+// src/routes/demo/index.tsx
 import { usePresenter } from "./logic/usePresenter";
 ```
 
 ```ts
-// src/pages/demo/child/index.tsx
+// src/routes/demo/child/index.tsx
 import { helper } from "./logic/helper";
 ```
 
@@ -51,32 +51,32 @@ import { helper } from "./logic/helper";
 1. Импорт logic компонента из других слоёв этого компонента:
 
 ```ts
-// src/pages/demo/child/tasks/save.ts
+// src/routes/demo/child/tasks/save.ts
 import { helper } from "../logic/helper";
 
-// src/pages/demo/child/components/grandchild/index.tsx
+// src/routes/demo/child/components/grandchild/index.tsx
 import { helper } from "../../logic/helper";
 ```
 
 2. Импорт logic одного компонента из logic другого компонента:
 
 ```ts
-// src/pages/demo/components/first/logic/helper.ts
-import { helper } from "~/pages/demo/components/second/logic/helper";
+// src/routes/demo/components/first/logic/helper.ts
+import { helper } from "~/routes/demo/components/second/logic/helper";
 ```
 
 3. Импорт logic компонента из его `index.tsx` через алиас (нужен относительный
    путь):
 
 ```ts
-// src/pages/demo/child/index.tsx
-import { helper } from "~/pages/demo/child/logic/helper";
+// src/routes/demo/child/index.tsx
+import { helper } from "~/routes/demo/child/logic/helper";
 ```
 
 4. Импорт logic страницы из её компонента:
 
 ```ts
-// src/pages/demo/child/index.tsx
+// src/routes/demo/child/index.tsx
 import { usePresenter } from "../../logic/usePresenter";
 ```
 
@@ -84,7 +84,7 @@ import { usePresenter } from "../../logic/usePresenter";
 
 ```ts
 // src/app/App.tsx
-import { helper } from "~/pages/demo/child/logic/helper";
+import { helper } from "~/routes/demo/child/logic/helper";
 ```
 
 ## Алгоритм
@@ -139,7 +139,7 @@ import { helper } from "~/pages/demo/child/logic/helper";
 
 ```bash
 node scripts/architecture/rules/logic-isolation/logic-isolation.js
-node scripts/architecture/rules/logic-isolation/logic-isolation.js src/pages
+node scripts/architecture/rules/logic-isolation/logic-isolation.js src/routes
 ```
 
 В общем прогоне: `npm run lint:arch:logic-isolation`.

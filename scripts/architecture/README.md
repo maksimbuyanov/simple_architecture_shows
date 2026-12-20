@@ -22,7 +22,7 @@ scripts/architecture/
 
 ```bash
 node scripts/architecture/rules/<name>/<name>.js
-node scripts/architecture/rules/<name>/<name>.js --path src/pages
+node scripts/architecture/rules/<name>/<name>.js --path src/routes
 npm run lint:arch:<script-name>   # если есть отдельный npm-скрипт
 ```
 
@@ -40,7 +40,7 @@ npm test
 
 ### Файлы и пути
 
-- `DEFAULT_START_PATH = "src/pages"` — область по умолчанию для правил,
+- `DEFAULT_START_PATH = "src/routes"` — область по умолчанию для правил,
   которые её используют.
 - `walkFiles(startRoot)`:
   - если путь не существует — `[]`;

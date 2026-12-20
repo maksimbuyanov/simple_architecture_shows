@@ -8,7 +8,7 @@ test("component-structure: разрешает index.tsx, main.tsx и legacy core
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/my-component/index.tsx",
+		"src/routes/my-component/index.tsx",
 		"export function MyComponent() { return <div />; }",
 	);
 	writeFixture(root, "src/main.tsx", "export {}; ");
@@ -19,14 +19,14 @@ test("component-structure: разрешает index.tsx, main.tsx и legacy core
 
 test("component-structure: требует index.tsx для каждого TSX-файла", (t) => {
 	const root = createProject(t);
-	writeFixture(root, "src/pages/my-component/MyComponent.tsx");
-	writeFixture(root, "src/pages/my-component/usePresenter.tsx");
+	writeFixture(root, "src/routes/my-component/MyComponent.tsx");
+	writeFixture(root, "src/routes/my-component/usePresenter.tsx");
 
 	assert.deepEqual(
 		checkComponentStructure(root).map((diagnostic) => diagnostic.file),
 		[
-			"src/pages/my-component/MyComponent.tsx",
-			"src/pages/my-component/usePresenter.tsx",
+			"src/routes/my-component/MyComponent.tsx",
+			"src/routes/my-component/usePresenter.tsx",
 		],
 	);
 });
@@ -35,7 +35,7 @@ test("component-structure: запрещает несколько компоне�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/parent/index.tsx",
+		"src/routes/parent/index.tsx",
 		`export function Parent() { return <Child />; }\nfunction Child() { return <div />; }`,
 	);
 

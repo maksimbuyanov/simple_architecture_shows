@@ -8,9 +8,9 @@ test("page-isolation: разрешает импорты внутри стран�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/catalog/index.tsx",
+		"src/routes/catalog/index.tsx",
 		`import { local } from "./local";
-import { task } from "~/pages/catalog/tasks/save";
+import { task } from "~/routes/catalog/tasks/save";
 import { shared } from "~/shared/utils";
 import { core } from "~/core/registry";
 import { Entity } from "~/backend/contract/entities";
@@ -24,10 +24,10 @@ test("page-isolation: запрещает alias-импорты соседней �
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/catalog/index.tsx",
-		`import { session } from "~/pages/auth/storages/session";
-import { menu } from "~/pages/auth/user-menu";
-export { logout } from "~/pages/auth/logic/tasks/logout";`,
+		"src/routes/catalog/index.tsx",
+		`import { session } from "~/routes/auth/storages/session";
+import { menu } from "~/routes/auth/user-menu";
+export { logout } from "~/routes/auth/logic/tasks/logout";`,
 	);
 
 	const diagnostics = checkPageIsolation(root);
@@ -44,7 +44,7 @@ test("page-isolation: запрещает относительные и дина�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/catalog/logic/usePresenter.ts",
+		"src/routes/catalog/logic/usePresenter.ts",
 		`import { user } from "../../auth/storages/session";
 const menu = () => import("../../auth/user-menu");`,
 	);
@@ -57,12 +57,12 @@ const menu = () => import("../../auth/user-menu");`,
 	);
 });
 
-test("page-isolation: не считает страницей путь без имени или выше src/pages", (t) => {
+test("page-isolation: не считает страницей путь без имени или выше src/routes", (t) => {
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/pages/catalog/index.tsx",
-		`import { something } from "~/pages";
+		"src/routes/catalog/index.tsx",
+		`import { something } from "~/routes";
 import { app } from "~/app/router";`,
 	);
 
@@ -71,22 +71,22 @@ import { app } from "~/app/router";`,
 
 test("page-isolation: разрешает публичные компоненты и своего родителя/потомка", (t) => {
 	const root = createProject(t);
-	writeFixture(root, "src/pages/demo/index.tsx");
-	writeFixture(root, "src/pages/demo/components/table-component/index.tsx");
+	writeFixture(root, "src/routes/demo/index.tsx");
+	writeFixture(root, "src/routes/demo/components/table-component/index.tsx");
 	writeFixture(
 		root,
-		"src/pages/demo/components/some-component/index.tsx",
+		"src/routes/demo/components/some-component/index.tsx",
 		`import { Table } from "../table-component";
 import { Child } from "./child";
 import { usePresenter } from "./logic/usePresenter";`,
 	);
 	writeFixture(
 		root,
-		"src/pages/demo/components/some-component/logic/usePresenter.ts",
+		"src/routes/demo/components/some-component/logic/usePresenter.ts",
 	);
 	writeFixture(
 		root,
-		"src/pages/demo/components/some-component/child/index.tsx",
+		"src/routes/demo/components/some-component/child/index.tsx",
 	);
 
 	assert.deepEqual(checkPageIsolation(root), []);
@@ -94,20 +94,20 @@ import { usePresenter } from "./logic/usePresenter";`,
 
 test("page-isolation: запрещает заходить внутрь соседнего компонента", (t) => {
 	const root = createProject(t);
-	writeFixture(root, "src/pages/demo/index.tsx");
-	writeFixture(root, "src/pages/demo/components/other-component/index.tsx");
-	writeFixture(root, "src/pages/demo/components/other-component/types.ts");
+	writeFixture(root, "src/routes/demo/index.tsx");
+	writeFixture(root, "src/routes/demo/components/other-component/index.tsx");
+	writeFixture(root, "src/routes/demo/components/other-component/types.ts");
 	writeFixture(
 		root,
-		"src/pages/demo/components/other-component/colored-button/index.tsx",
+		"src/routes/demo/components/other-component/colored-button/index.tsx",
 	);
 	writeFixture(
 		root,
-		"src/pages/demo/components/other-component/logic/tasks/do.ts",
+		"src/routes/demo/components/other-component/logic/tasks/do.ts",
 	);
 	writeFixture(
 		root,
-		"src/pages/demo/components/some-component/index.tsx",
+		"src/routes/demo/components/some-component/index.tsx",
 		`import { ColoredButton } from "../other-component/colored-button";
 import { types } from "../other-component/types";
 import { doTask } from "../other-component/logic/tasks/do";`,
@@ -128,14 +128,14 @@ test("page-isolation: запрещает app импортировать прив
 	writeFixture(
 		root,
 		"src/app/logic/useAppData.ts",
-		`import { secret } from "~/pages/demo/logic/tasks/secret";`,
+		`import { secret } from "~/routes/demo/logic/tasks/secret";`,
 	);
 	writeFixture(
 		root,
-		"src/pages/demo/index.tsx",
+		"src/routes/demo/index.tsx",
 		`import { secret } from "./logic/tasks/secret";`,
 	);
-	writeFixture(root, "src/pages/demo/logic/tasks/secret.ts");
+	writeFixture(root, "src/routes/demo/logic/tasks/secret.ts");
 
 	const diagnostics = checkPageIsolation(root);
 
@@ -155,7 +155,7 @@ test("page-isolation: принимает настраиваемый корень
 
 	const diagnostics = checkPageIsolation(root, "src", {
 		...DEFAULT_CONFIG,
-		pagesRoot: "src/features",
+		routesRoot: "src/features",
 	});
 
 	assert.equal(diagnostics.length, 1);
@@ -164,12 +164,12 @@ test("page-isolation: принимает настраиваемый корень
 
 test("page-isolation: принимает настраиваемое имя index-файла", (t) => {
 	const root = createProject(t);
-	writeFixture(root, "src/pages/demo/index.js");
-	writeFixture(root, "src/pages/demo/components/other-component/index.js");
-	writeFixture(root, "src/pages/demo/components/other-component/types.js");
+	writeFixture(root, "src/routes/demo/index.js");
+	writeFixture(root, "src/routes/demo/components/other-component/index.js");
+	writeFixture(root, "src/routes/demo/components/other-component/types.js");
 	writeFixture(
 		root,
-		"src/pages/demo/components/some-component/index.js",
+		"src/routes/demo/components/some-component/index.js",
 		`import { types } from "../other-component/types.js";`,
 	);
 

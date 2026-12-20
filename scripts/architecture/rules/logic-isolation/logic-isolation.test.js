@@ -5,15 +5,15 @@ import { createProject, writeFixture } from "../../tests/fixtures.js";
 import { checkLogicIsolation } from "./logic-isolation.js";
 
 function writeDemoPage(root) {
-	writeFixture(root, "src/pages/demo/index.tsx");
-	writeFixture(root, "src/pages/demo/logic/usePresenter.ts");
+	writeFixture(root, "src/routes/demo/index.tsx");
+	writeFixture(root, "src/routes/demo/logic/usePresenter.ts");
 }
 
 function writeChild(root, name = "child") {
-	writeFixture(root, `src/pages/demo/components/${name}/index.tsx`);
+	writeFixture(root, `src/routes/demo/components/${name}/index.tsx`);
 	writeFixture(
 		root,
-		`src/pages/demo/components/${name}/logic/helper.ts`,
+		`src/routes/demo/components/${name}/logic/helper.ts`,
 		`export const helper = 1;`,
 	);
 }
@@ -24,7 +24,7 @@ test("logic-isolation: разрешает компоненту импортир�
 	writeChild(root);
 	writeFixture(
 		root,
-		"src/pages/demo/components/child/index.tsx",
+		"src/routes/demo/components/child/index.tsx",
 		`import { helper } from "./logic/helper";`,
 	);
 
@@ -36,7 +36,7 @@ test("logic-isolation: разрешает странице импортиров�
 	writeDemoPage(root);
 	writeFixture(
 		root,
-		"src/pages/demo/index.tsx",
+		"src/routes/demo/index.tsx",
 		`import { usePresenter } from "./logic/usePresenter";`,
 	);
 
@@ -49,7 +49,7 @@ test("logic-isolation: запрещает компонентам страниц�
 	writeChild(root);
 	writeFixture(
 		root,
-		"src/pages/demo/components/child/index.tsx",
+		"src/routes/demo/components/child/index.tsx",
 		`import { usePresenter } from "../../logic/usePresenter";`,
 	);
 
@@ -57,7 +57,7 @@ test("logic-isolation: запрещает компонентам страниц�
 
 	assert.deepEqual(
 		diagnostics.map((diagnostic) => diagnostic.file),
-		["src/pages/demo/components/child/index.tsx"],
+		["src/routes/demo/components/child/index.tsx"],
 	);
 	assert.match(diagnostics[0].message, /приватный logic/);
 });
@@ -68,10 +68,10 @@ test("logic-isolation: разрешает импорты внутри того �
 	writeChild(root);
 	writeFixture(
 		root,
-		"src/pages/demo/components/child/logic/helper.ts",
+		"src/routes/demo/components/child/logic/helper.ts",
 		`import { doTask } from "./tasks/do";`,
 	);
-	writeFixture(root, "src/pages/demo/components/child/logic/tasks/do.ts");
+	writeFixture(root, "src/routes/demo/components/child/logic/tasks/do.ts");
 
 	assert.deepEqual(checkLogicIsolation(root), []);
 });
@@ -82,8 +82,8 @@ test("logic-isolation: запрещает alias-импорт logic из index к
 	writeChild(root);
 	writeFixture(
 		root,
-		"src/pages/demo/components/child/index.tsx",
-		`import { helper } from "~/pages/demo/components/child/logic/helper";`,
+		"src/routes/demo/components/child/index.tsx",
+		`import { helper } from "~/routes/demo/components/child/logic/helper";`,
 	);
 
 	const diagnostics = checkLogicIsolation(root);
@@ -98,12 +98,12 @@ test("logic-isolation: запрещает другим слоям компоне
 	writeChild(root);
 	writeFixture(
 		root,
-		"src/pages/demo/components/child/tasks/save.ts",
+		"src/routes/demo/components/child/tasks/save.ts",
 		`import { helper } from "../logic/helper";`,
 	);
 	writeFixture(
 		root,
-		"src/pages/demo/components/child/components/grandchild/index.tsx",
+		"src/routes/demo/components/child/components/grandchild/index.tsx",
 		`import { helper } from "../../logic/helper";`,
 	);
 
@@ -112,8 +112,8 @@ test("logic-isolation: запрещает другим слоям компоне
 	assert.deepEqual(
 		diagnostics.map((diagnostic) => diagnostic.file),
 		[
-			"src/pages/demo/components/child/components/grandchild/index.tsx",
-			"src/pages/demo/components/child/tasks/save.ts",
+			"src/routes/demo/components/child/components/grandchild/index.tsx",
+			"src/routes/demo/components/child/tasks/save.ts",
 		],
 	);
 	assert.match(diagnostics[0].message, /приватный logic/);
@@ -126,8 +126,8 @@ test("logic-isolation: запрещает одному logic импортиро�
 	writeChild(root, "second");
 	writeFixture(
 		root,
-		"src/pages/demo/components/first/logic/helper.ts",
-		`import { helper } from "~/pages/demo/components/second/logic/helper";`,
+		"src/routes/demo/components/first/logic/helper.ts",
+		`import { helper } from "~/routes/demo/components/second/logic/helper";`,
 	);
 
 	const diagnostics = checkLogicIsolation(root);
@@ -143,7 +143,7 @@ test("logic-isolation: запрещает импорт logic компонент�
 	writeFixture(
 		root,
 		"src/app/App.tsx",
-		`import { helper } from "~/pages/demo/components/child/logic/helper";`,
+		`import { helper } from "~/routes/demo/components/child/logic/helper";`,
 	);
 
 	const diagnostics = checkLogicIsolation(root);
@@ -151,7 +151,7 @@ test("logic-isolation: запрещает импорт logic компонент�
 	assert.equal(diagnostics.length, 1);
 	assert.match(
 		diagnostics[0].message,
-		/pages[\\/]demo[\\/]components[\\/]child/,
+		/routes[\\/]demo[\\/]components[\\/]child/,
 	);
 });
 
@@ -161,7 +161,7 @@ test("logic-isolation: проверяет динамический импорт"
 	writeChild(root);
 	writeFixture(
 		root,
-		"src/pages/demo/components/child/tasks/save.ts",
+		"src/routes/demo/components/child/tasks/save.ts",
 		`const load = () => import("../logic/helper");`,
 	);
 

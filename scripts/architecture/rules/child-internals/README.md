@@ -98,7 +98,7 @@ parent/
 }
 ```
 
-`startPath` по умолчанию — `src` (а не `src/pages`).
+`startPath` по умолчанию — `src` (а не `src/routes`).
 
 ## Термины и вспомогательные функции
 
@@ -181,7 +181,7 @@ parent/
 
 ```bash
 node scripts/architecture/rules/child-internals/child-internals.js
-node scripts/architecture/rules/child-internals/child-internals.js src/pages
+node scripts/architecture/rules/child-internals/child-internals.js src/routes
 ```
 
 В общем прогоне: `npm run lint:arch:child-internals`.

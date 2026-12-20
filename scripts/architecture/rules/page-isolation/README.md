@@ -18,7 +18,7 @@
 
 ```ts
 {
-  pagesRoot: "src/pages",
+  routesRoot: "src/routes",
   indexFile: "index.tsx",
   aliasPrefix: "~/",
   privateTasksDir: "logic/tasks",
@@ -33,12 +33,12 @@
 ```
 
 `sharedLayers` сейчас носит справочный характер и в алгоритме проверки не
-участвует: всё вне `pagesRoot` считается «не страницей».
+участвует: всё вне `routesRoot` считается «не страницей».
 
 ## Термины
 
-- **Страница** — первый сегмент пути после `pagesRoot`:
-  `src/pages/<page>/...`. Для `src/pages` и `src/pages/<page>` имя даёт
+- **Страница** — первый сегмент пути после `routesRoot`:
+  `src/routes/<page>/...`. Для `src/routes` и `src/routes/<page>` имя даёт
   `getPageName`.
 - **Компонент** — папка с `indexFile`; корень страницы тоже может быть
   компонентом.
@@ -49,7 +49,7 @@
 ## Вспомогательные функции
 
 - `getPageName(root, target, config)` — путь относительно `root` в POSIX;
-  если он начинается с `<pagesRoot>/`, вернуть первый сегмент после префикса,
+  если он начинается с `<routesRoot>/`, вернуть первый сегмент после префикса,
   иначе `null`. Пустой сегмент тоже даёт `null`.
 - `resolveSpecifier(root, file, specifier, config)` — `~` → `root/src`,
   `~/x` → `root/src/x`, относительный → от папки файла; внешние пакеты дают
@@ -85,7 +85,7 @@
 ### Проверка границы компонентов (`checkComponentBoundary`)
 
 1. Повторно проверяет, что обе страницы есть и совпадают; если нет — выход.
-2. Берёт `pageRoot = root/pagesRoot/<page>`, `sourceRoot` и `targetRoot`
+2. Берёт `pageRoot = root/routesRoot/<page>`, `sourceRoot` и `targetRoot`
    через `getComponentRoot`. Если `targetRoot` нет — выход.
 3. Если цель — приватный task:
    - если `sourceRoot !== targetRoot` — диагностика:
@@ -111,9 +111,9 @@
 Допустимо внутри страницы:
 
 ```ts
-// src/pages/catalog/index.tsx
+// src/routes/catalog/index.tsx
 import { local } from "./local";
-import { task } from "~/pages/catalog/tasks/save";
+import { task } from "~/routes/catalog/tasks/save";
 import { shared } from "~/shared/utils";
 import { core } from "~/core/registry";
 import { Entity } from "~/backend/contract/entities";
@@ -123,21 +123,21 @@ import { external } from "react";
 Запрещено из соседней страницы:
 
 ```ts
-import { session } from "~/pages/auth/storages/session";
-export { logout } from "~/pages/auth/logic/tasks/logout";
+import { session } from "~/routes/auth/storages/session";
+export { logout } from "~/routes/auth/logic/tasks/logout";
 ```
 
 Запрещено из `app/` в приватный task страницы:
 
 ```ts
-import { secret } from "~/pages/demo/logic/tasks/secret";
+import { secret } from "~/routes/demo/logic/tasks/secret";
 ```
 
 ## Запуск
 
 ```bash
 node scripts/architecture/rules/page-isolation/page-isolation.js
-node scripts/architecture/rules/page-isolation/page-isolation.js src/pages/demo
+node scripts/architecture/rules/page-isolation/page-isolation.js src/routes/demo
 ```
 
 В общем прогоне: `npm run lint:arch:page-isolation`.
