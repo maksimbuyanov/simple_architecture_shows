@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import type {
 	AnalyticsAction,
 	AnalyticsEvent,
-} from "~/backend/contract/entities";
+} from "~/libs/backend-client/types";
 
 import type { ActionFilterOption, HistoryFilterControls } from "../utils/types";
 import { collectActionOptions } from "./utils/collectActionOptions";

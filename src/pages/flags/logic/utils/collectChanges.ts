@@ -1,4 +1,4 @@
-import type { FeatureFlagSetting } from "~/backend/contract/entities";
+import type { FeatureFlagSetting } from "~/libs/backend-client/types";
 
 import type { FlagChange } from "../tasks/save-flag-settings";
 import { FLAG_GROUPS } from "../types";

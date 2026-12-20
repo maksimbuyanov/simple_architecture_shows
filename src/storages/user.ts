@@ -1,4 +1,4 @@
-import type { User } from "../backend/contract/entities";
+import type { User } from "../libs/backend-client/types";
 import { BaseStorage, observable } from "../libs/base-storage";
 import { PersistStorage } from "../libs/persist-storage";
 

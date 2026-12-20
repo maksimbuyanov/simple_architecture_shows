@@ -1,4 +1,4 @@
-import { IS_ADMIN_FLAG } from "../backend/contract/feature-flags";
+import { IS_ADMIN_FLAG } from "../libs/backend-client";
 import { featureFlagStorage } from "../libs/feature-flags";
 import { userStorage } from "../storages/user";
 

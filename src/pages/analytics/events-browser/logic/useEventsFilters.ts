@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 
-import type { AnalyticsUserSummary } from "~/backend/contract/entities";
+import type { AnalyticsUserSummary } from "~/libs/backend-client/types";
 
 import type { EventsFilterState, SelectOption } from "../utils/types";
 

@@ -1,4 +1,4 @@
-import type { FeatureFlag } from "~/backend/contract/entities";
+import type { FeatureFlag } from "~/libs/backend-client/types";
 
 import { featureFlagStorage } from "./feature-flag-storage";
 

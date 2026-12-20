@@ -2,11 +2,11 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { FeatureFlag } from "~/backend/contract/entities";
 import {
 	SHOWS_CARD_STYLE_FLAG,
 	SHOWS_FAVORITES_OPTIMISTIC_FLAG,
-} from "~/backend/contract/feature-flags";
+} from "~/libs/backend-client";
+import type { FeatureFlag } from "~/libs/backend-client/types";
 import { featureFlagStorage } from "~/libs/feature-flags";
 
 import { useShowCardVariant } from "../useShowCardVariant";

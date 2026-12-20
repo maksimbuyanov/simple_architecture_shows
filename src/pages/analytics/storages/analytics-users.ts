@@ -1,4 +1,4 @@
-import type { AnalyticsUserSummary } from "~/backend/contract/entities";
+import type { AnalyticsUserSummary } from "~/libs/backend-client/types";
 import { BaseStorage, observable } from "~/libs/base-storage";
 
 /** Пользователи аналитики общие для вкладок «Пользователи» и «События» */

@@ -1,10 +1,6 @@
-import type { User } from "~/backend/contract/entities";
+import { ApiError, backendClient } from "~/libs/backend-client";
+import type { User, BackendResult } from "~/libs/backend-client/types";
 import { track } from "~/libs/analytics";
-import {
-	ApiError,
-	type BackendResult,
-	backendClient,
-} from "~/libs/backend-client";
 import { authSessionStorage, userStorage } from "~/storages/user";
 
 import { normalizeEmail } from "./normalizeEmail";

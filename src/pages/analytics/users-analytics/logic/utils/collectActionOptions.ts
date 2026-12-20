@@ -1,7 +1,7 @@
 import type {
 	AnalyticsAction,
 	AnalyticsEvent,
-} from "~/backend/contract/entities";
+} from "~/libs/backend-client/types";
 import type { ActionOption } from "~/pages/analytics/users-analytics/utils/types";
 import { formatActionLabel } from "~/pages/analytics/utils/formatActionLabel";
 

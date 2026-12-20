@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { FeatureFlagSetting } from "~/backend/contract/entities";
+import type { FeatureFlagSetting } from "~/libs/backend-client/types";
 
 import { collectChanges } from "../collectChanges";
 

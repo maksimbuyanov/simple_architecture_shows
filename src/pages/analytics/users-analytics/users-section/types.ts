@@ -1,4 +1,4 @@
-import type { AnalyticsUserView } from "../utils/types";
+import type { AnalyticsUserView } from "~/pages/analytics/users-analytics/utils/types";
 
 export interface UsersSectionProps {
 	title: string;

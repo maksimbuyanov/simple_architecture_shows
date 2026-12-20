@@ -1,4 +1,4 @@
-import type { AnalyticsAction } from "~/backend/contract/entities";
+import type { AnalyticsAction } from "~/libs/backend-client/types";
 
 /** Человекочитаемые подписи действий */
 export const ACTION_LABELS: Record<AnalyticsAction, string> = {

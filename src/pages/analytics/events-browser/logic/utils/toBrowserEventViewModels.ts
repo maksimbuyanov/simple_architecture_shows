@@ -1,4 +1,4 @@
-import type { AnalyticsEvent } from "~/backend/contract/entities";
+import type { AnalyticsEvent } from "~/libs/backend-client/types";
 import type { AnalyticsBrowserEventView } from "~/pages/analytics/events-browser/utils/types";
 import { formatActionLabel } from "~/pages/analytics/utils/formatActionLabel";
 import { formatAnalyticsTime } from "~/pages/analytics/utils/formatAnalyticsTime";

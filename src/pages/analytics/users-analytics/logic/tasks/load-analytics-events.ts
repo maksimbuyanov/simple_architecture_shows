@@ -1,5 +1,8 @@
-import type { AnalyticsEvent } from "~/backend/contract/entities";
-import { type BackendResult, backendClient } from "~/libs/backend-client";
+import { backendClient } from "~/libs/backend-client";
+import type {
+	AnalyticsEvent,
+	BackendResult,
+} from "~/libs/backend-client/types";
 
 /** История действий одной группы пользователей */
 export function loadAnalyticsEvents(

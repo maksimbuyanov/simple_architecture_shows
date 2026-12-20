@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import type { AnalyticsActionSummary } from "~/backend/contract/entities";
+import type { AnalyticsActionSummary } from "~/libs/backend-client/types";
 import { showError } from "~/libs/notifications";
 
 import type { MainActionDashboardRow } from "../types";

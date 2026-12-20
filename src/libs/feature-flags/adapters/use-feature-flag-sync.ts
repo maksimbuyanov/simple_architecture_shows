@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import type { User } from "~/backend/contract/entities";
+import type { User } from "~/libs/backend-client/types";
 
 import { featureFlagStorage } from "./feature-flag-storage";
 import { loadFeatureFlags } from "./load-feature-flags";

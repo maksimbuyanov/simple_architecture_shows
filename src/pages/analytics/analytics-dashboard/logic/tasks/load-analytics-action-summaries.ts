@@ -1,5 +1,8 @@
-import type { AnalyticsActionSummary } from "~/backend/contract/entities";
-import { type BackendResult, backendClient } from "~/libs/backend-client";
+import { backendClient } from "~/libs/backend-client";
+import type {
+	AnalyticsActionSummary,
+	BackendResult,
+} from "~/libs/backend-client/types";
 
 /** Агрегаты по типам действий для мини-дашборда */
 export function loadAnalyticsActionSummaries(): Promise<

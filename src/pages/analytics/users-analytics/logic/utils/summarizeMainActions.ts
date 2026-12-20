@@ -1,4 +1,4 @@
-import type { AnalyticsEvent } from "~/backend/contract/entities";
+import type { AnalyticsEvent } from "~/libs/backend-client/types";
 import type { MainActionStat } from "~/pages/analytics/users-analytics/utils/types";
 import { formatActionLabel } from "~/pages/analytics/utils/formatActionLabel";
 import { MAIN_ACTIONS } from "~/pages/analytics/utils/types";

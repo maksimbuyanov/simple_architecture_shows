@@ -1,6 +1,5 @@
-import type { AnalyticsEvent } from "~/backend/contract/entities";
-import { ANALYTICS_MAX_BATCH_SIZE } from "~/backend/contract/entities";
-import { backendClient } from "~/libs/backend-client";
+import { ANALYTICS_MAX_BATCH_SIZE, backendClient } from "~/libs/backend-client";
+import type { AnalyticsEvent } from "~/libs/backend-client/types";
 
 import { createEventBuffer } from "../core/event-buffer";
 import { createFlusher } from "../core/flusher";

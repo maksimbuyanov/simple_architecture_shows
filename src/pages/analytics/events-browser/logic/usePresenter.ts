@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import type { AnalyticsEvent } from "~/backend/contract/entities";
+import type { AnalyticsEvent } from "~/libs/backend-client/types";
 import { showError } from "~/libs/notifications";
 import { analyticsUsersStorage } from "~/pages/analytics/storages/analytics-users";
 

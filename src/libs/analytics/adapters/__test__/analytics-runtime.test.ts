@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AnalyticsEvent } from "~/backend/contract/entities";
+import type { AnalyticsEvent } from "~/libs/backend-client/types";
 
-vi.mock("~/libs/backend-client", () => ({
+vi.mock("~/libs/backend-client", async (importOriginal) => ({
+	...(await importOriginal<typeof import("~/libs/backend-client")>()),
 	backendClient: { trackEvents: vi.fn() },
 }));
 

@@ -1,5 +1,8 @@
-import type { AnalyticsUserSummary } from "~/backend/contract/entities";
-import { type BackendResult, backendClient } from "~/libs/backend-client";
+import { backendClient } from "~/libs/backend-client";
+import type {
+	AnalyticsUserSummary,
+	BackendResult,
+} from "~/libs/backend-client/types";
 
 import { analyticsUsersStorage } from "../storages/analytics-users";
 

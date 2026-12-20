@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { Show } from "~/backend/contract/entities";
+import type { Show } from "~/libs/backend-client/types";
 import { userStorage } from "~/storages/user";
 
 import { favoriteStorage } from "../storages/favorites";

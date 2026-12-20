@@ -2,7 +2,7 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SHOWS_FAVORITES_OPTIMISTIC_FLAG } from "~/backend/contract/feature-flags";
+import { SHOWS_FAVORITES_OPTIMISTIC_FLAG } from "~/libs/backend-client";
 import { featureFlagStorage } from "~/libs/feature-flags";
 import { makeShow } from "~/pages/shows-search/__test__/test-fixtures";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";

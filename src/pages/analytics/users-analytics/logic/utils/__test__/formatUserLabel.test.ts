@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { AnalyticsUserSummary } from "~/backend/contract/entities";
+import type { AnalyticsUserSummary } from "~/libs/backend-client/types";
 
 import { formatUserLabel } from "../formatUserLabel";
 

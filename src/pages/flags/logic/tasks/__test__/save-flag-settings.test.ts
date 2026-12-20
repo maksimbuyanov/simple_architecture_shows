@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { FeatureFlagSetting } from "~/backend/contract/entities";
-import { track } from "~/libs/analytics";
 import { ApiError, backendClient } from "~/libs/backend-client";
+import type { FeatureFlagSetting } from "~/libs/backend-client/types";
+import { track } from "~/libs/analytics";
 
 import { type FlagChange, saveFlagSettings } from "../save-flag-settings";
 

@@ -1,4 +1,4 @@
-import type { AnalyticsUserSummary } from "~/backend/contract/entities";
+import type { AnalyticsUserSummary } from "~/libs/backend-client/types";
 
 /** Подпись пользователя: email или короткий id анонима */
 export function formatUserLabel(user: AnalyticsUserSummary): string {

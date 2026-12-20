@@ -1,4 +1,4 @@
-import type { FeatureFlagGroup } from "~/backend/contract/entities";
+import type { FeatureFlagGroup } from "~/libs/backend-client/types";
 
 export interface FlagGroupColumn {
 	group: FeatureFlagGroup;

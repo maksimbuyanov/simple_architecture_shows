@@ -1,4 +1,4 @@
-import type { PaginatedResult, Show } from "~/backend/contract/entities";
+import type { PaginatedResult, Show } from "~/libs/backend-client/types";
 import { BaseStorage, observable } from "~/libs/base-storage";
 
 export type SearchStatus = "idle" | "loading" | "success" | "error";

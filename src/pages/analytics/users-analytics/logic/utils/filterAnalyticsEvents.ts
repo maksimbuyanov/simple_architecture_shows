@@ -1,7 +1,7 @@
 import type {
 	AnalyticsAction,
 	AnalyticsEvent,
-} from "~/backend/contract/entities";
+} from "~/libs/backend-client/types";
 import { parseDateTimeLocal } from "~/pages/analytics/utils/parseDateTimeLocal";
 
 export interface AnalyticsEventFilter {

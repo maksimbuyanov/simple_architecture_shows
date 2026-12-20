@@ -1,7 +1,7 @@
 import type {
 	AnalyticsAction,
 	AnalyticsEvent,
-} from "~/backend/contract/entities";
+} from "~/libs/backend-client/types";
 
 import { getTabIdentity } from "./tab-identity";
 

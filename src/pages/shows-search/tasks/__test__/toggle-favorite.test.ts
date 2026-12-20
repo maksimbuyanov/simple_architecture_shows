@@ -1,11 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { track } from "~/libs/analytics";
-import {
-	ApiError,
-	type BackendResult,
-	backendClient,
-} from "~/libs/backend-client";
+import { ApiError, backendClient } from "~/libs/backend-client";
+import type { BackendResult } from "~/libs/backend-client/types";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 
 import { toggleFavorite } from "../toggle-favorite";

@@ -1,14 +1,12 @@
 import {
 	FEATURE_FLAG_GROUPS,
-	type FeatureFlagGroup,
-	type FeatureFlagValue,
-} from "~/backend/contract/entities";
-import {
 	FEATURE_FLAG_MESSAGE_TYPE,
-	type FeatureFlagMessage,
-} from "~/backend/contract/feature-flags";
-
-export type { FeatureFlagMessage };
+} from "~/libs/backend-client";
+import type {
+	FeatureFlagGroup,
+	FeatureFlagValue,
+	FeatureFlagMessage,
+} from "~/libs/backend-client/types";
 
 function isFeatureFlagGroup(value: unknown): value is FeatureFlagGroup {
 	return (

@@ -1,9 +1,9 @@
+import { backendClient } from "~/libs/backend-client";
 import type {
 	FeatureFlagGroup,
 	FeatureFlagValue,
-} from "~/backend/contract/entities";
+} from "~/libs/backend-client/types";
 import { track } from "~/libs/analytics";
-import { backendClient } from "~/libs/backend-client";
 
 export interface FlagChange {
 	name: string;

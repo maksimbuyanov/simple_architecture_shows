@@ -1,4 +1,4 @@
-import { SHOWS_FAVORITES_OPTIMISTIC_FLAG } from "~/backend/contract/feature-flags";
+import { SHOWS_FAVORITES_OPTIMISTIC_FLAG } from "~/libs/backend-client";
 import { featureFlagStorage } from "~/libs/feature-flags";
 
 /**

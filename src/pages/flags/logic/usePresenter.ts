@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import type {
 	FeatureFlagGroup,
 	FeatureFlagSetting,
-} from "~/backend/contract/entities";
+} from "~/libs/backend-client/types";
 import { track } from "~/libs/analytics";
 import { showError, showSuccess } from "~/libs/notifications";
 import { useCanEditFlags } from "~/logic/useCanEditFlags";

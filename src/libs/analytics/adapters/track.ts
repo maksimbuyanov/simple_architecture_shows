@@ -1,4 +1,4 @@
-import type { AnalyticsAction } from "~/backend/contract/entities";
+import type { AnalyticsAction } from "~/libs/backend-client/types";
 
 import { buildEvent } from "../core/build-event";
 import { analyticsBuffer, resolveUserId } from "./analytics-runtime";

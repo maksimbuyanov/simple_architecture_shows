@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { FeatureFlag } from "~/backend/contract/entities";
-import { FEATURE_FLAG_MESSAGE_TYPE } from "~/backend/contract/feature-flags";
+import { FEATURE_FLAG_MESSAGE_TYPE } from "~/libs/backend-client";
+import type { FeatureFlag } from "~/libs/backend-client/types";
 
 import { applyFeatureFlagMessage } from "../apply-feature-flag-message";
 import { featureFlagStorage } from "../feature-flag-storage";

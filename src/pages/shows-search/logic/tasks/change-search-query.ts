@@ -1,4 +1,4 @@
-import type { PaginatedResult, Show } from "~/backend/contract/entities";
+import type { PaginatedResult, Show } from "~/libs/backend-client/types";
 import { track } from "~/libs/analytics";
 import { genreStorage } from "~/pages/shows-search/storages/genres";
 import { searchStorage } from "~/pages/shows-search/storages/shows";

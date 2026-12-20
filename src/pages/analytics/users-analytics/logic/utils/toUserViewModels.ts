@@ -1,4 +1,4 @@
-import type { AnalyticsUserSummary } from "~/backend/contract/entities";
+import type { AnalyticsUserSummary } from "~/libs/backend-client/types";
 import type { AnalyticsUserView } from "~/pages/analytics/users-analytics/utils/types";
 import { formatAnalyticsTime } from "~/pages/analytics/utils/formatAnalyticsTime";
 

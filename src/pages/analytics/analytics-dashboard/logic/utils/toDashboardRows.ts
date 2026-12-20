@@ -1,4 +1,4 @@
-import type { AnalyticsActionSummary } from "~/backend/contract/entities";
+import type { AnalyticsActionSummary } from "~/libs/backend-client/types";
 import type { MainActionDashboardRow } from "~/pages/analytics/analytics-dashboard/types";
 import { formatActionLabel } from "~/pages/analytics/utils/formatActionLabel";
 import { MAIN_ACTIONS } from "~/pages/analytics/utils/types";

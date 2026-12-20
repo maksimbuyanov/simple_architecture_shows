@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Show } from "~/backend/contract/entities";
-import { type BackendResult, backendClient } from "~/libs/backend-client";
+import { backendClient } from "~/libs/backend-client";
+import type { Show, BackendResult } from "~/libs/backend-client/types";
 import { favoriteStorage } from "~/pages/shows-search/storages/favorites";
 
 import { loadFavoriteIds } from "../load-favorite-ids";

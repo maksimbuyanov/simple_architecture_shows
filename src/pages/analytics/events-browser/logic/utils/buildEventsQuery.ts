@@ -1,7 +1,7 @@
 import type {
 	AnalyticsAction,
 	QueryAnalyticsEventsParams,
-} from "~/backend/contract/entities";
+} from "~/libs/backend-client/types";
 import type { EventsFilterState } from "~/pages/analytics/events-browser/utils/types";
 import { parseDateTimeLocal } from "~/pages/analytics/utils/parseDateTimeLocal";
 

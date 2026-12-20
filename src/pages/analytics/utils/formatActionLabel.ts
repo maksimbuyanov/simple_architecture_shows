@@ -1,4 +1,4 @@
-import type { AnalyticsAction } from "~/backend/contract/entities";
+import type { AnalyticsAction } from "~/libs/backend-client/types";
 
 import { ACTION_LABELS } from "./types";
 

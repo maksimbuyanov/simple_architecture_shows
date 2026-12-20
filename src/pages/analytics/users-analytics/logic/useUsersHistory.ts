@@ -3,7 +3,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type {
 	AnalyticsEvent,
 	AnalyticsUserSummary,
-} from "~/backend/contract/entities";
+} from "~/libs/backend-client/types";
 import { showError } from "~/libs/notifications";
 
 import { loadAnalyticsEvents } from "./tasks/load-analytics-events";

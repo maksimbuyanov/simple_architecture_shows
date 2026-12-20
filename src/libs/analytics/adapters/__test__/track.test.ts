@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AnalyticsEvent } from "~/backend/contract/entities";
+import type { AnalyticsEvent } from "~/libs/backend-client/types";
 import { buildEvent } from "~/libs/analytics/core/build-event";
 
 import { analyticsBuffer, setUserResolver } from "../analytics-runtime";
