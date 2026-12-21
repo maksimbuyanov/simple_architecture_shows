@@ -1,80 +1,115 @@
-/** [Как читать схему](./src/README.md) */
+/** [Имена файлов и папок](./src/README.md) */
 export type File = `${string}.${"ts" | "tsx" | "js" | "jsx" | "css"}`;
-/** [Именованные папки](./src/README.md) */
+/** [Дерево src](./src/README.md) */
 export type Folders<T> = Record<string, T>;
 
-/** [Составная задача](./src/tasks/README.md) */
+/** [Папка одной функции](./src/tasks/task-name/README.md) */
 type FunctionFolder = Record<string, File> & {
 	index: "index.ts";
 	types?: "types.ts";
 };
-/** [Файлы и локальные помощники](./src/utils/README.md) */
+/** [Utils](./src/utils/README.md) */
 type FilesOrFolder = Record<string, File | FunctionFolder>;
 
-/** [Общие ресурсы уровня](./src/README.md) */
+/** [Общие ресурсы](./src/README.md) */
 export type Resources = {
-	/** [Утилиты](./src/utils/README.md) */
+	/** [Utils](./src/utils/README.md) */
 	utils?: FilesOrFolder;
-	/** [Действия](./src/tasks/README.md) */
+	/** [Tasks](./src/tasks/README.md) */
 	tasks?: FilesOrFolder;
-	/** [Состояние](./src/storages/README.md) */
+	/** [Storages](./src/storages/README.md) */
 	storages?: File[];
 };
 
-/** [Приватная логика](./src/pages/component/logic/README.md) */
-type Logic = Resources & {
+/** [Приватная logic](./src/routes/page-name/logic/README.md) */
+type Logic = {
+	/** [Presenter](./src/routes/page-name/logic/presenter.md) */
 	presenter: "presenter.ts";
+	/** [Tasks](./src/routes/page-name/logic/tasks/README.md) */
+	tasks?: FilesOrFolder;
+	/** [Utils](./src/routes/page-name/logic/utils/README.md) */
+	utils?: FilesOrFolder;
+	/** [Storages](./src/routes/page-name/logic/storages/README.md) */
+	storages?: File[];
 };
 
-/** [Компонент](./src/pages/component/README.md) */
-export type Component = Resources & {
+/** [Component](./src/routes/page-name/README.md) */
+export type Component = {
+	/** [View](./src/routes/page-name/index.md) */
 	index: "index.tsx";
+	/** [Types](./src/routes/page-name/types.md) */
 	types?: "types.ts";
+	/** [Styles](./src/routes/page-name/styles.md) */
 	css?: `${string}.css`;
+	/** [Logic](./src/routes/page-name/logic/README.md) */
 	logic?: Logic;
-	/** Прямые дети рядом с index.tsx, например "header/". */
+	/** [Sub-component](./src/routes/page-name/sub-component/README.md) */
 	[child: `${string}/`]: Component;
-	/** [Общие компоненты](./src/components/README.md) */
+	/** [Components](./src/routes/page-name/components/README.md) */
+	components?: Folders<Component>;
+	/** [Tasks](./src/routes/page-name/tasks/README.md) */
+	tasks?: FilesOrFolder;
+	/** [Utils](./src/routes/page-name/utils/README.md) */
+	utils?: FilesOrFolder;
+	/** [Storages](./src/routes/page-name/storages/README.md) */
+	storages?: File[];
+};
+
+/** [Route](./src/routes/README.md) */
+export type Route = Component;
+/** @deprecated Для совместимости с предыдущими версиями addons. Используйте [Route](./src/routes/README.md). */
+export type Page = Route;
+/** [Feature](./src/features/feature-name/index.md) */
+export type Feature = Resources & {
+	index: "index.ts";
+	/** [Components внутри feature](./src/features/feature-name/components/README.md) */
 	components?: Folders<Component>;
 };
 
-/** [Страница](./src/pages/README.md) */
-export type Page = Component;
-/** [Фича](./src/features/README.md) */
-export type Feature = Component;
-
-/** [Библиотека и UI Kit](./src/libs/README.md) */
+/** [Lib](./src/libs/README.md) */
 type Lib = {
+	/** [Публичный API](./src/libs/lib-name/index.md) */
 	index: "index.ts";
+	/** [Core](./src/libs/lib-name/core/README.md) */
 	core?: FilesOrFolder;
+	/** [Utils](./src/libs/lib-name/utils/README.md) */
 	utils?: FilesOrFolder;
+	/** [Adapters](./src/libs/lib-name/adapters/README.md) */
 	adapters?: FilesOrFolder;
 };
 
-/** [Композиция приложения](./src/app/README.md) */
+/** [App](./src/app/README.md) */
 export type App = {
 	index: "index.tsx";
 	css: `${string}.css`;
+	/** [Providers](./src/app/providers/README.md) */
 	providers?: File[];
+	/** [Router](./src/app/router.md) */
 	router: File;
 };
 
-/** [Экраны и общие ресурсы](./src/README.md) */
-export type Scope<P extends Page = Page> = Resources & {
-	pages?: Folders<P>;
+/** [Область видимости](./src/README.md) */
+export type Scope<R extends Route = Route> = Resources & {
+	/** [Routes](./src/routes/README.md) */
+	routes?: Folders<R>;
+	/** [Features](./src/features/README.md) */
 	features?: Folders<Feature>;
+	/** [Components внутри module](./src/modules/README.md) */
 	components?: Folders<Component>;
 };
 
 /** [Корень приложения](./src/README.md) */
-export type Src<P extends Page = Page, A extends Omit<App, "router"> = App> = Scope<P> & {
-	/** [Запуск](./src/main.ts.md) */
+export type Src<R extends Route = Route, A extends Omit<App, "router"> = App> = Omit<Scope<R>, "components"> & {
+	/** [После миграции папка пуста или отсутствует](./src/components/README.md) */
+	components?: Record<string, never>;
+	/** [Main](./src/main.ts.md) */
 	main: "main.ts" | "main.tsx";
 	app: A;
-	/** [Общие хуки](./src/logic/README.md) */
+	/** [Общие hooks](./src/logic/README.md) */
 	logic?: FilesOrFolder;
+	/** [UI Kit](./src/libs/ui-kit/README.md) */
 	libs: Folders<Lib> & { "ui-kit"?: Lib };
 };
 
-/** [Расширения схемы](./addons/README.md) */
+/** [Modules, flows и byDevice](./addons/README.md) */
 export type Project = { src: Src };

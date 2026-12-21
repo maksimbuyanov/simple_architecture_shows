@@ -1,19 +1,31 @@
-# app · Композиция
+# src/app
 
-[Точка запуска](../main.ts.md) подключает приложение. В `app/` находятся корневой компонент, провайдеры, общие стили, маршрутизация и подключение сквозных функций.
+App собирает приложение. Включает `index.tsx`, [router](router.md), глобальные стили и при необходимости [providers](providers/README.md).
 
-**Зависимости.** Собирайте дерево из публичных входов [страниц](../pages/README.md), [фич](../features/README.md), [компонентов](../components/README.md), [общей логики](../logic/README.md) и [библиотек](../libs/README.md). Страницы и нижние слои не импортируют приложение.
+## Может импортировать
 
-**Граница.** Маршрут связывает URL с экраном. Загрузку результатов, запись в хранилище и переходы после пользовательского действия оставьте владельцу действия. Общую инициализацию сессии можно вызвать через хук из `src/logic/`.
+1. Публичные routes и flows через router. Входы из modules подключаются по полному пути.
+2. Публичные components из features, libs, providers и разрешённые пакеты UI.
 
-```ts
-import { Catalog } from "~/pages/catalog";
-import { Favorites } from "~/pages/favorites";
+## Кто использует
 
-export const routes = [
-	{ path: "/", screen: Catalog },
-	{ path: "/favorites", screen: Favorites },
-];
+1. [main](../main.ts.md) подключает `./app`. Файлы внутри app могут использовать локальные настройки.
+
+## Запрещено
+
+1. Прямые импорты tasks, storages и main.
+2. Обратные импорты app из других слоёв. Для общего API навигации используется lib.
+
+## Пример
+
+```text
+app/
+  index.tsx
+  styles.css
+  router.ts
+  providers/theme.tsx
 ```
 
-[Проверка app](../../scripts/app/README.md)
+`app/index.tsx` подключает `./router`, `./providers/theme`, `./styles.css` и `~/features/alerts`.
+
+[Проверка](../../scripts/app/README.md)

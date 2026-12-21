@@ -1,11 +1,28 @@
-# components · Общие блоки интерфейса
+# src/components
 
-Папка собирает визуальные блоки для нескольких веток дерева. У каждого блока своя [точка входа и приватная логика](../pages/component/README.md). Папка `components/` сама по себе уровень не создаёт.
+Временная папка для миграции существующего UI. **В целевой структуре `src/components/` пуста или отсутствует.** Ограничение относится только к корню приложения. Вложенные папки `components/` у routes, features, flows и modules сохраняются.
 
-- В `catalog/components/price/` размещайте цену, которую показывают потомки каталога. Если цена нужна только самому каталогу, достаточно `catalog/price/`.
-- В `src/components/item-card/` размещайте карточку, которую показывают разные страницы. Экраны импортируют её по папке.
-- Базовые кнопки и поля без продуктового контекста предоставляет [UI Kit](../libs/README.md).
+## Может импортировать
 
-Общий блок может использовать собственное дерево, общие ресурсы предков и библиотеки. Он не знает о страницах-потребителях и их приватных соседях. Передавайте отличия через параметры и обработчики.
+1. Собственные файлы по [правилам View](../routes/page-name/index.md) и [presenter](../routes/page-name/logic/presenter.md).
+2. Публичные API features, UI Kit и общие ресурсы приложения в пределах роли файла.
 
-[Проверка components](../../scripts/components/README.md)
+## Кто использует
+
+Существующие потребители через `~/components/component-name` до переноса. Новые components сразу размещаются у владельца.
+
+## Запрещено
+
+1. Добавлять в эту папку новый общий UI.
+2. Импортировать внутренние файлы соседних components или конкретного route.
+
+## Выбор места при миграции
+
+| Назначение | Целевой путь |
+| --- | --- |
+| UI нужен только родителю | [routes/catalog/show-card/](../routes/page-name/sub-component/README.md) |
+| UI используют потомки одного владельца | [routes/catalog/components/show-card/](../routes/page-name/components/README.md) |
+| UI одной feature нужен разным routes | [features/shows/components/show-card/](../features/feature-name/components/README.md) с экспортом из `features/shows/index.ts` |
+| Базовый UI-примитив | [libs/ui-kit/button/](../libs/ui-kit/README.md) |
+
+После переноса `show-card` в feature замените `import { ShowCard } from "~/components/show-card"` на `import { ShowCard } from "~/features/shows"`.
