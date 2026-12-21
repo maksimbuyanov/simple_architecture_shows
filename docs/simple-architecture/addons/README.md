@@ -1,33 +1,25 @@
-# Дополнения к Simple Architecture
+# Расширения
 
-[Основа](../README.md) · [Сочетание типов](structure.ts) · [Параметры запуска](../scripts/README.md)
+| Расширение                          | Назначение                          | Путь                                      | Схема                                    |
+| ----------------------------------- | ----------------------------------- | ----------------------------------------- | ---------------------------------------- |
+| [modules](../src/modules/README.md) | Группировка по предметной области   | `src/modules/account/`                    | [DomainModule](modules/structure.ts)     |
+| [flows](../src/flows/README.md)     | Последовательность связанных routes | `src/flows/sign-up/`                      | [Flow](flows/structure.ts)               |
+| [byDevice](byDevice/README.md)      | Варианты UI и router                | `mobile/` и `desktop/` у одного владельца | [DeviceComponent](byDevice/structure.ts) |
 
-Подключайте только то, что описывает структуру конкретного приложения. По умолчанию список дополнений пуст. Команда из корня проекта включает их на один запуск.
-
-```sh
-node docs/simple-architecture/scripts/check.js --addons=modules,flows,byDevice
-```
-
-| Когда нужно                                       | Документация                             | Типы                                | Проверка                               |
-| ------------------------------------------------- | ---------------------------------------- | ----------------------------------- | -------------------------------------- |
-| Независимые возможности относятся к одному домену | [modules](modules/src/modules/README.md) | [WithModules](modules/structure.ts) | [modules](modules/scripts/README.md)   |
-| Несколько экранов ведут к одному результату       | [flows](flows/src/flows/README.md)       | [WithFlows](flows/structure.ts)     | [flows](flows/scripts/README.md)       |
-| Различия между устройствами меняют композицию     | [byDevice](byDevice/README.md)           | [DevicePage](byDevice/structure.ts) | [byDevice](byDevice/scripts/README.md) |
-
-## Пример сочетания
+Расширения опциональны и совместимы между собой. [Проверки](../scripts/layers.js) определяют их по структуре проекта. Внутри продолжают действовать правила каждого слоя.
 
 ```text
-src/modules/auth/flows/sign-up/
+src/modules/account/flows/sign-up/
   index.ts
   routes/
-    enter-details/
+    email/
       index.tsx
-      desktop/index.tsx
       mobile/index.tsx
-    confirm-email/index.tsx
+      desktop/index.tsx
+    confirm/index.tsx
   storages/draft.ts
 ```
 
-Модуль владеет авторизацией. Регистрация хранит черновик до завершения сценария. Различия устройств затрагивают только первый шаг. Выбор папки делайте по этим трём вопросам независимо. [Исполняемый пример](../scripts/engine/combined.test.js) проверяет и корректную композицию, и нарушения границ.
+App подключает `~/modules/account/flows/sign-up`. Обе версии `email` получают доступ к одному `storages/draft.ts`. Прямой импорт `confirm` из `email` запрещён.
 
-Типы подключаются явно. Для приложения только со сценариями достаточно пересечения `Src & WithFlows`. Для линтера укажите `"addons": ["flows"]` в конфигурации. Порядок перечисления не влияет на результат.
+[Совместная схема](structure.ts) · [Базовая структура](../src/README.md)

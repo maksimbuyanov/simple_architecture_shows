@@ -1,0 +1,7 @@
+{
+	"uiImports": ["react", "react-dom", "react-router"],
+	"libraryExports": ["libs/backend-client/types"],
+	"librarySources": {
+		"libs/backend-client": ["../backend/contract"]
+	}
+}

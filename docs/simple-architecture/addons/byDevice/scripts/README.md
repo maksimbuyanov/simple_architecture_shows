@@ -1,8 +1,15 @@
-# byDevice · Версии интерфейса
+# byDevice
 
-Если у страницы, компонента или app/router есть папка mobile или desktop, проверяет оба входа и прямые импорты между версиями. Адаптивность стилей и независимость сборок проверяйте вручную.
+Внутри component или `app/router/` наличие `mobile/` или `desktop/` включает проверку обоих входов и запрет импортов между версиями.
 
-- Допустимо — `pages/map/mobile/index.tsx → ~/pages/map/components/pin`.
-- Нарушение — `pages/map/mobile/index.tsx → ../desktop`.
+Обе версии подключает владелец. Соседние компоненты обращаются к нему через публичный вход.
 
-[Описание слоя](../README.md) · [Код](check.js) · [Тесты](check.test.js) · [Запуск](../../../scripts/README.md)
+## Нарушение
+
+Есть `catalog/mobile/index.tsx`, отсутствует `catalog/desktop/index.tsx`.
+
+## Исправление
+
+Вынести вторую версию в `catalog/desktop/index.tsx`. В `catalog/index.tsx` оставить выбор версии.
+
+[Правила](../README.md) · [Код](check.js) · [Тесты](check.test.js) · [Запуск](../../../scripts/README.md)

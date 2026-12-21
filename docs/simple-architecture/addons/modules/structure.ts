@@ -1,9 +1,9 @@
-import type { Folders, Page, Scope } from "../../structure";
+import type { Folders, Route, Scope } from "../../structure";
 
-/** [Доменный модуль](./src/modules/README.md) */
-export type DomainModule<P extends Page = Page> = Scope<P>;
+/** [Module](../../src/modules/module-name/README.md) */
+export type DomainModule<P extends Route = Route> = Scope<P>;
 
-/** [Модули в корне](./src/modules/README.md) */
+/** [Modules](./src/modules/README.md) */
 export type WithModules<M extends DomainModule = DomainModule> = {
 	modules?: Folders<M>;
 };

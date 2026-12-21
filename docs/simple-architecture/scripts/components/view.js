@@ -1,60 +1,61 @@
+import { declaredFunctions, hasView } from "../engine/names.js";
 import { visit } from "../engine/parse.js";
 
-function declaredFunctions(body) {
-	const list = [];
-	for (const statement of body) {
-		const node = statement.declaration ?? statement;
-		if (node.type === "FunctionDeclaration" && node.id) list.push([node.id.name, node]);
-		if (node.type === "VariableDeclaration") {
-			for (const { id, init } of node.declarations)
-				if (id.name && ["FunctionExpression", "ArrowFunctionExpression"].includes(init?.type))
-					list.push([id.name, init]);
-		}
-	}
-	return list;
-}
+const actions = new Set([
+	"ForStatement",
+	"ForInStatement",
+	"ForOfStatement",
+	"DoWhileStatement",
+	"WhileStatement",
+	"UpdateExpression",
+	"TryStatement",
+	"AssignmentExpression",
+	"ThrowStatement",
+	"NewExpression",
+]);
+const comparisons = new Set(["==", "===", "!=", "!==", ">", ">=", "<", "<=", "in", "instanceof"]);
+const isMap = (node) =>
+	["CallExpression", "OptionalCallExpression"].includes(node?.type) &&
+	node.callee.property?.name === "map";
 
 export function checkView(item, config, issue) {
-	if (!config.inspectViews) return;
 	const functions = declaredFunctions(item.body);
-	const views = functions.filter(([name]) => /^[A-Z]/.test(name));
+	if (!item.failure && !hasView(item, functions))
+		issue(item.file, "Экспортируйте функцию View через публичный вход component.");
+	const views = functions.filter(([name]) => !name || /^[A-Z]/.test(name));
 	if (views.length > 1)
-		issue(item.file, "Разделите компоненты по папкам.", views[1][1].loc.start.line);
-	if (!views.length) return;
-	const helper = functions.find(([name]) => !/^[A-Z]/.test(name));
-	if (helper)
-		issue(
-			item.file,
-			`Перенесите помощник ${helper[0]} в utils/ или презентер.`,
-			helper[1].loc.start.line,
-		);
-	for (const [, fn] of views) {
-		let first;
-		visit(fn.body, (n, parent) => {
+		issue(item.file, "Разделите components по папкам.", views[1][1].loc.start.line);
+	const definitions = new Set(views.map(([, fn]) => fn));
+	const presenters = new Set();
+	for (const { to, names } of item.refs)
+		if (to?.role === "presenter" && to.owner === item.owner)
+			for (const { name, local, typeOnly } of names)
+				if (!typeOnly && ["presenter", "usePresenter", "default"].includes(name))
+					presenters.add(local);
+
+	let first;
+	for (const node of item.body)
+		visit(node, (n, parent) => {
 			if (first) return;
+			if (actions.has(n.type)) first = n;
 			if (
-				[
-					"ForStatement",
-					"ForOfStatement",
-					"TryStatement",
-					"WhileStatement",
-					"AssignmentExpression",
-					"ThrowStatement",
-					"NewExpression",
-				].includes(n.type)
+				["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression"].includes(n.type) &&
+				!definitions.has(n) &&
+				!isMap(parent)
 			)
 				first = n;
-			if (n.type !== "CallExpression") return;
-			if (config.presenterNames.includes(n.callee.name) || n.callee.property?.name === "map")
-				return;
-			if (parent?.type === "ArrowFunctionExpression" && parent.body === n) return;
-			first = n;
+			if (n.type === "BinaryExpression" && !comparisons.has(n.operator)) first = n;
+			if (
+				["CallExpression", "OptionalCallExpression"].includes(n.type) &&
+				!presenters.has(n.callee.name) &&
+				!isMap(n)
+			)
+				first = n;
 		});
-		if (first)
-			issue(
-				item.file,
-				`Перенесите вычисления и действия из представления в logic/${config.presenter}.`,
-				first.loc.start.line,
-			);
-	}
+	if (first)
+		issue(
+			item.file,
+			`Перенесите вычисления и действия из представления в logic/${config.presenter}.`,
+			first.loc.start.line,
+		);
 }

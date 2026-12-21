@@ -1,31 +1,22 @@
-import { layers } from "../layers.js";
+import { checksFor, layers } from "../layers.js";
 import { configure } from "./config.js";
+import { buildGraph } from "./graph.js";
 import { scan } from "./scan.js";
 import { describe, join, link, within } from "./tree.js";
 
-const available = ["modules", "flows", "byDevice"];
-export async function analyze(root, options = {}, target = "") {
+export function analyze(root, options = {}, target = "", includeGraph = false) {
 	const config = configure(options);
-	for (const key of config.addons)
-		if (!available.includes(key)) throw Error(`Неизвестное расширение ${key}`);
 	const ctx = scan(root, config);
-	const units = { ...layers };
-	for (const key of available.filter((name) => config.addons.includes(name))) {
-		const addon = await import(`../../addons/${key}/scripts/check.js`);
-		addon.prepare?.(ctx);
-		units[key] = addon;
-	}
 	const items = [...ctx.files.values()];
 	for (const item of items) describe(ctx, item);
 	for (const item of items) for (const ref of item.refs) link(ctx, item, ref);
 	const errors = [],
 		coverage = {};
 	const selected = (file) => within(join(config.source, file), target);
-	if (!items.some((i) => selected(i.file)))
-		throw Error(`В указанном пути нет проверяемых файлов: ${target}`);
+	const count = items.filter((item) => selected(item.file)).length;
 	function report(rule, doc) {
 		return (file, message, line = 1) => {
-			if (selected(file))
+			if (selected(file) || (ctx.dirs.has(file) && within(target, join(config.source, file))))
 				errors.push({ rule, file: join(config.source, file), line, message, doc });
 		};
 	}
@@ -42,22 +33,24 @@ export async function analyze(root, options = {}, target = "") {
 		});
 	}
 	ctx.incomplete = incomplete;
-	for (const [name, unit] of Object.entries(units)) {
-		const doc = available.includes(name)
-			? `addons/${name}/scripts/README.md`
-			: `scripts/${name}/README.md`;
+	for (const [name, unit] of Object.entries(checksFor(ctx))) {
+		const doc = Object.hasOwn(layers, name)
+			? `scripts/${name}/README.md`
+			: `addons/${name}/scripts/README.md`;
 		const issue = report(name, doc);
 		const subset = unit.match ? items.filter((i) => unit.match(i, ctx)) : items;
 		coverage[name] = subset.filter((i) => selected(i.file)).length;
 		for (const item of subset) unit.check?.(item, ctx, issue);
 		unit.finish?.(ctx, issue);
 	}
+	if (!count && !errors.length)
+		throw Error(`Не нашёл исходников по пути ${target || config.source}`);
 	return {
 		source: config.source,
-		files: items.length,
+		files: count,
 		coverage,
-		skipped: [...ctx.skipped],
 		incomplete,
 		errors,
+		...(includeGraph ? { graph: buildGraph(ctx) } : {}),
 	};
 }

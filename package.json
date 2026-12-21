@@ -11,6 +11,7 @@
 		"dev:sw": "vite build --watch --config vite.sw.config.ts",
 		"lint": "biome lint . && npm run lint:arch",
 		"lint:arch": "node scripts/architecture/check.js",
+		"arch": "node docs/simple-architecture/scripts/check.js",
 		"arch:export": "node scripts/architecture/export-rules.js",
 		"arch:package": "node docs/simple-architecture/scripts/plugin/package.js",
 		"arch:rules": "node scripts/architecture/agent-rules.js",

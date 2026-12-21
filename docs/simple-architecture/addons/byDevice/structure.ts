@@ -1,16 +1,16 @@
-import type { App, Component, File, Page, Src } from "../../structure";
+import type { App, Component, File, Route, Src } from "../../structure";
 
-/** [Две версии](./src/pages/component/README.md) */
+/** [Две версии](./src/routes/component/README.md) */
 type ByDevice<T> = { desktop: T; mobile: T };
 
-/** [Выбор композиции](./src/pages/component/README.md) */
+/** [Две версии одного блока](./src/routes/component/README.md) */
 export type DeviceComponent = Component &
 	({ desktop?: never; mobile?: never } | ByDevice<Component>);
 
-/** [Страница с двумя композициями](./src/pages/component/README.md) */
-export type DevicePage = Page & DeviceComponent;
+/** [Route с двумя версиями](./src/routes/component/README.md) */
+export type DeviceRoute = Route & DeviceComponent;
 
-/** [Выбор навигации](./src/app/README.md) */
+/** [App с двумя router](./src/app/README.md) */
 export type DeviceApp = Omit<App, "router"> & {
 	router: File | ByDevice<File>;
 };

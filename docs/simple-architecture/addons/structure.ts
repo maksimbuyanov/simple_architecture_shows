@@ -1,11 +1,11 @@
 import type { Src } from "../structure";
-import type { DeviceApp, DevicePage, SeparateApps } from "./byDevice/structure";
+import type { DeviceApp, DeviceRoute, SeparateApps } from "./byDevice/structure";
 import type { WithFlows } from "./flows/structure";
 import type { DomainModule, WithModules } from "./modules/structure";
 
-/** [Пример сочетания всех расширений](./README.md) */
-type Domain = DomainModule<DevicePage> & WithFlows<DevicePage>;
-/** [Общие страницы и сценарии](./README.md) */
-type Application = Src<DevicePage, DeviceApp> & WithModules<Domain> & WithFlows<DevicePage>;
-/** [Одна или две сборки](./byDevice/README.md) */
+/** [Module с вложенным flow](./README.md) */
+type Domain = DomainModule<DeviceRoute> & WithFlows<DeviceRoute>;
+/** [Modules и flows](./README.md) */
+type Application = Src<DeviceRoute, DeviceApp> & WithModules<Domain> & WithFlows<DeviceRoute>;
+/** [Когда нужны отдельные приложения](./byDevice/README.md) */
 export type ExtendedProject = { src: Application } | SeparateApps<Application>;

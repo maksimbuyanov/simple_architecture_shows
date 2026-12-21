@@ -6,6 +6,7 @@ export const join = path.posix.join;
 
 export function link(ctx, item, ref) {
 	const { config, files } = ctx;
+	if (!ref.spec) return;
 	const spec = ref.spec.replace(/(.+?)[?#].*$/, "$1");
 	ref.alias = within(spec, config.alias);
 	ref.relative = /^\.{1,2}(\/|$)/.test(spec);
@@ -16,9 +17,8 @@ export function link(ctx, item, ref) {
 			? spec
 			: join(item.dir, spec);
 	ref.path = target;
-	if ([...ctx.skipped].some((dir) => within(target, dir))) return;
 	ref.outside = /^(\.\.(\/|$)|\/)/.test(target);
-	ref.target = files.get(target);
+	if (!ref.outside) ref.target = files.get(target);
 	for (const ext of [".ts", ".tsx", ".js", ".jsx", ".mts", ".mjs", ".cts", ".cjs"]) {
 		ref.target ??= files.get(target + ext);
 	}
@@ -42,35 +42,50 @@ export function describe(ctx, item) {
 	const layer =
 		config.pageFolders.includes(parts[0]) ||
 		(scopes.get(scope) === "flows" && parts[0] === "routes")
-			? "pages"
+			? "routes"
 			: parts[0];
-	const kind = config.main.includes(file) ? "main" : layer;
-	const ui = ["pages", "features", "components"].includes(kind);
+	const kind = /^main\.[jt]sx?$/.test(file) ? "main" : layer;
+	const ui = ["routes", "features", "components"].includes(kind);
 	const entity = (ui || kind === "libs") && parts[1] ? join(scope, parts[0], parts[1]) : null;
 	const owners = [];
 	if (ui && entity) {
-		// Вход составной задачи может называться так же, как вход представления.
+		// Вход составной task может называться так же, как вход представления.
 		let d = entity;
-		if (files.has(join(d, config.view))) owners.push(d);
+		if (kind !== "features" && files.has(join(d, config.view))) owners.push(d);
+		let collection = false;
 		for (const segment of parts.slice(2, -1)) {
-			if (["logic", "tasks", "utils", "storages"].includes(segment)) break;
+			if (["logic", "tasks", "utils", "storages"].includes(segment) && !collection) break;
+			collection = !collection && segment === "components";
 			d = join(d, segment);
 			if (files.has(join(d, config.view))) owners.unshift(d);
 		}
 	}
 	const [owner, parent] = owners;
-	const rest = owner ? file.slice(owner.length + 1).split("/") : parts;
+	const rest = owner
+		? file.slice(owner.length + 1).split("/")
+		: kind === "features"
+			? parts.slice(2)
+			: parts;
 	const privateLogic = Boolean(owner && rest[0] === "logic");
 	const area = privateLogic ? rest[1] : rest[0];
-	const role =
-		owner && file === join(owner, config.view)
-			? "view"
-			: kind !== "libs" && ["tasks", "utils", "storages"].includes(area)
-				? area
-				: privateLogic
-					? "presenter"
-					: kind;
+	const role = file.endsWith(".css")
+		? "style"
+		: owner && /^types\.[jt]s$/.test(item.name) && item.dir === owner
+			? "types"
+			: owner && file === join(owner, config.view)
+				? "view"
+				: kind !== "libs" && ["tasks", "utils", "storages"].includes(area)
+					? area
+					: privateLogic
+						? "presenter"
+						: kind;
+	const section = privateLogic ? rest.slice(1) : rest;
+	const functionDir =
+		["tasks", "utils", "logic"].includes(role) && section.length > 2
+			? join(owner ?? entity ?? scope, privateLogic ? "logic" : "", section[0], section[1])
+			: null;
 	return Object.assign(item, {
+		functionDir,
 		kind,
 		scope,
 		parts,

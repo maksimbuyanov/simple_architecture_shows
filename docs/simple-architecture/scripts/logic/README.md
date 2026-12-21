@@ -1,8 +1,15 @@
-# logic · Приватная логика
+# logic
 
-Проверяет путь presenter.ts, доступ в logic, зависимости от View и имена обработчиков в явно возвращаемых объектах. Учитывает функции и локальные переменные с функциями. Динамические имена проверяйте вручную.
+Проверяются имя файла presenter, расположение и доступ к приватной logic. Presenter не импортирует View. Для возвращаемых обработчиков проверяются префиксы `on` и `handle`.
 
-- Допустимо — `pages/a/index.tsx → ./logic/presenter`.
-- Нарушение — `pages/a/card/index.tsx → ../logic/presenter`.
+Проверяется экспорт функции presenter или usePresenter, префиксы видимых обработчиков и запись в импортированные storages. Для UI распознаются loading, isLoading, pending, busy и типовые строковые статусы. Назначение полей остаётся [предметом ревью](../coverage.md).
 
-[Описание слоя](../../src/pages/component/logic/README.md) · [Код](check.js) · [Тесты](check.test.js) · [Запуск](../README.md)
+## Нарушение
+
+В `logic/usePresenter.ts` hook возвращает callback `save`.
+
+## Исправление
+
+Файл `logic/presenter.ts` экспортирует `usePresenter`, callback называется `onSave`.
+
+[Правила](../../src/routes/page-name/logic/presenter.md) · [Код](check.js) · [Тесты](check.test.js) · [Запуск](../README.md)

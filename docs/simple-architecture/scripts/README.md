@@ -1,78 +1,72 @@
 # Проверка Simple Architecture
 
-[Обзор](../README.md) · [Команда](check.js) · [Список проверок](layers.js) · [Конфиг по умолчанию](defaults.json) · [Сборка плагина](plugin/README.md)
+Скопируйте комплект в `docs/simple-architecture`. Нужен Node.js 22.20 или новее. Из корня приложения выполните `npm install --prefix docs/simple-architecture`. В [архиве плагина](plugin/README.md) парсер уже есть.
 
-Для проверки из корня проекта с комплектом в `docs/simple-architecture` используйте Node.js 22.20+. Команда не выполняет код проверяемого приложения.
+## Команды для package.json
 
-```sh
-node docs/simple-architecture/scripts/check.js
-node docs/simple-architecture/scripts/check.js --path=src/pages/catalog --json
-node docs/simple-architecture/scripts/check.js --root=../other --config=architecture.json
-node docs/simple-architecture/scripts/check.js --addons=modules,flows,byDevice
-npm test --prefix docs/simple-architecture
-```
-
-- `--root` задаёт корень проекта относительно рабочего каталога. По умолчанию это текущий каталог. Пути `--path` и `--config` отсчитываются от корня проекта.
-- `--path` ограничивает вывод замечаний файлом или поддеревом. Анализ использует весь граф, поэтому внешние потребители остаются видны. Ошибки разбора выводятся для всего графа.
-- `--addons` заменяет список дополнений на один запуск. В обычном режиме они выключены. Выключенные каталоги modules и flows попадают в `skipped`. Импорты в эти каталоги также исключаются из анализа границ. Без byDevice дочерние mobile и desktop подчиняются обычным проверкам компонентов.
-- `--json` возвращает число файлов, охват, пропуски и диагностику. Поле `doc` содержит путь от корня комплекта. Коды завершения — **0** для успешной проверки, **1** при замечаниях, **2** при неполном анализе или ошибке запуска.
-
-## Что запускается
-
-Каждая строка отчёта показывает, сколько исходников относится к проверке. Один файл может участвовать в нескольких проверках. Ноль означает отсутствие соответствующих файлов в выбранной области. Проверки границ читают также входящие связи из других слоёв.
-
-| Группа              | Проверки                                                                                                        |
-| ------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Запуск и интеграции | [main](main/README.md) · [app](app/README.md) · [libs](libs/README.md)                                          |
-| Экраны и функции    | [pages](pages/README.md) · [features](features/README.md) · [components](components/README.md)                  |
-| Логика и данные     | [logic](logic/README.md) · [tasks](tasks/README.md) · [storages](storages/README.md) · [utils](utils/README.md) |
-| Общие требования    | [imports](imports/README.md) · [naming](naming/README.md)                                                       |
-| По запросу          | [Дополнения](../addons/README.md)                                                                               |
-
-Пример сообщения при импорте экрана корзины из каталога
-
-```text
-[pages] src/pages/catalog/index.tsx:3 — Страницы изолированы. Поднимите общую часть к владельцу экранов. → scripts/pages/README.md
-```
-
-Откройте указанный README, сравните примеры с фактическим импортом и перейдите к описанию слоя. Исправление проверяйте повторным запуском на том же пути.
-
-## Конфигурация проекта
-
-В корне проверяемого приложения создайте при необходимости `simple-architecture.json`. Укажите только отличия от [defaults.json](defaults.json). Массивы заменяются целиком. Неизвестный ключ считается ошибкой.
+Добавьте нужные строки в существующий раздел `scripts` корневого package.json. Все команды запускаются из папки приложения.
 
 ```json
 {
-	"source": "src",
-	"pageFolders": ["routes"],
-	"alias": "~",
-	"globalImports": ["react", "react-dom", "react-router"],
-	"uiImports": ["react", "react-dom", "react-router"],
-	"libraryExports": ["libs/backend-client/types"],
-	"librarySources": { "libs/backend-client": ["../backend/contract"] },
-	"filePattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-	"folderPattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-	"addons": []
+  "scripts": {
+    "arch": "node docs/simple-architecture/scripts/check.js",
+    "arch:json": "npm run --silent arch -- --json",
+    "arch:graph": "npm run --silent arch -- --graph reports/graph.json",
+    "arch:log": "npm run --silent arch -- --output reports/arch.log",
+    "arch:ci": "npm run --silent arch -- --json --output reports/arch.json --graph reports/graph.json",
+    "arch:test": "npm test --prefix docs/simple-architecture"
+  }
 }
 ```
 
-Этот пример также доступен как [готовый JSON](example.json). Имена пакетов здесь иллюстрируют один проект. По умолчанию оба списка пусты. Например, для другого стека можно указать `"globalImports": ["@angular/core"]` и поместить тот же пакет в `uiImports`, если он недопустим внутри задач и ядра библиотек.
+| Команда | Результат |
+| --- | --- |
+| `npm run arch` | Весь проект |
+| `npm run arch -- src/routes/auth` | Замечания для одного route |
+| `npm run arch -- src/routes/auth/index.tsx` | Замечания для одного файла |
+| `npm run arch -- --output reports/arch.log` | Текст в терминале и файле |
+| `npm run arch -- src/app --json --output reports/app.json --graph reports/graph.json` | Отчёт для App и полный граф |
+| `npm run arch -- --help` | Справка |
 
-| Параметр                             | Как действует                                                                                                                                                                                               |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `source`, `pageFolders`              | Относительный корень исходников и имена каталогов экранов                                                                                                                                                   |
-| `alias`                              | Один префикс без конечного слеша, например `@` для `@/libs/api`                                                                                                                                             |
-| `main`, `view`, `entry`, `presenter` | Список допустимых имён запуска и точные имена входа компонента, входа библиотеки или сценария и файла презентера                                                                                            |
-| `globalImports`                      | Пакеты, доступные напрямую вне libs. Имя включает подпути, но не похожие имена других пакетов                                                                                                               |
-| `uiImports`                          | Пакеты UI, запрещённые в задачах и core библиотек, даже если они доступны глобально                                                                                                                         |
-| `libraryExports`                     | Дополнительные точные публичные пути относительно source, без алиаса                                                                                                                                        |
-| `librarySources`                     | Внешние каталоги относительно source для конкретной библиотеки. В примере только backend-client может импортировать файлы из соседнего backend/contract по относительному пути. Эти каталоги не сканируются |
-| `filePattern`, `folderPattern`       | Регулярные выражения JavaScript без разделителей. Файл проверяется без последнего расширения                                                                                                                |
-| `maxLines`, `ignore`                 | Предел длины, 0 отключает. Маски исключений относительно source с разделителем /                                                                                                                            |
-| `presenterNames`, `handlerPattern`   | Имена функций презентера и регулярное выражение для обработчиков                                                                                                                                            |
-| `inspectViews`, `importGroups`       | Эвристики функциональных представлений и проверка групп статических импортов. Их можно отключить независимо                                                                                                 |
-| `addons`                             | Имена включённых расширений с учётом регистра                                                                                                                                                               |
+Можно выполнить `node docs/simple-architecture/scripts/check.js` с теми же аргументами без разделителя npm `--`. Для чистого JSON в терминале используйте `npm run --silent arch -- --json`.
 
-## Границы проверки
+## Отчёт
 
-[Анализатор](engine/README.md) проверяет структуру и видимые связи. Он не подтверждает бизнес-смысл задачи, корректность времени жизни данных или отсутствие побочных эффектов. Оцените их при ревью. Структура репозитория может быть неполной, например библиотека без main. Смотрите на охват и ошибки разбора перед выводом о результате.
+```text
+src/routes/catalog/index.tsx:8 — Перенесите вызов task в logic/presenter.ts.
+  docs/simple-architecture/scripts/components/README.md
+```
+
+Первая строка содержит путь, номер строки и рекомендацию. Вторая ведёт к описанию проверки. В JSON у каждого замечания есть `rule`, `file`, `line`, `message`, `doc`. Путь `doc` отсчитывается от корня комплекта. В `coverage` указан размер области каждой проверки. Один файл может учитываться несколько раз.
+
+- Код 0 означает, что замечаний нет.
+- Код 1 означает, что найдены нарушения.
+- Код 2 означает неполную проверку, например ошибку разбора, конфига или записи. Ошибки разбора выводятся для всего проекта.
+
+`--output путь` сохраняет копию полного отчёта, включая замечания из stderr. Формат задаёт `--json`, расширение файла на него не влияет. `--graph путь` отдельно сохраняет граф в JSON. Папки создаются автоматически, существующие файлы отчётов перезаписываются. Используйте разные пути вне исходников. Относительные пути отсчитываются от текущего каталога.
+
+## Граф
+
+При проверке одного файла сканер всё равно читает весь проект. В графе остаются все `directories` и `files`. Для каждого файла указаны слой `layer`, роль `role`, область `scope`, владелец UI `owner`, результат разбора `parsed` и входящие связи `importedBy`. Например, для `routes/catalog/index.tsx` в `importedBy` может быть `src/app/router.ts`.
+
+В `imports` видны исходный путь `spec`, строка, вид импорта, имена до и после переименования, признак `typeOnly` и найденный файл `target`. Поле `resolution` различает `local`, внешний пакет `package`, выход за исходники `outside`, ненайденный файл `unresolved` и вычисляемый путь `dynamic`. Только для `local` есть точный путь к файлу. Граф не содержит текст исходников или AST.
+
+## Настройка и покрытие
+
+По умолчанию достаточно исходников с [целевой структурой](../structure.ts). Если проект использует другой алиас или UI-фреймворк, создайте `simple-architecture.json` рядом с корневым package.json.
+
+```json
+{
+  "alias": "@",
+  "uiImports": ["react", "react-dom"]
+}
+```
+
+[Все настройки с примерами](configuration.md) · [Пример JSON](example.json) · [Значения по умолчанию](defaults.json) · [Границы автоматической проверки](coverage.md)
+
+- Структуру проекта проверяют [structure](structure/README.md), [main](main/README.md), [app](app/README.md) и [libs](libs/README.md).
+- Доступ проверяют [access](access/README.md), [routes](routes/README.md), [components](components/README.md) и [features](features/README.md).
+- Поведение проверяют [logic](logic/README.md), [tasks](tasks/README.md), [storages](storages/README.md) и [utils](utils/README.md).
+- Общие правила описаны в [imports](imports/README.md) и [naming](naming/README.md). [Расширения](../addons/README.md) подключаются автоматически.
+
+[Как устроен обход файлов](engine/README.md) · [Сборка плагина](plugin/README.md)

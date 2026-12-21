@@ -1,14 +1,15 @@
 {
 	"source": "src",
-	"pageFolders": ["routes"],
 	"alias": "~",
-	"globalImports": ["react", "react-dom", "react-router"],
+	"pageFolders": ["routes"],
+	"view": "index.tsx",
+	"entry": "index.ts",
+	"filePattern": "kebab-case",
+	"folderPattern": "kebab-case",
+	"globalImports": ["date-fns"],
 	"uiImports": ["react", "react-dom", "react-router"],
 	"libraryExports": ["libs/backend-client/types"],
 	"librarySources": {
 		"libs/backend-client": ["../backend/contract"]
-	},
-	"filePattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-	"folderPattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
-	"addons": []
+	}
 }

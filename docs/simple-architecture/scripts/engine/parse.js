@@ -1,4 +1,5 @@
 import { parse } from "#parser";
+import { importNames } from "./names.js";
 
 export function visit(node, callback, parent) {
 	if (!node?.type) return;
@@ -20,9 +21,13 @@ function sourceOf(node) {
 		case "TSExternalModuleReference":
 			return node.expression;
 		case "TSImportType":
-			return node.argument;
+			return node.source ?? node.argument;
 		case "CallExpression":
-			if (node.callee.name === "require") return node.arguments[0];
+			if (
+				node.callee.name === "require" ||
+				(node.callee.object?.name === "require" && node.callee.property?.name === "resolve")
+			)
+				return node.arguments[0];
 	}
 }
 
@@ -34,15 +39,18 @@ export function parseFile(file, source) {
 	const refs = [];
 	visit(ast.program, (node, parent) => {
 		const value = sourceOf(node);
+		if (!value) return;
 		const spec =
 			value?.type === "StringLiteral"
 				? value.value
 				: value?.type === "TemplateLiteral" && !value.expressions.length
 					? value.quasis[0].value.cooked
 					: null;
-		if (spec == null) return;
+
 		refs.push({
 			spec,
+			kind: node.type,
+			names: importNames(node),
 			line: node.loc.start.line,
 			end: node.loc.end.line,
 			staticImport: node.type === "ImportDeclaration",

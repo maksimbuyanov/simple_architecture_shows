@@ -1,8 +1,15 @@
-# utils · Утилиты
+# utils
 
-Запрещает общее имя utils.ts. Ограничивает зависимости глобальных и приватных утилит. Учитывает импорты типов и общие хуки рядом с View.
+В `src/utils/` и `logic/utils/` закрыт прямой доступ к tasks и storages. Общие hooks в `utils/` рядом с `index.tsx` могут использовать оба слоя. Имя `utils.ts` запрещено.
 
-- Допустимо — `utils/format.ts → ~/utils/round`.
-- Нарушение — `utils/format.ts → ~/storages/cart`.
+Исключение для hooks определяется по имени use-search, useSearch или use_search у файла либо папки в utils владельца View. Если приватную logic/utils импортирует только одна task, проверка предлагает перенести функцию к этой task. Проверяются имена экспортируемых функций и типовые побочные эффекты.
 
-[Описание слоя](../../src/utils/README.md) · [Код](check.js) · [Тесты](check.test.js) · [Запуск](../README.md)
+## Нарушение
+
+`src/utils/format-title.ts` импортирует `~/storages/show`.
+
+## Исправление
+
+Передать название аргументом `formatTitle(title)` из presenter.
+
+[Правила](../../src/utils/README.md) · [Код](check.js) · [Тесты](check.test.js) · [Запуск](../README.md)

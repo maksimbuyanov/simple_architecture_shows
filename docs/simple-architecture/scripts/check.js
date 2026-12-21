@@ -1,41 +1,96 @@
+import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import { analyze } from "./engine/analyze.js";
 import { readOptions } from "./engine/config.js";
 
-const json = process.argv.includes("--json");
+const help = `node scripts/check.js [файл или папка] [--json] [--output файл] [--graph файл]
+  --json     Отчёт в JSON вместо текста
+  --output   Сохранить копию отчёта, включая замечания
+  --graph    Сохранить весь граф зависимостей в JSON
+  --help     Показать справку`;
+const json = (value) => JSON.stringify(value, null, 2);
+
+function render(report) {
+	const kit = path.resolve(import.meta.dirname, "..");
+	const lines = [[false, `Файлов в отчёте: ${report.files}`]];
+	for (const [layer, count] of Object.entries(report.coverage)) {
+		if (count) lines.push([false, `  ${layer} · ${count}`]);
+	}
+	for (const { file, line, message, doc } of report.errors) {
+		lines.push([
+			true,
+			`\n${file}:${line} — ${message}\n  ${path.relative(process.cwd(), path.join(kit, doc))}`,
+		]);
+	}
+	lines.push([
+		false,
+		report.incomplete ? "Не все файлы удалось разобрать." : `Замечаний: ${report.errors.length}`,
+	]);
+	return lines;
+}
+
+function save(file, content) {
+	mkdirSync(path.dirname(file), { recursive: true });
+	writeFileSync(file, `${content}\n`);
+}
+
+let asJson = process.argv.includes("--json");
+let output;
 try {
-	const flags = {};
-	for (const arg of process.argv.slice(2)) {
-		if (arg === "--json") continue;
-		const found = /^--(root|config|path|addons)=(.+)$/.exec(arg);
-		if (!found)
-			throw Error(
-				`Ожидается --root=... --config=... --path=... --addons=... или --json. Получено ${arg}`,
-			);
-		flags[found[1]] = found[2];
+	const { values, positionals } = parseArgs({
+		options: {
+			json: { type: "boolean" },
+			help: { type: "boolean", short: "h" },
+			graph: { type: "string" },
+			output: { type: "string" },
+		},
+		allowPositionals: true,
+	});
+	if (values.help) {
+		console.log(help);
+	} else {
+		asJson = values.json;
+		if (positionals.length > 1) throw Error("Укажите один файл или каталог.");
+		for (const file of [values.output, values.graph]) {
+			if (file === undefined) continue;
+			if (
+				!file.trim() ||
+				/\.[cm]?[jt]sx?$|\.css$|(^|[\\/])(simple-architecture|package)\.json$/i.test(file)
+			)
+				throw Error("Выберите отдельный файл отчёта, например reports/arch.json.");
+		}
+		if (values.graph && values.output && path.resolve(values.graph) === path.resolve(values.output))
+			throw Error("Для отчёта и графа укажите разные файлы.");
+		output = values.output;
+		const root = process.cwd();
+		const target = path
+			.relative(root, positionals[0] ?? root)
+			.split(path.sep)
+			.join("/");
+		const { graph, ...report } = analyze(root, readOptions(root), target, Boolean(values.graph));
+		if (graph) save(values.graph, json(graph));
+		const lines = asJson ? [[false, json(report)]] : render(report);
+		if (output) {
+			const dest = output;
+			output = undefined;
+			save(dest, lines.map(([, text]) => text).join("\n"));
+		}
+		for (const [error, text] of lines) (error ? console.error : console.log)(text);
+		process.exitCode = report.incomplete ? 2 : report.errors.length ? 1 : 0;
 	}
-	const root = path.resolve(flags.root ?? ".");
-	const options = readOptions(root, flags.config);
-	if (flags.addons) options.addons = flags.addons.split(",");
-	const target = flags.path
-		? path.relative(root, path.resolve(root, flags.path)).split(path.sep).join("/")
-		: "";
-	const result = await analyze(root, options, target);
-	if (json) console.log(JSON.stringify(result, null, 2));
-	else {
-		console.log(`Simple Architecture · ${result.source} · файлов в проекте ${result.files}`);
-		for (const [name, count] of Object.entries(result.coverage))
-			console.log(`  ${name} · файлов ${count}`);
-		for (const dir of result.skipped) console.log(`  пропущено ${dir} (расширение выключено)`);
-		for (const e of result.errors)
-			console.error(`[${e.rule}] ${e.file}:${e.line} — ${e.message} → ${e.doc}`);
-		console.log(
-			`Замечаний: ${result.errors.length}${result.incomplete ? " · анализ неполный" : ""}`,
-		);
-	}
-	process.exitCode = result.incomplete ? 2 : result.errors.length ? 1 : 0;
 } catch (error) {
-	if (json) console.log(JSON.stringify({ incomplete: true, error: error.message }));
-	else console.error(error.message);
+	const message = error.code?.startsWith("ERR_PARSE_ARGS")
+		? `${error.message}\n${help}`
+		: error.message;
+	const content = asJson ? json({ incomplete: true, error: message }) : message;
+	(asJson ? console.log : console.error)(content);
+	if (output) {
+		try {
+			save(output, content);
+		} catch (failure) {
+			console.error(failure.message);
+		}
+	}
 	process.exitCode = 2;
 }

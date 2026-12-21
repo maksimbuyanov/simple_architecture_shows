@@ -1,8 +1,13 @@
-# modules · Доменные границы
+# modules
 
-Запрещает общий index модуля, посторонние слои и доступ извне к задачам, сторам и утилитам домена. Вложенные фичи и страницы проверяет базовый набор.
+Проверяются состав module, отсутствие общего index и доступ к внутренним tasks, utils и storages извне.
 
-- Допустимо — `modules/chat/routes/list/index.tsx → ~/modules/users/components/avatar`.
-- Нарушение — `modules/chat/routes/list/index.tsx → ~/modules/users/tasks/load`.
+## Нарушение
 
-[Описание слоя](../src/modules/README.md) · [Код](check.js) · [Тесты](check.test.js) · [Запуск](../../../scripts/README.md)
+`modules/payment/` импортирует `~/modules/account/tasks/send-code`.
+
+## Исправление
+
+Общую task вынести в `src/tasks/send-code.ts`. Для готового UI подтверждения доступен `~/modules/account/features/phone-verification`.
+
+[Правила](../../../src/modules/README.md) · [Код](check.js) · [Тесты](check.test.js) · [Запуск](../../../scripts/README.md)

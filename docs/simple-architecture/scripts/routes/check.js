@@ -1,12 +1,13 @@
+import { isRouter } from "../access/check.js";
 import { join } from "../engine/tree.js";
 
-export const match = (item) => item.kind === "pages";
+export const match = (item) => item.kind === "routes";
 export function check(item, { scopes }, issue) {
 	for (const { to, line, outside } of item.refs) {
 		if (!to || outside) continue;
 		if (
 			![
-				"pages",
+				"routes",
 				"components",
 				"features",
 				"tasks",
@@ -20,32 +21,42 @@ export function check(item, { scopes }, issue) {
 			!to.scope
 		)
 			issue(item.file, `Используйте общие слои или публичную библиотеку вместо ${to.kind}.`, line);
-		if (to.kind === "pages" && item.entity !== to.entity)
-			issue(item.file, "Страницы изолированы. Поднимите общую часть к владельцу экранов.", line);
+		if (to.kind === "routes" && item.entity !== to.entity)
+			issue(
+				item.file,
+				`Route ${item.entity} импортирует ${to.entity}. Вынесите общий код за пределы обоих routes.`,
+				line,
+			);
 		if (scopes.get(to.scope) === "flows" && item.scope !== to.scope)
-			issue(item.file, "Сценарии подключает app. Вынесите переиспользуемую часть из flow.", line);
+			issue(item.file, "Flows подключает App. Вынесите переиспользуемую часть из flow.", line);
 	}
 }
-export function finish({ files, config, children, scopes }, issue) {
+export function finish(ctx, issue) {
+	const { files, config, children, scopes, dirs } = ctx;
+	if (dirs.has("pages"))
+		issue(
+			"pages",
+			`Папка ${config.source}/pages запрещена. Перенесите экраны в ${config.source}/routes и обновите импорты.`,
+		);
 	for (const [scope, kind] of scopes) {
 		const folders = kind === "flows" ? ["routes"] : config.pageFolders;
 		for (const folder of folders)
 			for (const dir of children(join(scope, folder))) {
 				const entry = join(dir, config.view);
-				if (!files.has(entry)) issue(entry, "Создайте точку входа страницы.");
+				if (!files.has(entry)) issue(entry, "Создайте точку входа route.");
 			}
 	}
 	for (const item of files.values()) {
 		if (match(item)) continue;
 		for (const { to, line, path } of item.refs) {
-			if (to?.kind !== "pages") continue;
+			if (to?.kind !== "routes") continue;
 			const ownFlow =
 				scopes.get(item.scope) === "flows" &&
 				item.scope === to.scope &&
 				item.file === join(item.scope, config.entry);
-			const app = item.kind === "app" && scopes.get(to.scope) !== "flows";
+			const app = isRouter(item, ctx) && scopes.get(to.scope) !== "flows";
 			if (!(ownFlow || app) || path !== to.entity)
-				issue(item.file, "Подключайте страницу по папке из app или точки входа её flow.", line);
+				issue(item.file, "Подключайте route по папке из app или через index своего flow.", line);
 		}
 	}
 }

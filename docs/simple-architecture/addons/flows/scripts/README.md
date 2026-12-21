@@ -1,8 +1,15 @@
-# flows · Сценарии
+# flows
 
-Требует публичный вход и минимум две папки шагов в routes. Проверяет состав сценария и запрещает подключение его внутренностей извне.
+Проверяются наличие `index.ts` и минимум двух шагов в `routes/`, состав flow и доступ к его файлам извне.
 
-- Допустимо — `app/router.ts → ~/flows/checkout`.
-- Нарушение — `app/router.ts → ~/flows/checkout/routes/pay`.
+Каждый шаг должен быть подключён как значение через папку из index flow. Index не публикует внутренние ресурсы. Снаружи весь flow подключает только router.
 
-[Описание слоя](../src/flows/README.md) · [Код](check.js) · [Тесты](check.test.js) · [Запуск](../../../scripts/README.md)
+## Нарушение
+
+App импортирует `~/flows/verify-email/routes/confirm`.
+
+## Исправление
+
+Шаги подключить в `flows/verify-email/index.ts`. В App импортировать `~/flows/verify-email`.
+
+[Правила](../../../src/flows/README.md) · [Код](check.js) · [Тесты](check.test.js) · [Запуск](../../../scripts/README.md)
