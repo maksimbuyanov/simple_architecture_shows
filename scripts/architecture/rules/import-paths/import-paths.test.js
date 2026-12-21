@@ -8,7 +8,7 @@ test("import-paths: разрешает текущую, соседнюю папк
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/routes/demo/index.tsx",
+		"src/modules/demo/index.tsx",
 		`import { helper } from "./helper";
 import { presenter } from "./logic/usePresenter";
 import { other } from "../other";
@@ -23,7 +23,7 @@ test("import-paths: требует алиас для относительног�
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/routes/demo/logic/tasks/task.ts",
+		"src/modules/demo/logic/tasks/task.ts",
 		`import { a } from "../../storages/shows";
 export { b } from "../../../tasks/other";
 const load = () => import("../../../../shared/api");
@@ -32,32 +32,32 @@ const req = require("../../storages/config");`,
 
 	const diagnostics = checkImportPaths(
 		root,
-		"src/routes/demo/logic/tasks/task.ts",
+		"src/modules/demo/logic/tasks/task.ts",
 	);
 	assert.deepEqual(
 		diagnostics.map((diagnostic) => diagnostic.line),
 		[1, 2, 3, 4],
 	);
 	assert.match(diagnostics[0].message, /алиас "~"/);
-	assert.match(diagnostics[0].message, /~\/routes\/demo\/storages\/shows/);
-	assert.match(diagnostics[1].message, /~\/routes\/tasks\/other/);
+	assert.match(diagnostics[0].message, /~\/modules\/demo\/storages\/shows/);
+	assert.match(diagnostics[1].message, /~\/modules\/tasks\/other/);
 	assert.match(diagnostics[2].message, /~\/shared\/api/);
-	assert.match(diagnostics[3].message, /~\/routes\/demo\/storages\/config/);
+	assert.match(diagnostics[3].message, /~\/modules\/demo\/storages\/config/);
 });
 
 test("import-paths: требует относительный путь для алиаса в текущую или соседнюю папку", (t) => {
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/routes/demo/logic/usePresenter.ts",
-		`import { types } from "~/routes/demo/logic/types";
-import { helper } from "~/routes/demo/helper";
-import { x } from "~/routes/demo/logic/helpers/x";`,
+		"src/modules/demo/logic/usePresenter.ts",
+		`import { types } from "~/modules/demo/logic/types";
+import { helper } from "~/modules/demo/helper";
+import { x } from "~/modules/demo/logic/helpers/x";`,
 	);
 
 	const diagnostics = checkImportPaths(
 		root,
-		"src/routes/demo/logic/usePresenter.ts",
+		"src/modules/demo/logic/usePresenter.ts",
 	);
 	assert.deepEqual(
 		diagnostics.map((diagnostic) => diagnostic.line),
@@ -65,7 +65,7 @@ import { x } from "~/routes/demo/logic/helpers/x";`,
 	);
 	assert.match(
 		diagnostics[0].message,
-		/замените "~\/routes\/demo\/logic\/types" на "\.\/types"/,
+		/замените "~\/modules\/demo\/logic\/types" на "\.\/types"/,
 	);
 	assert.match(diagnostics[1].message, /на "\.\.\/helper"/);
 	assert.match(diagnostics[2].message, /на "\.\/helpers\/x"/);
@@ -75,34 +75,34 @@ test("import-paths: проверяет конкретные файлы или и
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/routes/demo/logic/tasks/task.ts",
+		"src/modules/demo/logic/tasks/task.ts",
 		'import { x } from "../../storages/shows";',
 	);
 	writeFixture(
 		root,
-		"src/routes/demo/logic/other.ts",
+		"src/modules/demo/logic/other.ts",
 		'import { y } from "../../../shared/api";',
 	);
-	writeFixture(root, "src/routes/demo/index.tsx", 'import "./helper";');
+	writeFixture(root, "src/modules/demo/index.tsx", 'import "./helper";');
 
 	assert.deepEqual(
-		checkImportPaths(root, "src/routes/demo/logic/tasks/task.ts").map(
+		checkImportPaths(root, "src/modules/demo/logic/tasks/task.ts").map(
 			(diagnostic) => diagnostic.file,
 		),
-		["src/routes/demo/logic/tasks/task.ts"],
+		["src/modules/demo/logic/tasks/task.ts"],
 	);
 	assert.deepEqual(
 		checkImportPaths(root, [
-			"src/routes/demo/logic/tasks/task.ts",
-			"src/routes/demo/logic/other.ts",
+			"src/modules/demo/logic/tasks/task.ts",
+			"src/modules/demo/logic/other.ts",
 		]).map((diagnostic) => diagnostic.file),
-		["src/routes/demo/logic/tasks/task.ts", "src/routes/demo/logic/other.ts"],
+		["src/modules/demo/logic/tasks/task.ts", "src/modules/demo/logic/other.ts"],
 	);
 	assert.deepEqual(
-		checkImportPaths(root, "src/routes/demo").map(
+		checkImportPaths(root, "src/modules/demo").map(
 			(diagnostic) => diagnostic.file,
 		),
-		["src/routes/demo/logic/other.ts", "src/routes/demo/logic/tasks/task.ts"],
+		["src/modules/demo/logic/other.ts", "src/modules/demo/logic/tasks/task.ts"],
 	);
 });
 
@@ -110,13 +110,13 @@ test("import-paths: игнорирует пакеты и CSS-файлы, но п
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/routes/demo/index.tsx",
+		"src/modules/demo/index.tsx",
 		`import "@mantine/core/styles.css";
 import "./styles.css";`,
 	);
 	writeFixture(
 		root,
-		"src/routes/demo/index.css",
+		"src/modules/demo/index.css",
 		'@import "../../../shared/theme.css";',
 	);
 
@@ -127,7 +127,7 @@ test("import-paths: запрещает локальные импорты за п
 	const root = createProject(t);
 	writeFixture(
 		root,
-		"src/routes/demo/index.tsx",
+		"src/modules/demo/index.tsx",
 		'import { x } from "~/../outside";',
 	);
 	writeFixture(root, "src/main.tsx", 'import { y } from "../outside";');
@@ -148,4 +148,32 @@ import "../../../backend/service/auth-service";`);
 	const issues = checkImportPaths(root);
 	assert.equal(issues.length, 2);
 	assert.deepEqual(issues.map((issue) => issue.line).sort(), [1, 2]);
+});
+
+test("Внешние импорты фич требуют ~/ даже из соседней фичи и корня src", (t) => {
+	const root = createProject(t);
+	for (const [file, relative] of [
+		["src/main.tsx", "./features/session"],
+		["src/app/App.tsx", "../features/session"],
+		["src/features/session-ui/index.ts", "../session"],
+		["src/features/flags/logic/sync.ts", "../../session"],
+	]) {
+		writeFixture(root, file, `import "~/features/session";
+export * from "${relative}";
+const load = () => import("${relative}/data?raw#id");`);
+		const issues = checkImportPaths(root, file);
+		assert.deepEqual(issues.map((issue) => issue.line), [2, 3]);
+		assert.match(issues[1].message, /~\/features\/session\/data\?raw#id/);
+	}
+});
+
+test("Внутри одной фичи сохраняются обычные правила глубины импорта", (t) => {
+	const root = createProject(t);
+	const file = "src/features/session/logic/tasks/load.ts";
+	writeFixture(root, file, `import "./helper";
+import "../types";
+import "~/features/session/storages/user";
+import "~/features/session/logic/types";
+import "../../storages/user";`);
+	assert.deepEqual(checkImportPaths(root, file).map((issue) => issue.line), [4, 5]);
 });

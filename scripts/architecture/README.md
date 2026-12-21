@@ -1,5 +1,7 @@
 # Архитектурные проверки
 
+[Рекурсивный анализ страниц и подключение проверок](rules/level/README.md) запускается отдельно через `npm run lint:arch:level`. [Правила для выбранного файла](../../docs/architecture/level-rules.md) доступны через `npm run arch:rules -- <путь>`.
+
 ## Устройство
 
 ```text
@@ -30,8 +32,11 @@ npm run lint:arch:<script-name>   # если есть отдельный npm-с�
 
 ```bash
 npm run lint:arch
+npm run lint:arch -- --skip-rule=import-groups
 npm test
 ```
+
+Флаг `--skip-rule=<имя>` отключает указанную проверку на один запуск общего линтера. Его можно передать несколько раз.
 
 ## Контракт общих функций `lib/common.js`
 

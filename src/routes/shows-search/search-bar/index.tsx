@@ -1,6 +1,6 @@
 import { CloseButton, TextInput } from "~/libs/ui";
 
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 import type { SearchBarProps } from "./types";
 
 export function SearchBar(props: SearchBarProps) {

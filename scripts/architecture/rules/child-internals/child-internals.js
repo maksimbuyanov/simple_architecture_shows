@@ -325,10 +325,11 @@ export function checkChildInternals(
 	root,
 	startPath = "src",
 	config = DEFAULT_CONFIG,
+	input,
 ) {
 	const diagnostics = [];
 
-	for (const file of getSourceFiles(root, startPath)) {
+	for (const file of input ? [input.file] : getSourceFiles(root, startPath)) {
 		if (![".ts", ".tsx", ".js", ".jsx"].includes(path.extname(file))) {
 			continue;
 		}
@@ -339,9 +340,10 @@ export function checkChildInternals(
 		}
 
 		const sourceRoot = findComponentRoot(path.dirname(file), root, config);
-		const sourceFile = parseSourceFile(file);
+		const sourceFile = input?.ast ?? parseSourceFile(file);
 
-		for (const reference of getModuleReferences(sourceFile)) {
+		for (const reference of input?.references ??
+			getModuleReferences(sourceFile)) {
 			if (!isLocalSpecifier(reference.specifier, config)) {
 				continue;
 			}

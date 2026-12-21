@@ -269,11 +269,12 @@ export function checkUtils(
 	root,
 	startPath = DEFAULT_START_PATH,
 	overrides = {},
+	input,
 ) {
 	const config = { ...DEFAULT_CONFIG, ...overrides };
 	const diagnostics = [];
 
-	for (const file of getSourceFiles(root, startPath)) {
+	for (const file of input ? [input.file] : getSourceFiles(root, startPath)) {
 		if (!SOURCE_EXTENSIONS.has(path.extname(file))) {
 			continue;
 		}
@@ -305,9 +306,10 @@ export function checkUtils(
 			continue;
 		}
 
-		const sourceFile = parseSourceFile(file);
+		const sourceFile = input?.ast ?? parseSourceFile(file);
 		if (!isSharedComponentUtils(file, root, config)) {
-			for (const reference of getModuleReferences(sourceFile)) {
+			for (const reference of input?.references ??
+				getModuleReferences(sourceFile)) {
 				const message = getImportViolation(root, file, reference, config);
 				if (message) {
 					diagnostics.push(

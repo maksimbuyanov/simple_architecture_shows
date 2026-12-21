@@ -1,6 +1,6 @@
 import { Chip, Group } from "~/libs/ui";
 
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 
 export function GenreChips() {
 	const { isEmpty, isSelectedAll, chips, onAll } = usePresenter();

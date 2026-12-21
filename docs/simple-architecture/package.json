@@ -1,0 +1,20 @@
+{
+	"name": "simple-architecture",
+	"private": true,
+	"version": "0.2.0",
+	"type": "module",
+	"engines": {
+		"node": ">=22.20.0"
+	},
+	"imports": {
+		"#parser": "@babel/parser"
+	},
+	"dependencies": {
+		"@babel/parser": "8.1.0"
+	},
+	"scripts": {
+		"check": "node scripts/check.js",
+		"test": "node --test",
+		"package": "node scripts/plugin/package.js"
+	}
+}

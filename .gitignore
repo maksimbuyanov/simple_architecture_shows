@@ -28,3 +28,9 @@ dist-ssr
 
 # Service Worker bundle (собирается через npm run build:sw)
 public/sw.js
+
+# Local Codex plugin build
+/simple-arch-release/
+
+# External Simple Architecture repositories
+/external-repos/

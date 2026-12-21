@@ -1,6 +1,6 @@
 import { Alert, Center, Loader, Pagination, Text } from "~/libs/ui";
 
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 import { ShowsGrid } from "./shows-grid";
 import type { ShowsSearchResultProps } from "./types";
 

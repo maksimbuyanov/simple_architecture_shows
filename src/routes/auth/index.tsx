@@ -10,7 +10,7 @@ import {
 	Title,
 } from "~/libs/ui";
 
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 
 export function LoginPage() {
 	const { email, error, submitting, onChangeEmail, onSubmit } = usePresenter();

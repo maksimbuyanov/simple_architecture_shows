@@ -3,7 +3,7 @@ import { Container, Group, Stack, Text, Title } from "~/libs/ui";
 import { FavoritesButton } from "./favorites-button";
 import { FavoritesDataListener } from "./favorites-data-listener";
 import { GenreChips } from "./genre-chips";
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 import { SearchBar } from "./search-bar";
 import { ShowsSearchResult } from "./shows-search-result";
 import { UserMenu } from "./user-menu";

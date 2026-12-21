@@ -154,8 +154,7 @@ function findComponentLogic(component) {
 				!inlineHandlerCalls.has(node);
 
 			const isPresenterStatement =
-				node.type === "ExpressionStatement" &&
-				isPresenterCall(node.expression);
+				node.type === "ExpressionStatement" && isPresenterCall(node.expression);
 
 			if (
 				node.type === "FunctionDeclaration" ||
@@ -220,14 +219,14 @@ function findTopLevelHelper(sourceFile, components) {
 	return null;
 }
 
-export function checkPresenter(root, startPath = DEFAULT_START_PATH) {
+export function checkPresenter(root, startPath = DEFAULT_START_PATH, input) {
 	const diagnostics = [];
-	const files = getSourceFiles(root, startPath).filter(
+	const files = (input ? [input.file] : getSourceFiles(root, startPath)).filter(
 		(file) => path.basename(file) === "index.tsx" && !isCoreFile(root, file),
 	);
 
 	for (const file of files) {
-		const sourceFile = parseSourceFile(file);
+		const sourceFile = input?.ast ?? parseSourceFile(file);
 		const components = getComponentDeclarations(sourceFile);
 		const initialDiagnosticCount = diagnostics.length;
 

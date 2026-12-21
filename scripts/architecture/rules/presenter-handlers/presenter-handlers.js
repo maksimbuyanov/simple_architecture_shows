@@ -25,14 +25,18 @@ function isFunctionNode(node) {
 	return ["ArrowFunctionExpression", "FunctionExpression"].includes(node?.type);
 }
 
-export function checkPresenterHandlers(root, startPath = DEFAULT_START_PATH) {
+export function checkPresenterHandlers(
+	root,
+	startPath = DEFAULT_START_PATH,
+	input,
+) {
 	const diagnostics = [];
-	const presenterFiles = getSourceFiles(root, startPath).filter((file) =>
-		PRESENTER_FILE.test(relativePath(root, file)),
-	);
+	const presenterFiles = (
+		input ? [input.file] : getSourceFiles(root, startPath)
+	).filter((file) => PRESENTER_FILE.test(relativePath(root, file)));
 
 	for (const file of presenterFiles) {
-		const sourceFile = parseSourceFile(file);
+		const sourceFile = input?.ast ?? parseSourceFile(file);
 		const localFunctions = new Set();
 
 		walkAst(sourceFile, (node) => {

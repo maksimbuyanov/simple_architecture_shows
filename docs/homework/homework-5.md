@@ -75,7 +75,7 @@ src/libs/analytics/
   - ошибка (SW недоступен, INTERNAL) → оставляем в буфере, повторим через 3с;
   - дополнительно best-effort flush на `pagehide`/`visibilitychange→hidden` (ограничение: транспорт — `postMessage` в SW, поэтому на закрытие вкладки пачка может не успеть; основной механизм — таймер).
 - **`configureAnalytics({ getUser })`** — регистрирует резолвер `getUser: () => string | null`. Вызывается один раз на старте (`app`), передаёт `() => userStorage.user?.email ?? null`. Это повторяет конвенцию `libs/feature-flags` («пользователя передаёт приложение — lib не знает про userStorage»): `libs/analytics` **не импортирует** `src/storages`.
-- **Инициализация идемпотентна** (флаг-гард), чтобы React StrictMode не задвоил таймер. Размещается в `app` (например, `src/logic/useAnalytics` или в `app/logic/usePresenter`), рядом с регистрацией `setUnauthorizedHandler`.
+- **Инициализация идемпотентна** (флаг-гард), чтобы React StrictMode не задвоил таймер. Настройка аналитики выполняется в `src/main.tsx` до рендера приложения.
 
 Зависимость к `backendClient`: `libs/analytics` импортирует `~/libs/backend-client` через его `index.ts` (разрешено: lib → lib). `sessionStorage`/`localStorage` использует внутри `core` (ядро имеет право оборачивать браузерные API); для `browserId` можно переиспользовать готовый `PersistStorage` из `libs/persist-storage`.
 

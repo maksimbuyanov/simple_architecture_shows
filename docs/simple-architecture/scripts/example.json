@@ -1,0 +1,14 @@
+{
+	"source": "src",
+	"pageFolders": ["routes"],
+	"alias": "~",
+	"globalImports": ["react", "react-dom", "react-router"],
+	"uiImports": ["react", "react-dom", "react-router"],
+	"libraryExports": ["libs/backend-client/types"],
+	"librarySources": {
+		"libs/backend-client": ["../backend/contract"]
+	},
+	"filePattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+	"folderPattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+	"addons": []
+}

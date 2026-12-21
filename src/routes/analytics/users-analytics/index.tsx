@@ -1,6 +1,6 @@
 import { Center, Loader, Stack, Text } from "~/libs/ui";
 
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 import { UserHistory } from "./user-history";
 import { UsersSection } from "./users-section";
 

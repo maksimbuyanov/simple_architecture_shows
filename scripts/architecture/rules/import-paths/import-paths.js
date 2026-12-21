@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 
 import {
@@ -34,7 +35,7 @@ function cleanSpecifier(specifier) {
 	return specifier.split(/[?#]/, 1)[0];
 }
 
-function resolveTarget(root, file, specifier) {
+export function resolveTarget(root, file, specifier) {
 	const clean = cleanSpecifier(specifier);
 	if (clean === "~") {
 		return path.join(root, "src");
@@ -79,6 +80,22 @@ function isInside(root, target) {
 	return target === src || target.startsWith(`${src}${path.sep}`);
 }
 
+function findLevel(root, file) {
+	const routes = path.join(root, "src/routes");
+	for (
+		let dir = path.dirname(file);
+		dir.startsWith(routes + path.sep);
+		dir = path.dirname(dir)
+	) {
+		if (
+			existsSync(path.join(dir, "index.tsx")) ||
+			existsSync(path.join(dir, "index.jsx"))
+		)
+			return dir;
+	}
+	return null;
+}
+
 export function getImportPathIssue(root, file, specifier) {
 	if (!isLocalSpecifier(specifier)) {
 		return null;
@@ -106,6 +123,46 @@ export function getImportPathIssue(root, file, specifier) {
 		};
 	}
 
+	const source = relativePath(root, file);
+	const feature = relativePath(root, target).match(/^src\/features\/[^/]+/u)?.[0];
+	if (feature && !source.startsWith(`${feature}/`)) {
+		if (isAliasSpecifier(specifier)) return null;
+		const suffix = specifier.slice(cleanSpecifier(specifier).length);
+		const expected = toAliasSpecifier(root, target) + suffix;
+		return {
+			message: `Импорт из другой фичи должен идти через алиас "~": замените "${specifier}" на "${expected}".`,
+			expected,
+		};
+	}
+
+	if (
+		source.startsWith("src/routes/") &&
+		!/(^|\/)__tests?__\/|\.(test|spec)\.[jt]sx?$/.test(source)
+	) {
+		const view = /\/index\.[jt]sx$/.test(source);
+		const owner = findLevel(root, file);
+		const sameLevel =
+			owner && (target === owner || target.startsWith(owner + path.sep));
+		// Допустимость доступа к внутренностям детей проверяет child-internals.
+		if (!view && sameLevel) return null;
+		const localView = view && parentSegments === 0;
+		const suffix = specifier.slice(cleanSpecifier(specifier).length);
+		const expected =
+			(localView
+				? toRelativeSpecifier(relative)
+				: toAliasSpecifier(root, target)) + suffix;
+		if (localView === isAliasSpecifier(specifier)) {
+			const reason = localView
+				? "Импорт View внутри уровня должен быть относительным"
+				: 'Используйте алиас "~"';
+			return {
+				message: `${reason}: замените "${specifier}" на "${expected}".`,
+				expected,
+			};
+		}
+		return null;
+	}
+
 	if (parentSegments >= 2 && isRelativeSpecifier(specifier)) {
 		return {
 			message: `Импорт выше соседней папки должен идти через алиас "~": замените "${specifier}" на "${toAliasSpecifier(root, target)}".`,
@@ -125,7 +182,8 @@ export function getImportPathIssue(root, file, specifier) {
 }
 
 /**
- * Импорт файла выше соседней папки оформляется через алиас `~`,
+ * В страницах относительные пути разрешены внутри уровня компонента.
+ * В остальных областях импорт файла выше соседней папки оформляется через алиас `~`,
  * а импорт из текущей/соседней папки и вглубь — относительным путём.
  */
 export function checkImportPaths(root, startPath = DEFAULT_START_PATH) {

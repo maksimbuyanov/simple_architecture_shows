@@ -14,7 +14,7 @@ import {
 	Title,
 } from "~/libs/ui";
 
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 
 export function FlagsPage() {
 	const {

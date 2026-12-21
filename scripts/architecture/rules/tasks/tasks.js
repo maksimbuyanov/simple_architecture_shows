@@ -24,10 +24,10 @@ function isUiImport(specifier) {
 	);
 }
 
-export function checkTasks(root, startPath = "src") {
+export function checkTasks(root, startPath = "src", input) {
 	const diagnostics = [];
 
-	for (const file of getSourceFiles(root, startPath)) {
+	for (const file of input ? [input.file] : getSourceFiles(root, startPath)) {
 		const relative = relativePath(root, file);
 		if (
 			!TASK_FILE.test(relative) ||
@@ -44,8 +44,9 @@ export function checkTasks(root, startPath = "src") {
 			continue;
 		}
 
-		const sourceFile = parseSourceFile(file);
-		for (const reference of getModuleReferences(sourceFile)) {
+		const sourceFile = input?.ast ?? parseSourceFile(file);
+		for (const reference of input?.references ??
+			getModuleReferences(sourceFile)) {
 			let message;
 			if (isUiImport(reference.specifier)) {
 				message = "Task не должен зависеть от React или UI-библиотек.";

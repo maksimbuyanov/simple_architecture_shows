@@ -2,7 +2,7 @@ import { Center, Drawer, Loader, SimpleGrid, Text } from "~/libs/ui";
 import { PosterCardStyles } from "~/routes/shows-search/components/poster-card-styles";
 
 import { FavoriteCard } from "./favorite-card";
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 import type { FavoritesListProps } from "./types";
 
 const COLUMNS = {

@@ -11,7 +11,7 @@ import {
 } from "~/libs/ui";
 import { PosterCard } from "~/routes/shows-search/components/poster-card";
 
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 import type { ShowCardProps } from "./types";
 
 export function ShowCard(props: ShowCardProps) {

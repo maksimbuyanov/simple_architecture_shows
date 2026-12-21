@@ -39,10 +39,22 @@ const checks = [
 	["import-groups", checkImportGroups],
 ];
 
-const { root, targets } = parseCheckArguments();
+const skipRulePrefix = "--skip-rule=";
+const skippedRules = new Set();
+const pathArguments = process.argv.slice(2).filter((argument) => {
+	if (!argument.startsWith(skipRulePrefix)) return true;
+	const name = argument.slice(skipRulePrefix.length);
+	if (!checks.some(([checkName]) => checkName === name)) {
+		throw new Error(`Неизвестное архитектурное правило: "${name}".`);
+	}
+	skippedRules.add(name);
+	return false;
+});
+const { root, targets } = parseCheckArguments(pathArguments);
 let errorCount = 0;
 
 for (const [name, check] of checks) {
+	if (skippedRules.has(name)) continue;
 	const diagnostics = uniqueDiagnostics(
 		targets.length > 0
 			? targets.flatMap((target) => check(root, target))

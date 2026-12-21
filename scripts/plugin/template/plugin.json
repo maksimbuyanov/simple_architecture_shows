@@ -1,0 +1,6 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "simple-arch",
+	"version": "0.1.0",
+	"description": "Проверка проектов Simple Architecture и подбор правил по путям."
+}

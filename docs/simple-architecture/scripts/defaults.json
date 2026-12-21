@@ -1,0 +1,29 @@
+{
+	"source": "src",
+	"alias": "~",
+	"pageFolders": ["pages", "routes"],
+	"view": "index.tsx",
+	"entry": "index.ts",
+	"main": ["main.ts", "main.tsx"],
+	"presenter": "presenter.ts",
+	"globalImports": [],
+	"uiImports": [],
+	"libraryExports": [],
+	"librarySources": {},
+	"filePattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+	"folderPattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+	"maxLines": 120,
+	"ignore": [
+		"**/__test__/**",
+		"**/__tests__/**",
+		"**/*.test.*",
+		"**/*.spec.*",
+		"**/*.d.ts",
+		"**/node_modules/**"
+	],
+	"addons": [],
+	"presenterNames": ["presenter", "usePresenter"],
+	"handlerPattern": "^(on|handle)[A-Z]",
+	"inspectViews": true,
+	"importGroups": true
+}

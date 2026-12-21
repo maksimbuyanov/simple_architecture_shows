@@ -1,7 +1,7 @@
 import { ActionIcon, Card, Group, Image, Text, Title } from "~/libs/ui";
 import { PosterCard } from "~/routes/shows-search/components/poster-card";
 
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 import type { FavoriteCardProps } from "./types";
 
 export function FavoriteCard(props: FavoriteCardProps) {

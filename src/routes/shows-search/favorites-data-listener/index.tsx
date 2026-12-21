@@ -1,4 +1,4 @@
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 
 /** Headless-компонент: загрузка и очистка снимка избранного страницы */
 export function FavoritesDataListener() {

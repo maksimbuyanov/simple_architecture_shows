@@ -12,15 +12,16 @@ import {
 
 const TASK_IMPORT = /(?:^|\/)(?:logic\/)?tasks(?:\/|$)/;
 
-export function checkViewTasks(root, startPath = DEFAULT_START_PATH) {
+export function checkViewTasks(root, startPath = DEFAULT_START_PATH, input) {
 	const diagnostics = [];
-	const viewFiles = getSourceFiles(root, startPath).filter(
-		(file) => path.basename(file) === "index.tsx",
-	);
+	const viewFiles = (
+		input ? [input.file] : getSourceFiles(root, startPath)
+	).filter((file) => path.basename(file) === "index.tsx");
 
 	for (const file of viewFiles) {
-		const sourceFile = parseSourceFile(file);
-		for (const reference of getModuleReferences(sourceFile)) {
+		const sourceFile = input?.ast ?? parseSourceFile(file);
+		for (const reference of input?.references ??
+			getModuleReferences(sourceFile)) {
 			if (TASK_IMPORT.test(reference.specifier)) {
 				diagnostics.push({
 					file: relativePath(root, file),

@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Button } from "~/libs/ui";
 
 import { FavoritesList } from "./favorites-list";
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 
 export function FavoritesButton() {
 	const { canManageFavorites, label, opened, loading, onOpen, onClose } =

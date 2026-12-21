@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Root folders · Локальная копия",
+  "version": "1.0.0",
+  "content_scripts": [{
+    "matches": ["https://www.youtube.com/watch?v=r1XB9-VrdOk*"],
+    "run_at": "document_start",
+    "world": "MAIN",
+    "js": ["lesson.js"]
+  }]
+}

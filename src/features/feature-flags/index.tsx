@@ -1,4 +1,4 @@
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 
 export function FeatureFlags() {
 	usePresenter();

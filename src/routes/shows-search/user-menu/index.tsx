@@ -2,7 +2,7 @@ import { Link } from "react-router";
 
 import { Button, Group, Text } from "~/libs/ui";
 
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 
 export function UserMenu() {
 	const { user, isAdmin, onLogout } = usePresenter();

@@ -5,7 +5,7 @@ import { Button, Container, Group, Stack, Title } from "~/libs/ui";
 import { AnalyticsDashboard } from "./analytics-dashboard";
 import { AnalyticsUsersLoader } from "./analytics-users-loader";
 import { EventsBrowser } from "./events-browser";
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 import { NoAccess } from "./no-access";
 import { UsersAnalytics } from "./users-analytics";
 

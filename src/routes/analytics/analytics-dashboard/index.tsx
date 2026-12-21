@@ -1,6 +1,6 @@
 import { Center, Loader, Paper, Stack, Table, Text, Title } from "~/libs/ui";
 
-import { usePresenter } from "./logic/usePresenter";
+import { usePresenter } from "./logic/presenter";
 
 export function AnalyticsDashboard() {
 	const { loading, rows } = usePresenter();
