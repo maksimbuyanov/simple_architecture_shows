@@ -58,9 +58,19 @@ export function checkFunctionName(item, config, issue) {
 	const functions = declaredFunctions(item.body).filter(([name]) => exports.has(name));
 	const stem = item.functionDir?.split("/").at(-1) ?? item.name.replace(/\.[^.]+$/, "");
 	const expected = stem.replace(/[-_]([a-z0-9])/g, (_, letter) => letter.toUpperCase());
+	const matching = functions.find(([name]) => name === expected);
+	if (item.role === "utils" && functions.length > 1) {
+		if (matching)
+			issue(
+				item.file,
+				`Имя «${stem}» описывает только одну из функций. Назовите файл по общей теме или разделите функции.`,
+				matching[1].loc.start.line,
+			);
+		return;
+	}
 	if (!item.failure && item.role === "tasks" && functions.length !== 1)
 		issue(item.file, "Оставьте одно публичное действие в task.");
-	if (functions.length && !functions.some(([name]) => name === expected))
+	if (functions.length && !matching)
 		issue(item.file, `Согласуйте имя экспортируемой функции с именем файла или папки «${stem}».`);
 }
 

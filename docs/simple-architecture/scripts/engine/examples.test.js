@@ -3,12 +3,22 @@ import test from "node:test";
 import { valid } from "./fixtures.js";
 
 // Берём код прямо из справочника, чтобы пример и правило не менялись независимо.
-function snippet(file) {
+function snippet(file, index = 0) {
 	const text = readFileSync(new URL(`../../src/${file}`, import.meta.url), "utf8");
-	const block = text.match(/```tsx?\n([\s\S]*?)\n```/);
+	const block = [...text.matchAll(/```tsx?\n([\s\S]*?)\n```/g)][index];
 	if (!block) throw Error(`Не найден пример в ${file}`);
 	return block[1];
 }
+
+test("Помощник из примера составной task допустим при единственном вызове", (t) => {
+	const example = "tasks/task-name/README.md";
+	valid(t, {
+		"tasks/search-shows/index.ts": snippet(example),
+		"tasks/search-shows/normalize-query.ts": snippet(example, 1),
+		"libs/shows-api/index.ts": "export function search(){}",
+		"storages/results.ts": "export const results={items:[]}",
+	});
+});
 
 test("Документированные View, presenter, task и router работают вместе", (t) => {
 	const page = "routes/page-name/";

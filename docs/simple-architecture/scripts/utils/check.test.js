@@ -1,6 +1,33 @@
 import test from "node:test";
 import { invalid, valid } from "../engine/fixtures.js";
 
+test("Имя файла отражает одну публичную функцию или общую тему нескольких", (t) => {
+	const one = "const trim = s => s.trim()\nexport const parseDateRange = s => trim(s).split('/')";
+	const both = `${one}\nexport function formatDateRange(range) { return range.join('/') }`;
+	valid(t, { "utils/parse-date-range.ts": one });
+	invalid(t, "utils", { "utils/date-range.ts": one }, {}, /Согласуйте имя/);
+	valid(t, { "utils/date-range.ts": both });
+	invalid(t, "utils", { "utils/parse-date-range.ts": both }, {}, /только одну/);
+	invalid(t, "utils", { "utils/format-date-range.ts": both }, {}, /только одну/);
+});
+
+test("Одинаковые преобразования независимых сценариев допустимы", (t) => {
+	valid(t, {
+		"libs/shows-api/index.ts": "export function search(query){}",
+		"tasks/search-shows/index.ts": `import { search } from '~/libs/shows-api'
+
+import { normalizeQuery } from './normalize-query'
+export function searchShows(query) { return search(normalizeQuery(query)) }`,
+		"tasks/search-shows/normalize-query.ts": "export const normalizeQuery = s => s.trim()",
+		"storages/collection.ts": "export const collection = { title: '' }",
+		"tasks/save-title/index.ts": `import { collection } from '~/storages/collection'
+
+import { formatTitle } from './format-title'
+export function saveTitle(title) { collection.title = formatTitle(title) }`,
+		"tasks/save-title/format-title.ts": "export const formatTitle = s => s.trim()",
+	});
+});
+
 test("Чистые зависимости", (t) => {
 	valid(t, {
 		"storages/data.ts": "export type Data=string",
